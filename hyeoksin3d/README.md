@@ -16,7 +16,7 @@
 
 1. GitHub 저장소 → **Actions** → **Hyeoksin3D Windows build** → 가장 최근 성공한 실행 → 아래 **Artifacts**에서
    `Hyeoksin3D-Setup-Windows11`을 내려받아 압축을 푼다.
-2. `Hyeoksin3D-Setup-0.6.0.exe` 실행 → 설치(관리자 권한 불필요, 내 계정에만 설치).
+2. `Hyeoksin3D-Setup-0.6.1.exe` 실행 → 설치(관리자 권한 불필요, 내 계정에만 설치).
    - 처음 실행할 때 Windows SmartScreen이 "알 수 없는 게시자"라고 막으면 **추가 정보 → 실행**을 누른다(개인용이라 코드 서명을 하지 않았다).
    - 설치 중 "STEP 파일을 혁신3D로 열기"를 고르면 탐색기에서 .step 파일을 더블클릭해 바로 열 수 있다.
 3. 시작 메뉴 또는 바탕 화면의 **혁신3D**으로 실행.

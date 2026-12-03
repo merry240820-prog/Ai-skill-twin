@@ -23,12 +23,12 @@ from pydantic import BaseModel
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from core import geometry as g  # noqa: E402
 from core import stepio  # noqa: E402
-from core import assembly, drawing, fea, sketch  # noqa: E402
+from core import assembly, drawing, fea, import2d, sketch  # noqa: E402
 from core.geometry import make_compound  # noqa: E402
 from core.document import Document  # noqa: E402
 
 APP_NAME = "혁신3D"
-VERSION = "0.6.0"
+VERSION = "0.6.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 app = FastAPI(title=APP_NAME, version=VERSION)
 doc = Document()
@@ -113,6 +113,25 @@ def open_sample():
     with lock:
         doc.open_step(os.path.join(HERE, "samples", "bracket.step"), "bracket.step")
     return state()
+
+
+@app.post("/api/import2d")
+async def import_2d(file: UploadFile = File(...), skip_aux: bool = True):
+    """2D 도면(DXF) → 스케치 엔티티(mm). 화면에서 스케치로 열어 돌출/회전으로 3D를 만든다."""
+    name = file.filename or "drawing.dxf"
+    if not name.lower().endswith(".dxf"):
+        if name.lower().endswith(".dwg"):
+            raise g.GeometryError("DWG는 바로 읽을 수 없습니다 — AutoCAD 등에서 '다른 이름으로 저장 → DXF'로 바꿔 주세요")
+        raise g.GeometryError("2D 도면은 DXF(.dxf) 파일만 불러올 수 있습니다")
+    fd, path = tempfile.mkstemp(suffix=".dxf")
+    with os.fdopen(fd, "wb") as f:
+        f.write(await file.read())
+    try:
+        r = import2d.read_dxf(path, skip_aux)
+    finally:
+        os.remove(path)
+    r["name"] = name
+    return r
 
 
 @app.post("/api/new")
@@ -453,6 +472,18 @@ def operation(o: Op):
             doc.set_fixed(o.body, bool(p.get("fixed", True)))
         elif o.op == "rebuild":
             doc.rebuild()
+        elif o.op == "sketch_revolve":
+            pl, ents = p["plane"], p["entities"]
+            target = doc.body(o.body) if o.body is not None else None
+            mode = p.get("mode", "new") if target is not None else "new"
+            new = sketch.revolve(target.shape if target else None, pl, ents, p.get("axis", "y"), float(p.get("angle", 360)), mode)
+            if mode == "new":
+                from core.document import Body, PALETTE
+                n = sum(1 for b in doc.bodies if b.name.startswith("회전 바디")) + 1
+                doc.bodies.append(Body(f"회전 바디{n}", new, PALETTE[len(doc.bodies) % len(PALETTE)]))
+                doc.commit(f"스케치 회전 {float(p.get('angle', 360)):g}°", "sketch")
+            else:
+                doc.replace_shape(target.id, new, f"스케치 회전 {float(p.get('angle', 360)):g}°", "sketch")
         elif o.op == "sketch_extrude":
             pl, ents = p["plane"], p["entities"]
             target = doc.body(o.body) if o.body is not None else None

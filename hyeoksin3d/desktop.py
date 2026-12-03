@@ -1,7 +1,7 @@
 """혁신3D Windows 데스크톱 실행 파일의 진입점.
 
-- 내 PC 안에서만 도는 서버(127.0.0.1, 빈 포트)를 띄우고, Windows 11에 기본 포함된
-  Edge WebView2로 브라우저 없이 독립된 프로그램 창을 연다.
+- 계산 엔진(127.0.0.1의 내부 서버)은 별도 프로세스로 띄운다 — 무거운 계산 중에도 창이 멈추지 않는다.
+  창은 Windows 11에 기본 포함된 Edge WebView2로 연다. 창을 닫으면 엔진도 함께 끝난다.
 - 저장은 Windows '다른 이름으로 저장' 창으로 한다.
 - `Hyeoksin3D.exe 파일.step` 처럼 STEP 파일을 넘기면(탐색기에서 더블클릭) 바로 연다.
 - `Hyeoksin3D.exe --selftest 결과.txt` 는 창 없이 핵심 기능을 점검하고 종료한다(빌드 검증용).
@@ -57,11 +57,73 @@ def _serve(port: int):
     raise RuntimeError("내부 서버가 시작되지 않았습니다")
 
 
+LOADING_HTML = """<!doctype html><html><head><meta charset="utf-8"></head>
+<body style="margin:0;height:100vh;display:grid;place-items:center;background:#f3f4f6;color:#374151;font-family:'Malgun Gothic',sans-serif">
+<div style="text-align:center"><div style="font-size:30px;font-weight:700;color:#2563eb">혁신3D</div>
+<p style="margin-top:14px">3D 엔진을 불러오는 중입니다… 처음 실행할 때는 10~30초 걸릴 수 있습니다.</p></div></body></html>"""
+
+
+def _backend_cmd(port: int, open_path: str | None = None) -> list[str]:
+    if getattr(sys, "frozen", False):
+        cmd = [sys.executable, "--server", str(port)]
+    else:
+        cmd = [sys.executable, os.path.abspath(__file__), "--server", str(port)]
+    if open_path:
+        cmd += ["--open", open_path]
+    return cmd
+
+
+def _start_backend(port: int, open_path: str | None = None):
+    """계산 엔진(서버)을 별도 프로세스로 띄운다 — 무거운 계산 중에도 창이 '응답 없음'이 되지 않게."""
+    import subprocess
+    log = open(os.path.join(_data_dir(), "hyeoksin3d-engine.log"), "a", encoding="utf-8")
+    flags = 0x08000000 if sys.platform == "win32" else 0  # CREATE_NO_WINDOW: 검은 콘솔 창을 띄우지 않음
+    return subprocess.Popen(_backend_cmd(port, open_path), stdin=subprocess.PIPE, stdout=log, stderr=log, creationflags=flags)
+
+
+def _wait_port(port: int, timeout: float = 180, proc=None):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        if proc is not None and proc.poll() is not None:
+            raise RuntimeError("계산 엔진이 시작하지 못했습니다 — %LOCALAPPDATA%\\Hyeoksin3D\\hyeoksin3d-engine.log 를 확인하세요")
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=0.3):
+                return
+        except OSError:
+            time.sleep(0.2)
+    raise RuntimeError("계산 엔진이 시간 안에 시작하지 않았습니다")
+
+
+def run_server(port: int, open_path: str | None):
+    """--server 모드: 계산 엔진만 돈다. 창(부모)이 닫혀 stdin이 끊기면 함께 끝난다."""
+    def watch_parent():
+        try:
+            while sys.stdin and sys.stdin.buffer.read(1):
+                pass
+        except Exception:
+            pass
+        os._exit(0)
+
+    if sys.stdin is not None:
+        threading.Thread(target=watch_parent, daemon=True).start()
+    import uvicorn
+
+    import server
+    if open_path and os.path.isfile(open_path):
+        try:
+            server.doc.open_step(open_path, os.path.basename(open_path))
+        except Exception:
+            traceback.print_exc()
+    uvicorn.run(server.app, host="127.0.0.1", port=port, log_level="warning", log_config=None, access_log=False)
+
+
 class Bridge:
     """화면(JavaScript)에서 window.pywebview.api.* 로 부르는 Windows 기능."""
 
     def __init__(self):
-        self.window = None
+        # 밑줄(_)로 시작해야 pywebview가 화면(JavaScript)에 넘기지 않는다.
+        # 창 객체를 그냥 속성으로 두면 pywebview가 그 안을 끝까지 훑다가 창이 '응답 없음'으로 멈춘다.
+        self._window = None
 
     def save_file(self, name: str, b64: str):
         import webview
@@ -70,7 +132,7 @@ class Bridge:
                  ".dxf": "DXF 도면 (*.dxf)", ".svg": "SVG 그림 (*.svg)", ".png": "PNG 그림 (*.png)"}
         types = (kinds.get(ext, "모든 파일 (*.*)"), "모든 파일 (*.*)")
         mode = webview.FileDialog.SAVE if hasattr(webview, "FileDialog") else webview.SAVE_DIALOG
-        res = self.window.create_file_dialog(mode, save_filename=name, file_types=types)
+        res = self._window.create_file_dialog(mode, save_filename=name, file_types=types)
         if not res:
             return None
         path = res if isinstance(res, str) else res[0]
@@ -139,11 +201,20 @@ def selftest(out_path: str) -> int:
         import json
         import urllib.request
         port = _free_port()
-        _serve(port)
-        st = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/api/state", timeout=10).read())
-        js = urllib.request.urlopen(f"http://127.0.0.1:{port}/static/app.js", timeout=10).read()
-        assert st["app"] == APP and len(js) > 1000
-        return f"version={st['version']}"
+        proc = _start_backend(port)
+        try:
+            _wait_port(port, 120, proc)
+            st = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/api/state", timeout=10).read())
+            js = urllib.request.urlopen(f"http://127.0.0.1:{port}/static/app.js", timeout=10).read()
+            assert st["app"] == APP and len(js) > 1000
+        finally:
+            proc.stdin.close()  # 부모가 닫힌 것처럼 → 엔진이 스스로 끝나야 한다
+            try:
+                proc.wait(15)
+            except Exception:
+                proc.kill()
+                raise AssertionError("창을 닫아도 계산 엔진이 끝나지 않음")
+        return f"별도 프로세스 엔진 version={st['version']}, 종료 확인"
 
     def gui():
         import webview  # noqa: F401
@@ -237,9 +308,12 @@ def guitest(out_path: str) -> int:
 
     import webview
     port = _free_port()
-    _serve(port)
+    proc = _start_backend(port)
+    _wait_port(port, 180, proc)
     res = {"lines": ["FAIL 창이 열리지 않았습니다"], "code": 1}
-    win = webview.create_window(APP, f"http://127.0.0.1:{port}/", js_api=Bridge(), width=1400, height=900)
+    bridge = Bridge()  # 실제 실행과 똑같이 창 객체를 연결한 상태로 점검한다
+    win = webview.create_window(APP, f"http://127.0.0.1:{port}/", js_api=bridge, width=1400, height=900)
+    bridge._window = win
 
     def run():
         try:
@@ -272,7 +346,10 @@ def guitest(out_path: str) -> int:
                 f.write("\n".join(res["lines"] + ["RESULT " + ("PASS" if res["code"] == 0 else "FAIL")]) + "\n")
             win.destroy()
 
-    webview.start(run, gui="edgechromium" if sys.platform == "win32" else None, private_mode=True)
+    try:
+        webview.start(run, gui="edgechromium" if sys.platform == "win32" else None, private_mode=True)
+    finally:
+        proc.terminate()
     return res["code"]
 
 
@@ -289,28 +366,43 @@ def main():
         out = sys.argv[i + 1] if len(sys.argv) > i + 1 else os.path.join(_data_dir(), "guitest.txt")
         sys.exit(guitest(out))
 
+    if "--server" in sys.argv:
+        i = sys.argv.index("--server")
+        op = sys.argv[sys.argv.index("--open") + 1] if "--open" in sys.argv else None
+        run_server(int(sys.argv[i + 1]), op)
+        return
+
     import webview
 
     port = _free_port()
-    _serve(port)
     # 탐색기에서 STEP 파일로 연 경우
-    for arg in sys.argv[1:]:
-        if arg.lower().endswith((".step", ".stp")) and os.path.isfile(arg):
-            import server
-            with server.lock:
-                server.doc.open_step(arg, os.path.basename(arg))
-            break
+    open_path = next((a for a in sys.argv[1:] if a.lower().endswith((".step", ".stp")) and os.path.isfile(a)), None)
+    proc = _start_backend(port, open_path)
 
     bridge = Bridge()
     try:
         webview.settings["ALLOW_DOWNLOADS"] = True
     except Exception:
         pass
-    win = webview.create_window(APP, f"http://127.0.0.1:{port}/", js_api=bridge, width=1500, height=930,
+    win = webview.create_window(APP, html=LOADING_HTML, js_api=bridge, width=1500, height=930,
                                 min_size=(1100, 700), background_color="#F3F4F6", text_select=False)
-    bridge.window = win
-    webview.start(gui="edgechromium" if sys.platform == "win32" else None, private_mode=False,
-                  storage_path=os.path.join(_data_dir(), "webview"))
+    bridge._window = win
+
+    def boot():
+        try:
+            _wait_port(port, 180, proc)
+            win.load_url(f"http://127.0.0.1:{port}/")
+        except Exception as e:
+            win.load_html(LOADING_HTML.replace("3D 엔진을 불러오는 중입니다… 처음 실행할 때는 10~30초 걸릴 수 있습니다.", f"시작하지 못했습니다: {e}"))
+
+    try:
+        webview.start(boot, gui="edgechromium" if sys.platform == "win32" else None, private_mode=False,
+                      storage_path=os.path.join(_data_dir(), "webview"))
+    finally:
+        try:
+            proc.terminate()
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":

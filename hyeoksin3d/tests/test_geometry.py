@@ -350,3 +350,48 @@ def test_sketch_extrude_boss_cut_and_holes():
     assert g.mass_properties(nb)["volume"] == pytest.approx(math.pi * 100 / 2 * 2, rel=1e-4)
     with pytest.raises(g.GeometryError):
         sketch.extrude(s, pl, [{"t": "line", "p": [0, 0, 5, 5]}], 3, "boss")
+
+
+def test_import_dxf_and_make_3d(tmp_path):
+    import ezdxf
+    from core import import2d, sketch
+    d = ezdxf.new("R2010")
+    d.header["$INSUNITS"] = 4
+    d.layers.add("CENTER", linetype="CENTER" if "CENTER" in d.linetypes else "CONTINUOUS")
+    msp = d.modelspace()
+    # 60×40 판(폴리선, 한 모서리는 bulge 호 R10), 구멍 Ø10, 중심선(빠져야 함), 치수(빠져야 함)
+    msp.add_lwpolyline([(0, 0, 0), (50, 0, 0.41421356), (60, 10, 0), (60, 40, 0), (0, 40, 0)], format="xyb", close=True)
+    msp.add_circle((20, 20), 5)
+    msp.add_line((-5, 20), (65, 20), dxfattribs={"layer": "CENTER"})
+    msp.add_linear_dim(base=(0, -10), p1=(0, 0), p2=(60, 0)).render()
+    path = str(tmp_path / "plate.dxf")
+    d.saveas(path)
+    r = import2d.read_dxf(path)
+    assert r["counts"]["aux"] >= 1 and r["counts"]["circle"] == 1
+    assert r["bbox"] == pytest.approx([0, 0, 60, 40], abs=1e-6)
+    solid = sketch.extrude(None, sketch.base_plane("xy"), r["entities"], 5, "new")
+    corner = 100 - math.pi * 100 / 4  # R10 모서리로 깎인 면적
+    assert g.mass_properties(solid)["volume"] == pytest.approx((2400 - corner - math.pi * 25) * 5, rel=1e-5)
+
+
+def test_dxf_inch_units(tmp_path):
+    import ezdxf
+    from core import import2d
+    d = ezdxf.new("R2010")
+    d.header["$INSUNITS"] = 1
+    d.modelspace().add_circle((0, 0), 1)
+    path = str(tmp_path / "inch.dxf")
+    d.saveas(path)
+    assert import2d.read_dxf(path)["entities"][0]["r"] == pytest.approx(25.4)
+
+
+def test_revolve_profile():
+    from core import sketch
+    pl = sketch.base_plane("xz")
+    ring = [{"t": "rect", "x": 10, "y": 0, "w": 10, "h": 30}]
+    s = sketch.revolve(None, pl, ring, "y", 360)
+    assert g.mass_properties(s)["volume"] == pytest.approx(math.pi * (400 - 100) * 30, rel=1e-6)
+    half = sketch.revolve(None, pl, ring, "y", 180)
+    assert g.mass_properties(half)["volume"] == pytest.approx(math.pi * 300 * 30 / 2, rel=1e-6)
+    with pytest.raises(g.GeometryError):
+        sketch.revolve(None, pl, [{"t": "rect", "x": -5, "y": 0, "w": 10, "h": 5}], "y", 360)

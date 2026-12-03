@@ -251,3 +251,44 @@ def extrude(target, pl, entities, depth: float, mode: str = "boss", reverse: boo
 
 
 __all__ = ["plane_from_face", "base_plane", "regions", "extrude"]
+
+
+def revolve(target, pl, entities, axis: str = "y", angle: float = 360.0, mode: str = "new"):
+    """스케치 윤곽을 스케치의 X축 또는 Y축(원점을 지나는) 둘레로 돌려 회전체를 만든다(솔리드웍스 '회전 보스').
+
+    선반으로 깎는 축·플랜지·풀리처럼 단면 반쪽만 그리면 된다. 윤곽이 축을 넘어가면 안 된다.
+    """
+    from OCP.BRepPrimAPI import BRepPrimAPI_MakeRevol
+    from OCP.gp import gp_Ax1
+
+    if not 0 < angle <= 360:
+        raise g.GeometryError("회전 각도는 0보다 크고 360 이하여야 합니다")
+    add, sub = regions(pl, entities)
+    # 윤곽이 축 양쪽에 걸치면 자기 자신과 겹치는 회전체가 된다
+    k = 0 if axis == "y" else 1  # 축에 수직인 좌표: Y축이면 x, X축이면 y
+    coords = []
+    for e in entities:
+        if e["t"] == "line":
+            coords += [e["p"][k], e["p"][k + 2]]
+        elif e["t"] == "rect":
+            v = e["x"] if k == 0 else e["y"]
+            w = e["w"] if k == 0 else e["h"]
+            coords += [v, v + w]
+        elif e["t"] in ("circle", "arc"):
+            coords += [e["c"][k] - e["r"], e["c"][k] + e["r"]]
+    if coords and min(coords) < -1e-6 and max(coords) > 1e-6:
+        raise g.GeometryError(f"윤곽이 회전축({'Y' if axis == 'y' else 'X'}축)을 가로지릅니다 — 축 한쪽에만 단면을 그리세요")
+    d = pl["y"] if axis == "y" else pl["x"]
+    ax = gp_Ax1(_to3d(pl, [0, 0]), gp_Dir(*d))
+    rad = math.radians(angle)
+    tool = None
+    for f in add:
+        s = BRepPrimAPI_MakeRevol(f, ax, rad).Shape()
+        tool = s if tool is None else g.boolean("union", tool, s)
+    for f in sub:
+        tool = g.boolean("cut", tool, BRepPrimAPI_MakeRevol(f, ax, rad).Shape())
+    if tool is None or g.mass_properties(tool)["volume"] < 1e-9:
+        raise g.GeometryError("회전체를 만들 수 없습니다 — 단면이 축 위에 납작하게 놓였는지 확인하세요")
+    if mode == "new" or target is None:
+        return tool
+    return g.boolean("union" if mode == "boss" else "cut", target, tool)
