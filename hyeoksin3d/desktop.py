@@ -83,7 +83,10 @@ def _start_backend(port: int, open_path: str | None = None):
     import subprocess
     log = open(_engine_log_path(), "w", encoding="utf-8")
     flags = 0x08000000 if sys.platform == "win32" else 0  # CREATE_NO_WINDOW: 검은 콘솔 창을 띄우지 않음
-    return subprocess.Popen(_backend_cmd(port, open_path), stdin=subprocess.DEVNULL, stdout=log, stderr=log, creationflags=flags)
+    # 엔진의 출력·로그는 항상 UTF-8로(영문 Windows 기본 인코딩은 한글을 못 써서 엔진이 죽는다)
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+    return subprocess.Popen(_backend_cmd(port, open_path), stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+                            creationflags=flags, env=env)
 
 
 def _log_tail(n: int = 40) -> str:
@@ -127,6 +130,11 @@ def _wait_port(port: int, timeout: float = 180, proc=None):
 
 def run_server(port: int, open_path: str | None, parent: int | None = None):
     """--server 모드: 계산 엔진만 돈다. 창(부모)이 사라지면 함께 끝난다."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
     print(f"[엔진] 시작 port={port} parent={parent}", flush=True)
 
     if parent:
