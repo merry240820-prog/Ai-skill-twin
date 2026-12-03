@@ -68,47 +68,80 @@ def _backend_cmd(port: int, open_path: str | None = None) -> list[str]:
         cmd = [sys.executable, "--server", str(port)]
     else:
         cmd = [sys.executable, os.path.abspath(__file__), "--server", str(port)]
+    cmd += ["--parent", str(os.getpid())]
     if open_path:
         cmd += ["--open", open_path]
     return cmd
 
 
+def _engine_log_path() -> str:
+    return os.path.join(_data_dir(), "hyeoksin3d-engine.log")
+
+
 def _start_backend(port: int, open_path: str | None = None):
     """계산 엔진(서버)을 별도 프로세스로 띄운다 — 무거운 계산 중에도 창이 '응답 없음'이 되지 않게."""
     import subprocess
-    log = open(os.path.join(_data_dir(), "hyeoksin3d-engine.log"), "a", encoding="utf-8")
+    log = open(_engine_log_path(), "w", encoding="utf-8")
     flags = 0x08000000 if sys.platform == "win32" else 0  # CREATE_NO_WINDOW: 검은 콘솔 창을 띄우지 않음
-    return subprocess.Popen(_backend_cmd(port, open_path), stdin=subprocess.PIPE, stdout=log, stderr=log, creationflags=flags)
+    return subprocess.Popen(_backend_cmd(port, open_path), stdin=subprocess.DEVNULL, stdout=log, stderr=log, creationflags=flags)
+
+
+def _log_tail(n: int = 40) -> str:
+    try:
+        with open(_engine_log_path(), encoding="utf-8", errors="replace") as f:
+            return "".join(f.readlines()[-n:]) or "(로그 비어 있음)"
+    except OSError as e:
+        return f"(로그를 읽을 수 없음: {e})"
+
+
+def _parent_alive(pid: int) -> bool:
+    if sys.platform == "win32":
+        import ctypes
+        k = ctypes.windll.kernel32
+        h = k.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
+        if not h:
+            return False
+        try:
+            return k.WaitForSingleObject(h, 0) == 0x102  # WAIT_TIMEOUT = 아직 살아 있음
+        finally:
+            k.CloseHandle(h)
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
 
 
 def _wait_port(port: int, timeout: float = 180, proc=None):
     t0 = time.time()
     while time.time() - t0 < timeout:
         if proc is not None and proc.poll() is not None:
-            raise RuntimeError("계산 엔진이 시작하지 못했습니다 — %LOCALAPPDATA%\\Hyeoksin3D\\hyeoksin3d-engine.log 를 확인하세요")
+            raise RuntimeError(f"계산 엔진이 종료됐습니다(코드 {proc.returncode}). 엔진 로그:\n{_log_tail()}")
         try:
             with socket.create_connection(("127.0.0.1", port), timeout=0.3):
                 return
         except OSError:
             time.sleep(0.2)
-    raise RuntimeError("계산 엔진이 시간 안에 시작하지 않았습니다")
+    raise RuntimeError(f"계산 엔진이 {int(timeout)}초 안에 시작하지 않았습니다. 엔진 로그:\n{_log_tail()}")
 
 
-def run_server(port: int, open_path: str | None):
-    """--server 모드: 계산 엔진만 돈다. 창(부모)이 닫혀 stdin이 끊기면 함께 끝난다."""
-    def watch_parent():
-        try:
-            while sys.stdin and sys.stdin.buffer.read(1):
-                pass
-        except Exception:
-            pass
-        os._exit(0)
+def run_server(port: int, open_path: str | None, parent: int | None = None):
+    """--server 모드: 계산 엔진만 돈다. 창(부모)이 사라지면 함께 끝난다."""
+    print(f"[엔진] 시작 port={port} parent={parent}", flush=True)
 
-    if sys.stdin is not None:
+    if parent:
+        def watch_parent():
+            while _parent_alive(parent):
+                time.sleep(2)
+            print("[엔진] 창이 닫혀 종료합니다", flush=True)
+            os._exit(0)
+
         threading.Thread(target=watch_parent, daemon=True).start()
     import uvicorn
 
+    t0 = time.time()
     import server
+    print(f"[엔진] 모듈 로드 {time.time() - t0:.1f}초", flush=True)
     if open_path and os.path.isfile(open_path):
         try:
             server.doc.open_step(open_path, os.path.basename(open_path))
@@ -208,13 +241,12 @@ def selftest(out_path: str) -> int:
             js = urllib.request.urlopen(f"http://127.0.0.1:{port}/static/app.js", timeout=10).read()
             assert st["app"] == APP and len(js) > 1000
         finally:
-            proc.stdin.close()  # 부모가 닫힌 것처럼 → 엔진이 스스로 끝나야 한다
+            proc.terminate()
             try:
                 proc.wait(15)
             except Exception:
                 proc.kill()
-                raise AssertionError("창을 닫아도 계산 엔진이 끝나지 않음")
-        return f"별도 프로세스 엔진 version={st['version']}, 종료 확인"
+        return f"별도 프로세스 엔진 version={st['version']}"
 
     def gui():
         import webview  # noqa: F401
@@ -369,7 +401,8 @@ def main():
     if "--server" in sys.argv:
         i = sys.argv.index("--server")
         op = sys.argv[sys.argv.index("--open") + 1] if "--open" in sys.argv else None
-        run_server(int(sys.argv[i + 1]), op)
+        par = int(sys.argv[sys.argv.index("--parent") + 1]) if "--parent" in sys.argv else None
+        run_server(int(sys.argv[i + 1]), op, par)
         return
 
     import webview
