@@ -1,6 +1,13 @@
 // 혁신3D 아이콘 세트 — 24×24, 선 두께 1.6, currentColor. 모두 직접 그린 원본 아이콘.
 const P = {
   logo: '<path d="M4 18 12 4l8 14H4Z"/><path d="M8.5 18 12 11.5 15.5 18"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+  send: '<path d="M4 12 20 4l-6 16-3-7z"/><path d="m11 13 9-9"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 6.5l2.6 1.5M17.2 16l2.6 1.5M4.2 17.5 6.8 16M17.2 8l2.6-1.5"/><circle cx="12" cy="12" r="7"/>',
+  template: '<path d="M6 3h12v18l-6-4-6 4z"/><path d="M9 8h6M9 11h4"/>',
+  bundle: '<path d="M3 8 12 4l9 4v8l-9 4-9-4z"/><path d="m3 8 9 4 9-4M12 12v8M7.5 6l9 4"/>',
+  dxf: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 17v-5h6M9 12l6 5"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   new: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/>',
   open: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1H3z"/><path d="M3 10h18l-2 9H5z"/>',
   import: '<path d="M12 3v11M8 10l4 4 4-4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
@@ -83,5 +90,5 @@ export const KIND_ICON = {
   new: 'new', open: 'open', import: 'import', primitive: 'box', move: 'move', rotate: 'rotate', scale: 'scale',
   mirror: 'mirror', fillet: 'fillet', chamfer: 'chamfer', hole: 'hole', extrude: 'extrude', offset: 'offset',
   diameter: 'diameter', distance: 'distance', shell: 'shell', delete_faces: 'deleteFace', union: 'union',
-  cut: 'cut', intersect: 'union', delete: 'trash', copy: 'copy', pattern: 'pattern', props: 'body', edit: 'body', mate: 'mate', fix: 'pin', rebuild: 'rebuild',
+  cut: 'cut', intersect: 'union', delete: 'trash', copy: 'copy', pattern: 'pattern', props: 'body', edit: 'body', mate: 'mate', fix: 'pin', rebuild: 'rebuild', chat: 'chat', sketch: 'sketch',
 };

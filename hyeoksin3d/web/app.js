@@ -3,6 +3,7 @@ import { OrbitControls } from '/static/vendor/OrbitControls.js';
 import { icon, KIND_ICON } from '/static/icons.js';
 import { createDrawing } from '/static/drawing.js';
 import { createSketch } from '/static/sketch.js';
+import { createChat } from '/static/chat.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -1466,6 +1467,22 @@ const ACT = {
   import: () => { fileMode = 'import'; $('#file').click(); },
   save: () => safe(() => download('/api/export/step', 'step')),
   stl: () => safe(() => download('/api/export/stl', 'stl')),
+  import2d: () => $('#file2d').click(),
+  chat: () => chatMode.toggle(),
+  bundle: () => safe(async () => {
+    const vis = state.bodies.filter((b) => b.visible);
+    if (!vis.length) throw new Error('저장할 부품이 없습니다');
+    const parts = [];
+    const drawn = new Set();
+    for (const b of vis) {
+      const base = b.name.replace(/\s+\d+$/, '');
+      let sheet = null, prims = null;
+      if (!drawn.has(base)) { drawn.add(base); try { ({ sheet, prims } = await drawingMode.headless(b.id, base)); } catch { /* 도면 생략 */ } }
+      parts.push({ body: b.id, sheet, prims });
+    }
+    const blob = await api('/api/export/bundle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ parts, assembly: vis.length > 1 }) });
+    await saveBlob(blob, `${stem()}_파일묶음.zip`);
+  }),
   png: () => {
     renderer.render(scene, camera);
     renderer.domElement.toBlob((b) => saveBlob(b, `${stem()}.png`), 'image/png');
@@ -1512,7 +1529,13 @@ const CMD = {};
 const RIBBON = [
   { tab: '파일', groups: [
     { name: '문서', items: [['new', '새 문서', 'new', null, ACT.new], ['open', '열기', 'open', 'Ctrl+O', ACT.open], ['import', '가져오기', 'import', null, ACT.import]] },
-    { name: '내보내기', items: [['save', 'STEP 저장', 'save', 'Ctrl+S', ACT.save], ['stl', 'STL', 'stl', null, ACT.stl], ['png', '화면 PNG', 'image', null, ACT.png]] },
+    { name: '2D → 3D', items: [['import2d', '2D 도면 가져오기', 'dxf', null, ACT.import2d]] },
+    { name: '내보내기', items: [['save', 'STEP 저장', 'save', 'Ctrl+S', ACT.save], ['stl', 'STL', 'stl', null, ACT.stl], ['bundle', '파일 일괄 저장', 'bundle', null, ACT.bundle], ['png', '화면 PNG', 'image', null, ACT.png]] },
+  ] },
+  { tab: '채팅 설계', groups: [
+    { name: '말로 만들기', items: [['chat', '채팅 설계', 'chat', 'Ctrl+J', ACT.chat]] },
+    { name: '2D → 3D', items: [['import2d_b', '2D 도면 가져오기', 'dxf', null, ACT.import2d], ['sketch_b', '스케치', 'sketch', null, () => ACT.sketch()]] },
+    { name: '결과', items: [['drawing_b', '2D 도면', 'drawing', null, () => ACT.drawing()], ['bundle_b', '파일 일괄 저장', 'bundle', null, ACT.bundle]] },
   ] },
   { tab: '직접 편집', groups: [
     { name: '스케치', items: [['sketch', '스케치', 'sketch', 'K', () => ACT.sketch()]] },
@@ -1609,6 +1632,21 @@ async function uploadStep(file, mode) {
   if (mode === 'open') { viewDir(VIEWS.iso.dir); }
   toast(`${mode === 'open' ? '열기' : '가져오기'} · ${file.name} · 바디 ${s.bodies.length}개`);
 }
+async function upload2d(file) {
+  const fd = new FormData();
+  fd.append('file', file);
+  const r = await api('/api/import2d', { method: 'POST', body: fd });
+  if (!r.entities.length) throw new Error('도면에서 쓸 수 있는 선을 찾지 못했습니다(치수·문자·중심선은 제외됩니다)');
+  setTool(null);
+  if (chatMode.isOpen()) chatMode.close();
+  await sketchMode.open({ base: 'xy' }, r);
+  toast(`2D 도면 · ${file.name} · 요소 ${r.entities.length}개 → 돌출 또는 회전으로 3D를 만드세요`);
+}
+$('#file2d').onchange = () => {
+  const f = $('#file2d').files[0];
+  $('#file2d').value = '';
+  if (f) safe(() => upload2d(f));
+};
 $('#file').onchange = () => {
   const f = $('#file').files[0];
   $('#file').value = '';
@@ -1623,6 +1661,7 @@ vp.addEventListener('drop', (e) => {
   dragDepth = 0;
   vp.classList.remove('dragging');
   const f = e.dataTransfer.files[0];
+  if (f && /\.(dxf|dwg)$/i.test(f.name)) { safe(() => upload2d(f)); return; }
   if (f) safe(() => uploadStep(f, state.bodies.length && e.shiftKey ? 'import' : 'open'));
 });
 // 파일 저장: Windows 앱(pywebview)에서는 '다른 이름으로 저장' 창을, 브라우저에서는 다운로드를 쓴다
@@ -1656,6 +1695,16 @@ const sketchMode = createSketch({
   onClose: () => { resize(); },
 });
 
+const chatMode = createChat({
+  api, post, toast, icon, saveBlob,
+  applyState: async (s, o) => { setTool(null); selection = []; await applyState(s, o); },
+  getState: () => state,
+  getDocName: () => stem(),
+  openDrawing: () => ACT.drawing(),
+  drawingHeadless: (id, name) => drawingMode.headless(id, name),
+  onToggle: () => { $('#btn-chat').classList.toggle('on', chatMode.isOpen()); requestAnimationFrame(resize); },
+});
+
 const drawingMode = createDrawing({
   api, post, toast, icon, fmt, saveBlob,
   getDocName: () => stem(),
@@ -1668,7 +1717,8 @@ const drawingMode = createDrawing({
 let lastMouse = [innerWidth / 2, innerHeight / 2];
 window.addEventListener('pointermove', (e) => { lastMouse = [e.clientX, e.clientY]; });
 window.addEventListener('keydown', (e) => {
-  if (!$('#palette').hidden || drawingMode.isOpen() || sketchMode.isOpen()) return;
+  if (!$('#palette').hidden || drawingMode.isOpen() || sketchMode.isOpen() || document.querySelector('.modal')) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'j') { e.preventDefault(); ACT.chat(); return; }
   if (e.target.matches('input, select, textarea')) { if (e.key === 'Escape') e.target.blur(); return; }
   const k = e.key.toLowerCase();
   const mod = e.ctrlKey || e.metaKey;
@@ -1716,6 +1766,9 @@ $('#btn-redo').onclick = ACT.redo;
 $('#btn-search').onclick = openPalette;
 $('#btn-theme').onclick = ACT.theme;
 $('#btn-save').onclick = ACT.save;
+$('#btn-chat span').outerHTML = icon('chat', 16);
+$('#btn-chat').onclick = ACT.chat;
+$('#btn-chat2').onclick = ACT.chat;
 $('#btn-units').onclick = ACT.units;
 $('#panel-close').onclick = () => setTool(null);
 $('#btn-sample').onclick = () => safe(async () => { const s = await post('/api/sample', {}); await applyState(s, { fit: true }); viewDir(VIEWS.iso.dir); toast('예제 파일을 열었습니다'); });

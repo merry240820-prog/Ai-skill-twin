@@ -15,6 +15,7 @@
   <div class="spacer"></div>
   <button class="ghost icon-btn" id="btn-undo" title="실행 취소 (Ctrl+Z)"></button>
   <button class="ghost icon-btn" id="btn-redo" title="다시 실행 (Ctrl+Y)"></button>
+  <button class="chatbtn" id="btn-chat" title="채팅 설계 — 말로 설명하면 3D로 (Ctrl+J)"><span></span>채팅 설계</button>
   <button class="search" id="btn-search" title="명령 검색"><span></span>명령 검색<kbd>S</kbd></button>
   <button class="ghost icon-btn" id="btn-theme" title="밝게/어둡게"></button>
   <button class="primary" id="btn-save"><span></span>STEP 저장</button>
@@ -32,8 +33,9 @@
     <div class="pane-head sub" id="mates-head" hidden>메이트<span id="mate-count"></span></div>
     <ul id="mates"></ul>
     <div id="empty-hint">
-      <p><b>STEP 파일을 끌어다 놓거나</b><br>위 <em>파일 → 열기</em>로 시작하세요.</p>
+      <p><b>STEP·DXF 파일을 끌어다 놓거나</b><br>위 <em>파일 → 열기</em>로 시작하세요.</p>
       <button class="primary" id="btn-sample">예제 파일 열기</button>
+      <button class="ghost wide" id="btn-chat2">말로 설명해서 만들기</button>
     </div>
   </aside>
 
@@ -46,7 +48,7 @@
     <div id="viewcube"></div>
     <div id="filter" title="선택 필터"></div>
     <div id="ctxbar" hidden></div>
-    <div id="drop">STEP 파일을 여기에 놓으세요<small>Shift를 누른 채 놓으면 현재 모델에 추가</small></div>
+    <div id="drop">파일을 여기에 놓으세요<small>STEP: 3D 열기 (Shift = 현재 모델에 추가) · DXF: 2D 도면 → 3D</small></div>
     <div id="busy" hidden><i></i>계산 중</div>
   </section>
 
@@ -72,6 +74,7 @@
 </div>
 <div id="toasts"></div>
 <input type="file" id="file" accept=".step,.stp" hidden>
+<input type="file" id="file2d" accept=".dxf,.dwg" hidden>
 <script type="module" src="/static/app.js"></script>
 </body>
 </html>

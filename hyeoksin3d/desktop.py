@@ -289,8 +289,41 @@ def selftest(out_path: str) -> int:
         assert max(res.values()) < 1e-6
         return f"z={g.mass_properties(shapes[2])['bbox_min'][2]:.3f}"
 
+    def chat_():
+        from core import design, nlp_ko
+        lib = nlp_ko.Library(os.path.join(tmp, "templates.json"))
+        out = nlp_ko.parse("100x60x10 판에 지름 10 구멍 4개, 지름 10 길이 30 핀 4개를 구멍에 조립", lib)
+        built = design.build(out["script"])
+        assert len(built["parts"]) == 5 and len(built["mates"]) == 8, (len(built["parts"]), len(built["mates"]))
+        return f"부품 {len(built['parts'])} · 메이트 {len(built['mates'])}"
+
+    def dxf_():
+        import ezdxf
+        from core import import2d, sketch
+        d = ezdxf.new()
+        d.header["$INSUNITS"] = 4
+        m = d.modelspace()
+        for a, b in [((0, 0), (15, 0)), ((15, 0), (15, 20)), ((15, 20), (10, 20)), ((10, 20), (10, 60)), ((10, 60), (0, 60)), ((0, 60), (0, 0))]:
+            m.add_line(a, b)
+        p = os.path.join(tmp, "half.dxf")
+        d.saveas(p)
+        r = import2d.read_dxf(p)
+        from core import geometry as g
+        solid = sketch.revolve(None, sketch.base_plane("xz"), r["entities"], "y", 360, "new")
+        vol = g.mass_properties(solid)["volume"]
+        expect = 3.14159265 * (15 ** 2 * 20 + 10 ** 2 * 40)
+        assert abs(vol - expect) / expect < 1e-3, vol
+        return f"요소 {len(r['entities'])} → 회전 부피 {vol:.0f} (이론 {expect:.0f})"
+
+    def claude_():
+        import anthropic
+        from core import ai
+        assert ai.SCHEMA["required"] == ["reply", "parts", "mates"]
+        return f"anthropic {anthropic.__version__}"
+
     for name, fn in [("형상 엔진", geom), ("STEP 입출력", step), ("응력 해석", fea_), ("도면", draw), ("스케치 돌출", sketch_),
-                     ("단면도", section_), ("메이트", mate_), ("내부 서버", srv), ("창(WebView2)", gui)]:
+                     ("단면도", section_), ("메이트", mate_), ("채팅 설계(내장 해석기)", chat_), ("2D 도면(DXF) 읽기", dxf_),
+                     ("Claude 연결 모듈", claude_), ("내부 서버", srv), ("창(WebView2)", gui)]:
         check(name, fn)
     lines.append("RESULT " + ("PASS" if ok else "FAIL"))
     with open(out_path, "w", encoding="utf-8") as f:
@@ -335,6 +368,14 @@ GUI_JS = r"""
     const pdf = new Uint8Array(await r.arrayBuffer());
     ok('도면 PDF 생성', r.ok && pdf[0] === 0x25 && pdf[1] === 0x50, `${pdf.length} 바이트`);
     document.querySelector('#d-close').click();
+    document.querySelector('#btn-chat').click();
+    ok('채팅 창', await until(() => !document.querySelector('#chat').hidden));
+    document.querySelector('#c-engine [data-v=local]').click();
+    document.querySelector('#c-text').value = '100x60x10 판에 지름 10 구멍 4개, 지름 10 길이 30 핀 4개를 구멍에 조립';
+    document.querySelector('#c-send').click();
+    ok('채팅 설계 → 3D 조립', await until(() => window.__datum.state.bodies.length >= 7 && window.__datum.state.mates.filter((m) => m.ok).length >= 8, 60000),
+      `바디 ${window.__datum.state.bodies.length} · 메이트 ${window.__datum.state.mates.length}`);
+    document.querySelector('#c-engine [data-v=auto]').click();
   } catch (e) { errs.push('시나리오 오류: ' + e.message); }
   ok('화면 오류 없음', errs.length === 0, errs.join(' | '));
   window.__gt = R;

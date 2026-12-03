@@ -1,7 +1,7 @@
 ﻿; 혁신3D 설치 프로그램 (Inno Setup 6) — 내 PC 사용자 계정에만 설치(관리자 권한 불필요)
 #define AppName "혁신3D"
 #define ExeName "Hyeoksin3D.exe"
-#define AppVersion "0.6.1"
+#define AppVersion "0.7.1"
 
 [Setup]
 AppId={{8E2F4B6A-3D1C-4F7E-A9B2-6C5D0E1F3A72}

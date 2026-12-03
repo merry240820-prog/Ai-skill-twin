@@ -888,7 +888,17 @@ export function createDrawing(ctx) {
     document.body.classList.remove('drawing-mode');
     onClose?.();
   }
+  // 화면을 열지 않고 부품 하나의 기본 도면(3각법 + 자동 치수)을 만든다 — '파일 일괄 저장'에 쓴다
+  async function headless(bodyId, name, sheet = 'A3') {
+    const keep = D;
+    const nd = await post('/api/drawing', { sheet, scale: null, views: ['front', 'top', 'right', 'iso'], hidden: true, bodies: [bodyId] });
+    nd.title = { part: name || nd.part, number: `DT-${nd.date.replaceAll('-', '')}-01`, material: '', author: '', company: '', date: nd.date };
+    nd.notes = [];
+    nd.hidden = true;
+    D = nd;
+    try { return { sheet: nd.sheet, prims: prims().map(({ dim, note, view, ...p }) => p) }; } finally { D = keep; }
+  }
   window.__dr = () => D;
   window.__drPrims = () => prims();
-  return { open, close, isOpen: () => host && !host.hidden, reset: () => { D = null; }, _state: () => D, _prims: () => prims() };
+  return { open, close, headless, isOpen: () => host && !host.hidden, reset: () => { D = null; }, _state: () => D, _prims: () => prims() };
 }

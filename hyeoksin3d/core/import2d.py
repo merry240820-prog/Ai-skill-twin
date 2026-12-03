@@ -13,6 +13,7 @@ import math
 from . import geometry as g
 
 UNIT_MM = {0: 1.0, 1: 25.4, 2: 304.8, 4: 1.0, 5: 10.0, 6: 1000.0, 8: 0.0000254, 9: 0.0254, 10: 914.4}
+UNIT_NAME = {25.4: "inch", 304.8: "feet", 10.0: "cm", 1000.0: "m", 914.4: "yard"}
 SKIP_TYPES = {"DIMENSION", "TEXT", "MTEXT", "HATCH", "POINT", "LEADER", "MLEADER", "ATTDEF", "ATTRIB", "SOLID", "VIEWPORT", "IMAGE", "WIPEOUT"}
 AUX_WORDS = ("CENTER", "CENTRE", "HIDDEN", "DASH", "PHANTOM", "DOT", "중심", "숨은", "치수", "DIM", "TEXT", "문자", "HATCH", "해칭")
 
@@ -111,7 +112,25 @@ def read_dxf(path: str, skip_aux: bool = True) -> dict:
         else:
             xs += [e["c"][0] - e["r"], e["c"][0] + e["r"]]
             ys += [e["c"][1] - e["r"], e["c"][1] + e["r"]]
-    return {"entities": out, "bbox": [min(xs), min(ys), max(xs), max(ys)], "units": "mm", "scale_to_mm": k, "counts": counts}
+    note = ""
+    size = max(max(xs) - min(xs), max(ys) - min(ys))
+    if k > 1 and size > 5000 and size / k <= 5000:
+        # 단위 머리글이 m·cm 등으로 잘못 적힌 도면이 흔하다(기본값이 m인 프로그램) — 부품 크기로 보아 mm로 읽는다
+        out = _scale(out, 1 / k)
+        xs, ys = [x / k for x in xs], [y / k for y in ys]
+        note = f"도면 단위 표기({UNIT_NAME.get(k, k)})대로면 {size / 1000:g} m가 되어 mm로 읽었습니다"
+        k = 1.0
+    return {"entities": out, "bbox": [min(xs), min(ys), max(xs), max(ys)], "units": "mm", "scale_to_mm": k, "counts": counts, "note": note}
+
+
+def _scale(ents: list, f: float) -> list:
+    for e in ents:
+        if e["t"] == "line":
+            e["p"] = [v * f for v in e["p"]]
+        else:
+            e["c"] = [v * f for v in e["c"]]
+            e["r"] *= f
+    return ents
 
 
 def _ends(e):

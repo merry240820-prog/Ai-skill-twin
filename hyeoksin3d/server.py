@@ -23,13 +23,19 @@ from pydantic import BaseModel
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from core import geometry as g  # noqa: E402
 from core import stepio  # noqa: E402
-from core import assembly, drawing, fea, import2d, sketch  # noqa: E402
+from core import ai, assembly, design, drawing, fea, import2d, nlp_ko, sketch  # noqa: E402
+from core.document import PALETTE, Body  # noqa: E402
 from core.geometry import make_compound  # noqa: E402
 from core.document import Document  # noqa: E402
 
 APP_NAME = "혁신3D"
-VERSION = "0.6.1"
+VERSION = "0.7.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.environ.get("HYEOKSIN3D_DATA") or os.path.join(
+    os.environ.get("LOCALAPPDATA") or os.path.expanduser("~/.local/share"), "Hyeoksin3D")
+SETTINGS_PATH = os.path.join(DATA_DIR, "settings.json")
+library = nlp_ko.Library(os.path.join(DATA_DIR, "templates.json"))
+chat_state: dict = {"script": None, "bodies": []}  # 마지막 채팅 설계서와 그것으로 만든 바디들
 app = FastAPI(title=APP_NAME, version=VERSION)
 doc = Document()
 doc.new()
@@ -91,6 +97,7 @@ async def open_file(file: UploadFile = File(...)):
     path = await _save_upload(file)
     try:
         with lock:
+            chat_state.update(script=None, bodies=[])
             doc.open_step(path, file.filename)
     finally:
         os.remove(path)
@@ -111,6 +118,7 @@ async def import_file(file: UploadFile = File(...)):
 @app.post("/api/sample")
 def open_sample():
     with lock:
+        chat_state.update(script=None, bodies=[])
         doc.open_step(os.path.join(HERE, "samples", "bracket.step"), "bracket.step")
     return state()
 
@@ -137,6 +145,7 @@ async def import_2d(file: UploadFile = File(...), skip_aux: bool = True):
 @app.post("/api/new")
 def new_doc():
     with lock:
+        chat_state.update(script=None, bodies=[])
         doc.new()
     return state()
 
@@ -383,6 +392,212 @@ def drag_commit(req: DragReq):
         doc.commit(f"부품 끌기 · {doc.body(req.body).name}", "move")
     return state()
 
+
+
+# ---------------------------------------------------------------- 설정(채팅 엔진, Claude API 키)
+def _load_settings() -> dict:
+    import json
+    try:
+        with open(SETTINGS_PATH, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_settings(s: dict):
+    import json
+    os.makedirs(DATA_DIR, exist_ok=True)
+    with open(SETTINGS_PATH, "w", encoding="utf-8") as f:
+        json.dump(s, f, ensure_ascii=False, indent=2)
+
+
+@app.get("/api/settings")
+def get_settings():
+    s = _load_settings()
+    key = s.get("anthropic_api_key") or ""
+    return {"engine": s.get("engine", "auto"), "has_key": bool(key or os.environ.get("ANTHROPIC_API_KEY")),
+            "key_hint": (key[:7] + "…" + key[-4:]) if len(key) > 12 else ""}
+
+
+class SettingsReq(BaseModel):
+    engine: str | None = None
+    anthropic_api_key: str | None = None  # 빈 문자열이면 지운다
+
+
+@app.post("/api/settings")
+def set_settings(req: SettingsReq):
+    s = _load_settings()
+    if req.engine in ("auto", "local", "claude"):
+        s["engine"] = req.engine
+    if req.anthropic_api_key is not None:
+        k = req.anthropic_api_key.strip()
+        if k:
+            s["anthropic_api_key"] = k
+        else:
+            s.pop("anthropic_api_key", None)
+    _save_settings(s)
+    return get_settings()
+
+
+# ---------------------------------------------------------------- 채팅 설계
+class ChatReq(BaseModel):
+    text: str
+    engine: str | None = None  # auto | local | claude
+    new: bool = False  # 이전 채팅 결과를 지우고 새로
+
+
+def _add_design(built: dict, replace_ids: list[int]) -> tuple[list[int], list[str]]:
+    """설계서 결과를 문서에 바디·메이트로 넣는다(이전 채팅 결과는 지움)."""
+    warnings = []
+    for bid in replace_ids:
+        if any(b.id == bid for b in doc.bodies):
+            doc.bodies = [b for b in doc.bodies if b.id != bid]
+            doc.mates = [m for m in doc.mates if bid not in (m["ref"]["body"], m["mov"]["body"])]
+    ids, by_name = [], {}
+    for i, p in enumerate(built["parts"]):
+        b = Body(p["name"], p["shape"], p.get("color") or PALETTE[(len(doc.bodies) + i) % len(PALETTE)])
+        doc.bodies.append(b)
+        ids.append(b.id)
+        by_name[p["name"]] = b
+    if built["mates"] and ids:
+        first = by_name[built["parts"][0]["name"]]
+        first.fixed = True
+    for m in built["mates"]:
+        try:
+            a, bb = by_name[m["a"]["part"]], by_name[m["b"]["part"]]
+            ka, fa = design.resolve_ref(a.shape, m["a"]["ref"])
+            kb, fb = design.resolve_ref(bb.shape, m["b"]["ref"])
+            doc.mates.append({"id": next(doc._mate_ids), "type": m["type"], "offset": float(m.get("offset", 0) or 0),
+                              "aligned": bool(m.get("aligned")), "ref": {"body": a.id, "kind": ka, "index": fa},
+                              "mov": {"body": bb.id, "kind": kb, "index": fb}})
+        except (KeyError, g.GeometryError) as e:
+            warnings.append(f"메이트 하나를 건너뜀: {e}")
+    return ids, warnings
+
+
+@app.post("/api/chat")
+def chat(req: ChatReq):
+    text = (req.text or "").strip()
+    if not text:
+        raise g.GeometryError("설명을 입력하세요")
+    settings = _load_settings()
+    engine = req.engine or settings.get("engine", "auto")
+    key = settings.get("anthropic_api_key") or None
+    has_claude = bool(key or os.environ.get("ANTHROPIC_API_KEY"))
+    fresh = req.new or any(w in text for w in ("새로 만들", "처음부터", "다시 만들", "새 설계"))
+    if engine == "claude" or (engine == "auto" and has_claude):
+        if not has_claude and engine == "claude":
+            raise g.GeometryError("Claude를 쓰려면 채팅창 설정에서 API 키를 넣어 주세요(또는 '내장 해석기' 선택)")
+        prev = None if fresh else chat_state["script"]
+        out = ai.design(text, prev, key, library.all())
+        used, notes, replace = "claude", [], (chat_state["bodies"] if prev or fresh else [])
+    else:
+        out = nlp_ko.parse(text, library)
+        used, notes = "local", out.get("notes", [])
+        replace = chat_state["bodies"] if fresh else []
+    built = design.build(out["script"])  # 무거운 계산은 잠금 밖에서
+    with lock:
+        ids, warns = _add_design(built, replace)
+        chat_state["script"] = out["script"] if used == "claude" or fresh or not chat_state["script"] else {
+            "parts": (chat_state["script"]["parts"] + out["script"]["parts"]),
+            "mates": (chat_state["script"].get("mates", []) + out["script"].get("mates", []))}
+        chat_state["bodies"] = (ids if replace or used == "claude" else chat_state["bodies"] + ids)
+        doc.commit(f"채팅 설계 · {text[:24]}", "chat")
+        bad = [m for m in doc.mate_list() if not m["ok"]]
+    if bad:
+        warns.append(f"풀리지 않은 메이트 {len(bad)}개 — 메이트 목록에서 확인하세요")
+    return {"state": state(), "reply": out["reply"], "notes": notes + warns, "engine": used,
+            "bodies": ids, "script": out["script"]}
+
+
+# ---------------------------------------------------------------- 유형 모델(템플릿)
+@app.get("/api/templates")
+def get_templates():
+    user = {t["name"] for t in library.user}
+    return [{"name": t["name"], "aliases": t.get("aliases", []), "builtin": t["name"] not in user,
+             "params": {k: v.get("default") for k, v in (t.get("params") or {}).items()}, "template": t}
+            for t in library.all()]
+
+
+class TemplateReq(BaseModel):
+    template: dict
+
+
+@app.post("/api/templates")
+def save_template(req: TemplateReq):
+    library.save(req.template)
+    return get_templates()
+
+
+class TemplateFromChatReq(BaseModel):
+    name: str
+    part: int = 0
+
+
+@app.post("/api/templates/from_chat")
+def template_from_chat(req: TemplateFromChatReq):
+    sc = chat_state.get("script")
+    if not sc or not sc.get("parts"):
+        raise g.GeometryError("채팅으로 만든 부품이 없습니다")
+    part = sc["parts"][min(max(req.part, 0), len(sc["parts"]) - 1)]
+    library.save(nlp_ko.template_from_part(req.name.strip(), part))
+    return get_templates()
+
+
+@app.delete("/api/templates/{name}")
+def delete_template(name: str):
+    library.delete(name)
+    return get_templates()
+
+
+# ---------------------------------------------------------------- 일괄 내보내기(2D·3D·STL)
+class BundlePart(BaseModel):
+    body: int
+    sheet: dict | None = None
+    prims: list[dict] | None = None
+
+
+class BundleReq(BaseModel):
+    parts: list[BundlePart]
+    assembly: bool = True
+
+
+@app.post("/api/export/bundle")
+def export_bundle(req: BundleReq):
+    """부품마다 STEP(3D)·STL(3D 프린팅)·DXF/PDF(2D 도면) + 전체 조립 STEP을 zip 하나로."""
+    import io
+    import re as _re
+    import zipfile
+    if not req.parts:
+        raise g.GeometryError("내보낼 부품이 없습니다")
+    buf = io.BytesIO()
+    used = set()
+    with lock:
+        items = [(p, doc.body(p.body)) for p in req.parts]
+        everything = doc.parts(False)
+    lines = [f"{APP_NAME} {VERSION} 일괄 내보내기 — {doc.name}", ""]
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for p, b in items:
+            stem = _re.sub(r'[\\/:*?"<>|]', "_", b.name).strip() or f"part{b.id}"
+            while stem in used:
+                stem += "_"
+            used.add(stem)
+            one = [{"name": b.name, "shape": b.shape, "color": b.color}]
+            z.writestr(f"{stem}/{stem}.step", _tmp_export(lambda f: stepio.write_step(one, f), ".step"))
+            z.writestr(f"{stem}/{stem}.stl", _tmp_export(lambda f: g.write_stl([b.shape], f), ".stl"))
+            files = [f"{stem}.step (3D)", f"{stem}.stl (3D 프린팅)"]
+            if p.prims and p.sheet:
+                d = {"sheet": p.sheet, "prims": p.prims, "title": stem}
+                z.writestr(f"{stem}/{stem}_도면.pdf", _tmp_export(lambda f: drawing.export_pdf(d, f), ".pdf"))
+                z.writestr(f"{stem}/{stem}_도면.dxf", _tmp_export(lambda f: drawing.export_dxf(d, f), ".dxf"))
+                files += [f"{stem}_도면.pdf (2D)", f"{stem}_도면.dxf (2D, CAD)"]
+            lines.append(f"[{b.name}] " + ", ".join(files))
+        if req.assembly and len(everything) > 1:
+            z.writestr("조립품.step", _tmp_export(lambda f: stepio.write_step(everything, f), ".step"))
+            lines += ["", f"조립품.step — 부품 {len(everything)}개(위치·이름·색 포함)"]
+        z.writestr("설명.txt", "\n".join(lines) + "\n")
+    stem = (doc.name.rsplit(".", 1)[0] if doc.name != "새 문서" else "혁신3D") + "_내보내기.zip"
+    return _download(buf.getvalue(), stem, "application/zip")
 
 # ---------------------------------------------------------------- 편집
 class Op(BaseModel):

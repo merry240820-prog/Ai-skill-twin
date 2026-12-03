@@ -1,4 +1,5 @@
-// 혁신3D 스케치 — 평면 위 2D 그리기 → 돌출 추가 / 잘라내기 / 새 바디
+// 혁신3D 스케치 — 평면 위 2D 그리기 → 돌출 추가 / 잘라내기 / 새 바디 / 회전(축 둘레로 돌려 만들기)
+// 2D 도면(DXF)을 가져오면 그 선들이 이 스케치에 그대로 들어온다.
 // 좌표: 스케치 평면 mm(y 위쪽). 화면 = pan + (x·zoom, −y·zoom)
 
 const KEY_TOOLS = { l: 'line', r: 'rect', c: 'circle', a: 'arc', s: 'select' };
@@ -10,6 +11,7 @@ export function createSketch(ctx) {
   let pts = [], cursor = null, snapInfo = null, gridOn = true, showDims = true, uid = 1;
   let chainStart = null;
   let opts = { mode: 'boss', depth: 10, reverse: false, through: false, both: false };
+  let onFace = false;
 
   // ------------------------------------------------------------ 좌표
   const toScr = (p) => [pan[0] + p[0] * zoom, pan[1] - p[1] * zoom];
@@ -351,10 +353,22 @@ export function createSketch(ctx) {
           <div id="sk-base" class="row"><label>기준면</label><select id="sk-plane"><option value="xy">XY (윗면)</option><option value="xz">XZ (정면)</option><option value="yz">YZ (우측면)</option></select></div>
           <p class="hint" id="sk-loops"></p>
           <div class="sect">선택한 요소</div><div id="sk-props"></div>
-          <div class="sect">돌출</div>
-          <div class="seg" id="sk-mode"><button data-v="boss">돌출 추가</button><button data-v="cut">잘라내기</button><button data-v="new">새 바디</button></div>
-          <div class="row" style="margin-top:8px"><label>깊이</label><div class="unit"><input id="sk-depth" type="number" step="any" value="10"><span>mm</span></div></div>
-          <div class="checks"><label><input type="checkbox" id="sk-rev"> 반대 방향</label><label><input type="checkbox" id="sk-both"> 양방향(중간면)</label><label><input type="checkbox" id="sk-thru"> 관통(컷)</label></div>
+          <div id="sk-import" hidden>
+            <div class="sect">가져온 2D 도면</div>
+            <p class="hint" id="sk-import-info"></p>
+            <div class="btns" style="margin-top:6px"><button id="sk-origin" title="도면의 왼쪽 아래 모서리를 원점(0,0)으로">${icon('move', 16)}원점으로 옮기기</button></div>
+          </div>
+          <div class="sect">3D로 만들기</div>
+          <div class="seg" id="sk-mode"><button data-v="boss">돌출 추가</button><button data-v="cut">잘라내기</button><button data-v="new">새 바디</button><button data-v="revolve">회전</button></div>
+          <div id="sk-extrude">
+            <div class="row" style="margin-top:8px"><label>깊이</label><div class="unit"><input id="sk-depth" type="number" step="any" value="10"><span>mm</span></div></div>
+            <div class="checks"><label><input type="checkbox" id="sk-rev"> 반대 방향</label><label><input type="checkbox" id="sk-both"> 양방향(중간면)</label><label><input type="checkbox" id="sk-thru"> 관통(컷)</label></div>
+          </div>
+          <div id="sk-revolve" hidden>
+            <div class="row" style="margin-top:8px"><label>회전축</label><select id="sk-axis"><option value="y">세로축 (스케치 Y축, 초록)</option><option value="x">가로축 (스케치 X축, 빨강)</option></select></div>
+            <div class="row"><label>각도</label><div class="unit"><input id="sk-angle" type="number" step="any" value="360"><span>°</span></div></div>
+            <p class="hint">반단면(축 한쪽에만 있는 닫힌 윤곽)을 축 둘레로 돌립니다. 축(x=0 또는 y=0)을 넘어가면 안 됩니다 — 축, 핀, 풀리, 플랜지에 씁니다.</p>
+          </div>
           <div class="btns"><button class="ok" id="sk-apply">${icon('check', 16)}적용 (Enter)</button><button id="sk-cancel">취소</button></div>
           <div class="err" id="sk-err"></div>
           <p class="hint">닫힌 윤곽 안의 윤곽은 구멍이 됩니다. 단축키: L 선 · R 사각형 · C 원 · A 호 · S 선택 · Ctrl+Z 되돌리기</p>
@@ -380,11 +394,35 @@ export function createSketch(ctx) {
     host.querySelector('#sk-apply').onclick = apply;
     host.querySelector('#sk-plane').onchange = async (e) => { plane = await post('/api/sketch/plane', { base: e.target.value }); fit(); };
     host.querySelectorAll('#sk-mode button').forEach((b) => (b.onclick = () => setMode(b.dataset.v)));
+    host.querySelector('#sk-origin').onclick = toOrigin;
+  }
+  function bbox() {
+    const xs = [], ys = [];
+    ents.forEach((e) => {
+      if (e.t === 'line') { xs.push(e.p[0], e.p[2]); ys.push(e.p[1], e.p[3]); }
+      if (e.t === 'rect') { xs.push(e.x, e.x + e.w); ys.push(e.y, e.y + e.h); }
+      if (e.t === 'circle' || e.t === 'arc') { xs.push(e.c[0] - e.r, e.c[0] + e.r); ys.push(e.c[1] - e.r, e.c[1] + e.r); }
+    });
+    return xs.length ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : null;
+  }
+  function toOrigin() {
+    const b = bbox();
+    if (!b) return;
+    const [dx, dy] = [-b[0], -b[1]];
+    ents.forEach((e) => {
+      if (e.t === 'line') e.p = [e.p[0] + dx, e.p[1] + dy, e.p[2] + dx, e.p[3] + dy];
+      if (e.t === 'rect') { e.x += dx; e.y += dy; }
+      if (e.t === 'circle' || e.t === 'arc') e.c = [e.c[0] + dx, e.c[1] + dy];
+    });
+    fit();
+    toast('도면을 원점으로 옮겼습니다');
   }
   function setMode(m) {
     opts.mode = m;
     host.querySelectorAll('#sk-mode button').forEach((b) => b.classList.toggle('on', b.dataset.v === m));
     host.querySelector('#sk-thru').disabled = m !== 'cut';
+    host.querySelector('#sk-extrude').hidden = m === 'revolve';
+    host.querySelector('#sk-revolve').hidden = m !== 'revolve';
   }
 
   async function apply() {
@@ -392,6 +430,16 @@ export function createSketch(ctx) {
     err.textContent = '';
     try {
       if (!ents.length) throw new Error('스케치가 비어 있습니다');
+      if (opts.mode === 'revolve') {
+        const angle = parseFloat(host.querySelector('#sk-angle').value);
+        if (!(angle > 0 && angle <= 360)) throw new Error('각도는 0보다 크고 360 이하여야 합니다');
+        await onApply({
+          op: 'sketch_revolve', body: onFace ? plane.body : null,
+          params: { plane, entities: ents.map(({ id, ...e }) => e), axis: host.querySelector('#sk-axis').value, angle, mode: onFace ? 'boss' : 'new' },
+        });
+        close();
+        return;
+      }
       const body = opts.mode === 'new' ? null : plane.body ?? null;
       if (body == null && opts.mode !== 'new') throw new Error('기준면 스케치는 새 바디로만 만들 수 있습니다');
       await onApply({
@@ -403,22 +451,31 @@ export function createSketch(ctx) {
     } catch (e) { err.textContent = e.message; toast(e.message, true); }
   }
 
-  async function open(src) {
+  // imported: 2D 도면에서 읽은 엔티티 {entities, name, counts} — 있으면 스케치에 미리 넣는다
+  async function open(src, imported = null) {
     if (!host) buildUI();
     plane = await post('/api/sketch/plane', src);
     ents = []; sel = null; pts = [];
     host.hidden = false;
     document.body.classList.add('drawing-mode');
-    const onFace = plane.body != null;
+    onFace = plane.body != null;
+    host.querySelector('#sk-import').hidden = !imported;
+    if (imported) {
+      imported.entities.forEach((e) => { e.id = `e${uid++}`; ents.push(e); });
+      const c = imported.counts || {};
+      host.querySelector('#sk-import-info').textContent = `${imported.name} · 선 ${c.line || 0} · 호 ${c.arc || 0} · 원 ${c.circle || 0}` +
+        `${c.curve ? ` · 곡선 ${c.curve}` : ''}${c.aux ? ` · 중심선/숨은선 ${c.aux}개 제외` : ''}${c.skipped ? ` · 치수/문자 ${c.skipped}개 제외` : ''}. 돌출하거나 회전해서 3D로 만드세요.${imported.note ? ` (${imported.note})` : ''}`;
+    }
     host.querySelector('#sk-base').hidden = onFace;
     host.querySelector('#sk-where').textContent = onFace ? '선택한 면 위의 스케치입니다(회색 선 = 면 윤곽, 빨강·초록 = 원점 X·Y).' : '기준면 위의 스케치입니다. 결과는 새 바디가 됩니다.';
     setMode(onFace ? 'boss' : 'new');
+    if (imported) host.querySelector('#sk-plane').value = src.base || 'xy';
     host.querySelector('#sk-mode [data-v=boss]').disabled = !onFace;
     host.querySelector('#sk-mode [data-v=cut]').disabled = !onFace;
     host.querySelector('#sk-grid').classList.toggle('on', gridOn);
     host.querySelector('#sk-dims').classList.toggle('on', showDims);
     updateProps();
-    setTool('rect');
+    setTool(imported ? 'select' : 'rect');
     requestAnimationFrame(fit);
   }
   function close() {

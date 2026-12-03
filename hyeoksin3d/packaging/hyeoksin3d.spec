@@ -30,7 +30,8 @@ for pattern in [os.path.join(sys.prefix, "Lib", "gmsh*.dll"), os.path.join(SITE,
 datas += collect_data_files("reportlab") + collect_data_files("ezdxf") + collect_data_files("webview")
 
 hidden = (collect_submodules("uvicorn") + collect_submodules("pyamg") + collect_submodules("ezdxf")
-          + collect_submodules("reportlab") + collect_submodules("webview") + ["gmsh", "scipy.sparse.linalg", "server"])
+          + collect_submodules("reportlab") + collect_submodules("webview") + collect_submodules("anthropic")
+          + ["gmsh", "scipy.sparse.linalg", "server", "anthropic"])
 
 a = Analysis(
     [os.path.join(ROOT, "desktop.py")],

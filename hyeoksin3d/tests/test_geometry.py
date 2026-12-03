@@ -395,3 +395,16 @@ def test_revolve_profile():
     assert g.mass_properties(half)["volume"] == pytest.approx(math.pi * 300 * 30 / 2, rel=1e-6)
     with pytest.raises(g.GeometryError):
         sketch.revolve(None, pl, [{"t": "rect", "x": -5, "y": 0, "w": 10, "h": 5}], "y", 360)
+
+
+def test_dxf_wrong_meter_header_read_as_mm(tmp_path):
+    import ezdxf
+    from core import import2d
+    d = ezdxf.new()
+    d.header["$INSUNITS"] = 6  # m 로 잘못 적힌 도면
+    m = d.modelspace()
+    m.add_lwpolyline([(0, 0), (80, 0), (80, 50), (0, 50)], close=True)
+    p = tmp_path / "m.dxf"
+    d.saveas(p)
+    r = import2d.read_dxf(str(p))
+    assert r["bbox"] == pytest.approx([0, 0, 80, 50]) and r["note"]
