@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전선공장 스마트팩토리 2027 실행 가이드</title>
+<style>
+:root{
+  --ink:#1d2433; --sub:#5a6477; --line:#e3e7ef; --bg:#f6f8fb; --card:#fff;
+  --navy:#16324f; --blue:#1f6feb; --teal:#0f9d8a; --amber:#e8a317; --red:#d9534f;
+  --p1:#4c8bf5; --p2:#13a89e; --p3:#f2a33a; --p4:#8b6ad8;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.65;font-size:16px;word-break:keep-all}
+a{color:var(--blue)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(135deg,#0f2540,#1b4c7a);color:#fff;padding:56px 0 44px}
+.hero h1{margin:0 0 10px;font-size:34px;letter-spacing:-.5px}
+.hero p{margin:0;opacity:.88;font-size:17px}
+.hero .badges{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.hero .badges span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:6px 14px;border-radius:999px;font-size:14px}
+nav.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.top a{padding:13px 14px;text-decoration:none;color:var(--sub);font-weight:600;white-space:nowrap;font-size:15px}
+nav.top a:hover{color:var(--blue)}
+section{padding:44px 0 8px}
+h2{font-size:26px;margin:0 0 6px;color:var(--navy)}
+h2 + .lead{color:var(--sub);margin:0 0 22px}
+h3{margin:0 0 10px;font-size:18px;color:var(--navy)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)} .g5{grid-template-columns:repeat(5,1fr)}
+@media(max-width:900px){.g3,.g4,.g5{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.g2,.g3,.g4,.g5{grid-template-columns:1fr} .hero h1{font-size:26px}}
+.body-map .card{text-align:center}
+.body-map .emoji{font-size:34px;display:block}
+.body-map b{display:block;font-size:17px;margin:4px 0}
+.body-map small{color:var(--sub)}
+.steps .card{border-top:5px solid var(--p1)}
+.steps .card:nth-child(2){border-top-color:var(--p2)} .steps .card:nth-child(3){border-top-color:var(--p3)}
+.step-no{font-size:13px;font-weight:700;color:var(--sub)}
+.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media(max-width:800px){.tl{grid-template-columns:1fr}}
+.tl .card{padding:16px}
+.tl .wk{font-weight:800;color:var(--blue);font-size:17px}
+/* 분야 카드 목록 */
+.catgrid a{display:block;text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s}
+.catgrid a:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(20,40,80,.08)}
+.catgrid .no{font-size:13px;font-weight:800;color:var(--blue)}
+.catgrid .nm{font-size:18px;font-weight:700;margin:2px 0}
+.catgrid .tg{color:var(--sub);font-size:14px}
+/* 분야 상세 */
+.cat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;margin:0 0 28px;scroll-margin-top:60px}
+.cat-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.cat-head .no{background:var(--navy);color:#fff;border-radius:10px;padding:4px 12px;font-weight:800}
+.cat-head h2{margin:0}
+.cat-head .tg{color:var(--sub);font-size:17px}
+.easy{background:#eef5ff;border-left:5px solid var(--blue);border-radius:10px;padding:14px 18px;font-size:17px;margin-bottom:14px}
+.pb .card{padding:14px 18px}
+.pb .bad{background:#fff5f4;border-color:#f6d4d1}
+.pb .good{background:#effaf6;border-color:#cfeee2}
+.pb b{display:block;margin-bottom:2px}
+.sub{margin:22px 0 10px;font-size:18px;font-weight:800;color:var(--navy)}
+ol.top5{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ol.top5 li{display:grid;grid-template-columns:34px 190px 1fr;gap:10px;align-items:start;background:var(--bg);border-radius:10px;padding:10px 12px}
+@media(max-width:700px){ol.top5 li{grid-template-columns:34px 1fr} ol.top5 li .hw{grid-column:2}}
+.num{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+ol.top5 .hd{font-weight:700}
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:800px){.road{grid-template-columns:repeat(2,1fr)}}
+.road .q{border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.road .q .qh{color:#fff;padding:8px 12px;font-weight:800}
+.road .q:nth-child(1) .qh{background:var(--p1)} .road .q:nth-child(2) .qh{background:var(--p2)}
+.road .q:nth-child(3) .qh{background:var(--p3)} .road .q:nth-child(4) .qh{background:var(--p4)}
+.road .q ul{margin:0;padding:10px 12px 12px 28px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{background:#f0f3f8;color:var(--navy);font-weight:700;white-space:nowrap}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.price{white-space:pre-line;color:#7a4b00;font-weight:600}
+.kpis .k{text-align:center;padding:16px}
+.kpis .v{font-size:30px;font-weight:900;color:var(--teal);line-height:1.2}
+.kpis .l{color:var(--sub);font-size:15px}
+.money{background:#fff8e6;border-color:#f4dfa6}
+.tip{background:#f3efff;border-color:#ddd3fb}
+details.items{margin-top:18px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+details.items summary{cursor:pointer;padding:12px 16px;font-weight:700;color:var(--navy)}
+details.items .tbl{border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px;background:#fff}
+.note{color:var(--sub);font-size:13.5px;margin-top:8px}
+/* 300 표 */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.filters select,.filters input{font:inherit;font-size:15px;padding:8px 10px;border:1px solid #cfd6e2;border-radius:8px;background:#fff}
+.filters input[type=search]{flex:1;min-width:200px}
+.filters label{display:flex;align-items:center;gap:6px;font-size:15px}
+.count{color:var(--sub);font-size:14px;margin-left:auto}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.d-하{background:#e3f6ee;color:#0b7a55} .d-중{background:#fff2d6;color:#8a5a00} .d-상{background:#fde4e2;color:#a8322c}
+.c-S{background:#e8f0fe;color:#1a56c4} .c-M{background:#e3f6ee;color:#0b7a55} .c-L{background:#fff2d6;color:#8a5a00} .c-XL{background:#fde4e2;color:#a8322c}
+.star{color:var(--amber);font-weight:800;white-space:nowrap}
+#all td:nth-child(4),#all td:nth-child(5){font-size:14px;color:#3a4356}
+.glos dt{font-weight:800;color:var(--navy)}
+.glos dd{margin:0 0 10px;color:#3a4356}
+footer{color:var(--sub);font-size:14px;padding:30px 0 50px;text-align:center}
+.totop{position:fixed;right:18px;bottom:18px;background:var(--navy);color:#fff;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+@media print{
+  nav.top,.totop,.filters{display:none}
+  body{background:#fff;font-size:12px}
+  .cat{break-inside:avoid-page;page-break-before:always;border:0;padding:0}
+  details.items{display:none}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>전선공장 스마트팩토리 2027 실행 가이드</h1>
+    <p>15개 분야 · 실행방안 · 로드맵 · 필요한 센서와 부품 · 실행 아이템 300개</p>
+    <div class="badges"><span>초등학생도 이해하는 쉬운 설명</span><span id="b-items"></span><span id="b-quick"></span></div>
+  </div>
+</header>
+
+<nav class="top"><div class="wrap">
+  <a href="#idea">스마트팩토리란?</a><a href="#start">시작 순서</a><a href="#areas">15개 분야</a>
+  <a href="#detail">분야별 상세</a><a href="#list">아이템 300개</a><a href="#words">용어 사전</a>
+</div></nav>
+
+<main class="wrap">
+  <section id="idea">
+    <h2>스마트팩토리는 ‘생각하는 공장’이에요</h2>
+    <p class="lead">공장에 눈·귀(센서)와 신경(네트워크), 뇌(AI)를 달아 주면, 공장이 스스로 상태를 알고 문제를 미리 알려줘요.</p>
+    <div class="grid g4 body-map">
+      <div class="card"><span class="emoji">👀</span><b>센서 = 눈·귀·코</b><small>온도, 굵기, 떨림, 전기를 재요</small></div>
+      <div class="card"><span class="emoji">🧵</span><b>네트워크 = 신경</b><small>잰 값을 컴퓨터로 보내요</small></div>
+      <div class="card"><span class="emoji">🧠</span><b>데이터·AI = 뇌</b><small>모아서 보고, 미리 알아채요</small></div>
+      <div class="card"><span class="emoji">✋</span><b>제어·로봇 = 손발</b><small>스스로 맞추고 옮겨요</small></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>전선은 이렇게 만들어요 (5단계)</h3>
+      <div class="grid g5" style="text-align:center">
+        <div><b>① 신선</b><br><small>구리를 가늘게 뽑기</small></div>
+        <div><b>② 연선</b><br><small>가는 선을 꼬기</small></div>
+        <div><b>③ 절연</b><br><small>플라스틱 옷 입히기</small></div>
+        <div><b>④ 시스</b><br><small>겉옷(외피) 입히기</small></div>
+        <div><b>⑤ 검사·포장</b><br><small>전기 시험 후 드럼에 감기</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="start">
+    <h2>어디서부터 시작할까? 3계단</h2>
+    <p class="lead">처음부터 AI는 금물! 보이게 → 알려주게 → 스스로 하게, 순서대로 올라가요.</p>
+    <div class="grid g3 steps">
+      <div class="card"><div class="step-no">1계단 · 2027 상반기</div><h3>보이게 하기</h3>센서를 달고 데이터를 모아 화면에 보여줘요. 종이 기록을 없애요.</div>
+      <div class="card"><div class="step-no">2계단 · 2027 하반기</div><h3>알려주게 하기</h3>기준을 넘으면 알람! 불량·고장을 미리 알려줘요.</div>
+      <div class="card"><div class="step-no">3계단 · 2028~</div><h3>스스로 하게 하기</h3>AI가 예측하고 기계가 스스로 맞춰요.</div>
+    </div>
+    <h3 style="margin-top:26px">첫 100일 체크리스트 (2027년 1월 ~ 4월 초)</h3>
+    <div class="tl">
+      <div class="card"><div class="wk">1~2주</div>DX 전담 팀 만들기, 분야별 담당자 정하기</div>
+      <div class="card"><div class="wk">3~6주</div>설비·측정기 전수 조사, 위험 장소·전기 사용 TOP 조사</div>
+      <div class="card"><div class="wk">7~10주</div>시범 라인 정하기, 견적 받기, ★ 바로 시작 아이템 착수</div>
+      <div class="card"><div class="wk">11~14주</div>센서 주문·설치 시작, 데이터 이름 규칙 확정</div>
+      <div class="card"><div class="wk">100일</div>1차 성과 보고 (누설 수리·QR·신고 앱 결과)</div>
+    </div>
+  </section>
+
+  <section id="areas">
+    <h2>15개 분야 한눈에 보기</h2>
+    <p class="lead">카드를 누르면 그 분야의 실행방안·로드맵·센서로 이동해요.</p>
+    <div class="grid g5 catgrid" id="catgrid"></div>
+  </section>
+
+  <section id="detail">
+    <h2>분야별 상세</h2>
+    <p class="lead">분야마다 ① 쉽게 말하면 ② 실행방안 TOP 5 ③ 2027 로드맵 ④ 필요한 센서·부품 ⑤ 목표와 예산 순서예요.</p>
+    <div id="cats"></div>
+  </section>
+
+  <section id="list">
+    <h2>2027 실행 아이템 300개</h2>
+    <p class="lead">골라 보기: 분야·착수 시기·난이도·투자 규모로 거르거나 검색하세요. <span class="star">★</span> = 쉽고(난이도 하) 싸고(5천만원 미만) 상반기에 시작하는 ‘바로 시작’ 아이템.</p>
+    <div class="filters">
+      <select id="f-cat"><option value="">전체 분야</option></select>
+      <select id="f-start"><option value="">전체 착수 시기</option><option>Q1</option><option>Q2</option><option>Q3</option><option>Q4</option><option>2028+</option></select>
+      <select id="f-diff"><option value="">전체 난이도</option><option>하</option><option>중</option><option>상</option></select>
+      <select id="f-cost"><option value="">전체 투자 규모</option></select>
+      <label><input type="checkbox" id="f-quick"> ★ 바로 시작만</label>
+      <input type="search" id="f-q" placeholder="검색 (예: 진동, 비전, 에너지)">
+      <span class="count" id="count"></span>
+    </div>
+    <div class="tbl">
+      <table id="all">
+        <thead><tr><th>No</th><th>분야</th><th>아이템</th><th>실행 방법</th><th>센서·부품·SW</th><th>착수</th><th>기간</th><th>난이도</th><th>투자</th><th>목표(KPI)</th><th>담당</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">투자 규모: S 5천만원 미만 · M 5천만~3억원 · L 3억~10억원 · XL 10억원 이상. 2028+ = 2027년에는 검토·설계만 하고 2028년 이후 실행.</p>
+  </section>
+
+  <section id="words">
+    <h2>어려운 말 쉽게 풀기</h2>
+    <div class="card"><dl class="grid g2 glos">
+      <div><dt>센서</dt><dd>온도·굵기·떨림 같은 것을 재는 공장의 눈·귀</dd></div>
+      <div><dt>PLC</dt><dd>기계를 움직이는 작은 두뇌(제어 컴퓨터)</dd></div>
+      <div><dt>게이트웨이</dt><dd>기계 말을 컴퓨터 말로 바꿔 주는 통역사</dd></div>
+      <div><dt>MES</dt><dd>공장의 일기장 + 일정표. 무엇을 언제 얼마나 만들었는지 기록</dd></div>
+      <div><dt>OEE(설비 종합효율)</dt><dd>기계가 쉬지 않고, 빠르게, 불량 없이 일한 정도를 점수로</dd></div>
+      <div><dt>예지보전</dt><dd>고장 나기 전에 미리 알아채고 고치기</dd></div>
+      <div><dt>LOT</dt><dd>같이 만든 제품 묶음 번호. 문제가 생기면 이 번호로 추적</dd></div>
+      <div><dt>디지털 트윈</dt><dd>컴퓨터 속에 만든 ‘쌍둥이 공장’</dd></div>
+      <div><dt>비전 검사</dt><dd>카메라 + AI가 눈으로 보듯 불량을 찾기</dd></div>
+      <div><dt>KPI</dt><dd>잘하고 있는지 확인하는 목표 숫자</dd></div>
+    </dl></div>
+  </section>
+</main>
+
+<footer>가격·효과 수치는 2026년 말 기준 대략적인 참고값(부가세·설치비 별도)이에요. 실제 견적과 시범 결과로 꼭 확인하세요.</footer>
+<a class="totop" href="#" aria-label="맨 위로">↑</a>
+
+<script>
+const DATA = /*__DATA__*/null;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = s => document.querySelector(s);
+const quickN = DATA.items.filter(i => i.quick).length;
+$('#b-items').textContent = `실행 아이템 ${DATA.items.length}개`;
+$('#b-quick').textContent = `★ 바로 시작 ${quickN}개`;
+
+// 15개 분야 카드
+$('#catgrid').innerHTML = DATA.cats.map(c =>
+  `<a class="card" href="#cat-${c.no}"><div class="no">${c.no}</div><div class="nm">${esc(c.name)}</div><div class="tg">${esc(c.tagline)}</div></a>`).join('');
+
+// 분야별 상세
+const quarters = ['1분기 (1~3월)', '2분기 (4~6월)', '3분기 (7~9월)', '4분기 (10~12월)'];
+const itemRow = (i, withCat) => `<tr>
+  <td>${i.id}</td>${withCat ? `<td>${esc(i.no + ' ' + i.cat)}</td>` : ''}
+  <td><b>${esc(i.name)}</b>${i.quick ? ' <span class="star">★</span>' : ''}</td>
+  <td>${esc(i.how)}</td><td>${esc(i.parts)}</td><td>${i.start}</td><td>${i.months}개월</td>
+  <td><span class="pill d-${i.diff}">${i.diff}</span></td><td><span class="pill c-${i.cost}" title="${esc(DATA.cost[i.cost])}">${i.cost}</span></td>
+  <td>${esc(i.kpi)}</td>${withCat ? `<td>${esc(i.owner)}</td>` : ''}</tr>`;
+
+$('#cats').innerHTML = DATA.cats.map(c => {
+  const its = DATA.items.filter(i => i.no === c.no);
+  return `<article class="cat" id="cat-${c.no}">
+  <div class="cat-head"><span class="no">${c.no}</span><h2>${esc(c.name)}</h2><span class="tg">${esc(c.tagline)}</span></div>
+  <div class="easy"><b>쉽게 말하면</b> — ${esc(c.easy)}</div>
+  <div class="grid g2 pb">
+    <div class="card bad"><b>😟 지금의 고민</b>${esc(c.problem)}</div>
+    <div class="card good"><b>😊 바뀌면 좋아지는 점</b>${esc(c.better)}</div>
+  </div>
+  <div class="sub">실행방안 TOP 5</div>
+  <ol class="top5">${c.top5.map(([h, w], k) => `<li><span class="num">${k + 1}</span><span class="hd">${esc(h)}</span><span class="hw">${esc(w)}</span></li>`).join('')}</ol>
+  <div class="sub">2027 로드맵</div>
+  <div class="road">${c.roadmap.map((r, k) => `<div class="q"><div class="qh">${quarters[k]} · ${esc(c.phases[k])}</div><ul>${r.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>
+  <div class="sub">필요한 센서·부품</div>
+  <div class="tbl"><table><thead><tr><th>이름</th><th>하는 일</th><th>다는 곳 · 개수</th><th>대략 가격</th></tr></thead><tbody>
+    ${c.sensors.map(([n, w, p, pr]) => `<tr><td><b>${esc(n)}</b></td><td>${esc(w)}</td><td>${esc(p)}</td><td class="price">${esc(pr)}</td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="sub">목표와 예산</div>
+  <div class="grid g3 kpis">${c.kpis.map(([v, l]) => `<div class="card k"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join('')}</div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card money"><b>💰 예산</b><br>${esc(c.budget)}</div>
+    <div class="card tip"><b>💡 팁</b><br>${esc(c.tip)}</div>
+  </div>
+  <details class="items"><summary>이 분야 실행 아이템 ${its.length}개 보기 (★ ${its.filter(i => i.quick).length}개)</summary>
+    <div class="tbl"><table><thead><tr><th>No</th><th>아이템</th><th>실행 방법</th><th>센서·부품·SW</th><th>착수</th><th>기간</th><th>난이도</th><th>투자</th><th>목표(KPI)</th></tr></thead>
+    <tbody>${its.map(i => itemRow(i, false)).join('')}</tbody></table></div>
+  </details>
+</article>`;
+}).join('');
+
+// 300개 표 + 필터
+DATA.cats.forEach(c => $('#f-cat').insertAdjacentHTML('beforeend', `<option value="${c.no}">${c.no} ${esc(c.name)}</option>`));
+Object.entries(DATA.cost).forEach(([k, v]) => $('#f-cost').insertAdjacentHTML('beforeend', `<option value="${k}">${k} · ${esc(v)}</option>`));
+function render() {
+  const f = { cat: $('#f-cat').value, start: $('#f-start').value, diff: $('#f-diff').value, cost: $('#f-cost').value,
+              quick: $('#f-quick').checked, q: $('#f-q').value.trim().toLowerCase() };
+  const rows = DATA.items.filter(i =>
+    (!f.cat || i.no === f.cat) && (!f.start || i.start === f.start) && (!f.diff || i.diff === f.diff) &&
+    (!f.cost || i.cost === f.cost) && (!f.quick || i.quick) &&
+    (!f.q || [i.name, i.how, i.parts, i.kpi, i.cat, i.owner].join(' ').toLowerCase().includes(f.q)));
+  $('#all tbody').innerHTML = rows.map(i => itemRow(i, true)).join('') ||
+    '<tr><td colspan="11" style="text-align:center;color:#888;padding:24px">조건에 맞는 아이템이 없어요</td></tr>';
+  $('#count').textContent = `${rows.length}개 / 전체 ${DATA.items.length}개`;
+}
+document.querySelectorAll('.filters select,.filters input').forEach(el => el.addEventListener('input', render));
+render();
+</script>
+</body>
+</html>
