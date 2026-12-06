@@ -31,7 +31,8 @@
       voice: { on: true, rate: 0.92, pitch: 1.02, voice: null, auto: true, breath: true },
       money: { rules: { limit: 30, wait: 24, allowH: 20, allowW: 20, goal: '', ts: 0 }, log: [] },
       messages: [],
-      timeouts: []
+      timeouts: [],
+      calm: []
     };
   }
   function load() {
@@ -161,7 +162,7 @@
     $('#whoBtn').innerHTML = `<span class="dot ${p}"></span>${esc(name(p))} 사용 중 ▾`;
     sayReg = []; sayingBtn = null;
     const v = $('#view');
-    v.innerHTML = ({ home: viewHome, program: viewProgram, mom: viewMom, love: viewLove, tools: viewTools })[tab]();
+    v.innerHTML = ({ home: viewHome, program: viewProgram, calm: viewCalm, mom: viewMom, love: viewLove, tools: viewTools })[tab]();
     afterRender();
   }
   function afterRender() { if (session.day && tab === 'program' && sub.program && sub.program.day === session.day) paintSession(); }
@@ -215,6 +216,7 @@
       </div>
       ${rulesBanner()}
       ${momCard()}
+      ${calmCard()}
 
       <div class="card">
         <div class="row"><span class="chip">${day.w}주차 · ${esc(D.WEEKS[day.w - 1].t)}</span><span class="grow"></span>
@@ -254,6 +256,109 @@
         <b>안전이 먼저예요.</b> 몸을 다치거나 위협을 느낀다면 이 앱으로 해결하려 하지 말고 바로 도움을 요청하세요.
         <div class="row" style="margin-top:8px">${D.SAFETY.slice(0, 2).map(x => `<a class="btn" href="tel:${x.n}">${x.n}</a>`).join('')}<button class="btn ghost" data-act="safety">더 보기</button></div>
       </div>`;
+  }
+
+
+  // ───────────────────────── 진정 (v2.3)
+  const quietToday = () => D.QUIET[Math.floor(parseYmd(ymd()) / DAY_MS) % D.QUIET.length];
+  function calmCard() {
+    const q = quietToday();
+    return `<div class="card leaf">
+      <div class="titlerow"><h3>🍃 오늘의 한 문장</h3>${sayBtn(q)}</div>
+      <p class="quiet">${esc(q)}</p>
+      <div class="grid2"><button class="btn primary" data-act="calmGo" data-k="now">화가 올라올 때</button><button class="btn" data-act="calmGo" data-k="me">많이 힘들 때</button></div>
+    </div>`;
+  }
+  function myCalmLog() { return (st.calm || []).filter(x => x.by === me()).sort((a, b) => b.at - a.at); }
+  function viewCalm() {
+    const sc = sub.calm || (sub.calm = { k: 'now', lv: null, flip: {} });
+    const segs = [['now', '지금 진정'], ['practice', '연습'], ['think', '생각전환'], ['me', '나 돌보기']];
+    const seg = `<div class="seg">${segs.map(([k, t]) => `<button class="${sc.k === k ? 'on' : ''}" data-act="calmSeg" data-k="${k}">${t}</button>`).join('')}</div>`;
+    const body = { now: calmNow, practice: calmPractice, think: calmThink, me: calmMe }[sc.k] || calmNow;
+    return `<h1>마음 가라앉히기</h1>
+      <p class="muted small">성질을 없애는 게 아니라, 화가 나도 말과 행동이 거칠어지지 않게 하는 연습이에요. 하루 한 번, 평소에 해 두면 화날 때 몸이 기억해요.</p>
+      ${seg}${body(sc)}`;
+  }
+  function calmNow(sc) {
+    const lv = sc.lv, L = lv ? D.CALM_LEVELS.find(x => lv >= x.min && lv <= x.max) : null;
+    const week = myCalmLog().filter(x => x.at > now() - 7 * DAY_MS);
+    return `<div class="card">
+        <div class="titlerow"><h3>🌡️ 지금 내 화 온도는?</h3>${sayBtn('지금 내 화 온도는 몇 도인가요? 1은 잔잔함, 10은 폭발 직전이에요. 숫자를 고르면, 지금 할 일을 알려 드릴게요.')}</div>
+        <div class="thermo">${Array.from({ length: 10 }, (_, i) => i + 1).map(n => `<button class="t${n} ${lv === n ? 'on' : ''}" data-act="calmLv" data-n="${n}" aria-label="화 온도 ${n}">${n}</button>`).join('')}</div>
+        <div class="row tiny" style="justify-content:space-between"><span>잔잔함</span><span>폭발 직전</span></div>
+        ${L ? `<div class="verdict ${L.c}"><b>${lv}도 · ${esc(L.t)}</b> — ${esc(L.d)}<ul class="list" style="margin:6px 0 0">${L.todo.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+          ${lv >= 7 ? `<button class="btn warm block" style="margin-top:10px" data-act="timeout">✋ 멈춤 타임 시작 (10분)</button>` : `<button class="btn primary block" style="margin-top:10px" data-act="calmPlay" data-id="${lv >= 4 ? 'breath' : 'wave'}">${lv >= 4 ? '🫁 4·6 호흡 2분' : '🌊 90초 파도 타기'} 바로 하기</button>`}` : ''}
+      </div>
+      <div class="card">
+        <h3>화가 올라오는 몸의 신호</h3>
+        <p class="tiny" style="margin-top:0">이 중 2개가 느껴지면, 말을 멈추고 온도부터 재요. 신호를 빨리 알아챌수록 진정이 쉬워요.</p>
+        <ul class="list small">${D.CALM_SIGNS.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      </div>
+      <h2>바로 할 수 있는 것</h2>
+      <div class="quick">${D.CALM_QUICK.map(x => `<div class="card"><b>${x.e} ${esc(x.t)}</b><p class="tiny" style="margin:4px 0 0">${esc(x.d)}</p></div>`).join('')}</div>
+      <div class="card soft small">
+        <b>진정한 뒤 기록하기</b> <span class="tiny">(나만 보기 · 동기화되지 않아요)</span>
+        <label class="field"><span>무엇 때문에 화가 났나요? (한 줄)</span><input type="text" id="calmWhy" maxlength="60" placeholder="예: 내 말을 끊어서"></label>
+        <label class="field"><span>무엇이 도움이 됐나요?</span><input type="text" id="calmHelp" maxlength="60" placeholder="예: 찬물 세수, 90초 기다리기"></label>
+        <button class="btn primary block" data-act="calmSave">진정 성공 기록하기${lv ? ` (${lv}도)` : ''}</button>
+        <p class="tiny" style="margin:6px 0 0">이번 주 진정 성공 <b>${week.length}</b>회. 화가 났는데 거칠어지지 않은 횟수예요.</p>
+        ${week.length ? `<ul class="list tiny">${week.slice(0, 5).map(x => `<li>${fmtDate(x.at)} · ${x.lv ? x.lv + '도 · ' : ''}${esc(x.why || '이유 미기록')}${x.help ? ' → ' + esc(x.help) : ''}</li>`).join('')}</ul>` : ''}
+      </div>`;
+  }
+  function calmPractice() {
+    return `<p class="small muted">화가 안 났을 때 하루 한 가지씩 해 두세요. 연습해 둔 몸이 화날 때 먼저 움직여요. 모두 음성으로 안내해요.</p>
+      ${D.CALM_PRACTICES.map(x => `<button class="card row" style="width:100%;text-align:left" data-act="calmPlay" data-id="${x.id}"><span style="font-size:28px">${x.e}</span><span class="grow"><b>${esc(x.t)}</b> <span class="chip">${esc(x.m)}</span><br><span class="tiny">${esc(x.d)}</span></span><span>▶</span></button>`).join('')}`;
+  }
+  function calmThink(sc) {
+    return `<p class="small muted">화는 사건보다 그 순간 떠오르는 생각에서 커져요. 카드를 눌러 생각을 바꿔 보세요.</p>
+      <div class="row" style="margin-bottom:8px">${sayBtn(D.REFRAMES.map(r => `이런 생각이 들 때. ${r.a} 이렇게 바꿔요. ${r.b}`), '전체 듣기')}</div>
+      ${D.REFRAMES.map((r, i) => `<button class="card reframe ${sc.flip[i] ? 'on' : ''}" data-act="calmFlip" data-i="${i}">
+        <span class="a">😤 ${esc(r.a)}</span>${sc.flip[i] ? `<span class="b">🍃 ${esc(r.b)}</span>` : '<span class="tiny">눌러서 바꿔 보기</span>'}</button>`).join('')}
+      <div class="card soft small"><b>우리끼리 쓰는 짧은 말</b><ul class="list"><li>"지금 온도 몇 도야?" — 서로 숫자로만 대답하기</li><li>"7도 넘었어" — 그러면 멈춤 타임</li><li>"천천히, 낮게, 짧게" — 둘 다 아는 약속 문장</li></ul></div>`;
+  }
+  function calmMe() {
+    return `<div class="card warm">
+        <div class="titlerow"><h3>많이 힘들 때</h3>${sayBtn(D.HARD_TIMES)}</div>
+        ${D.HARD_TIMES.map(x => `<p class="small" style="margin:6px 0">${esc(x)}</p>`).join('')}
+      </div>
+      <h2>나를 돌보는 작은 일</h2>
+      ${D.SELF_CARE.map(x => `<div class="card"><b>${esc(x.t)}</b><p class="tiny" style="margin:4px 0 0">${esc(x.d)}</p></div>`).join('')}
+      <button class="btn primary block" data-act="calmPlay" data-id="words">💬 나에게 하는 말 듣기 (1분)</button>
+      <div class="card danger small" style="margin-top:12px">
+        <b>혼자 견디지 마세요.</b> 잠을 못 자고, 아무것도 하기 싫고, 사라지고 싶은 마음이 든다면 바로 전화하세요. 24시간 받아요.
+        <div class="row" style="margin-top:8px"><a class="btn" href="tel:1577-0199">정신건강 1577-0199</a><a class="btn" href="tel:109">자살예방 109</a></div>
+        <p class="tiny" style="margin:6px 0 0">개인 상담(나 혼자 받는 상담)은 가까운 정신건강복지센터나 가족센터에서 무료나 저렴하게 받을 수 있어요.</p>
+      </div>`;
+  }
+  const cg = { iv: null, biv: null };
+  function openPractice(id) {
+    const x = D.CALM_PRACTICES.find(p => p.id === id); if (!x) return;
+    const total = Math.max(...x.steps.map(s => s.s)) + 15;
+    openSheet(`<div style="text-align:center"><div style="font-size:40px">${x.e}</div><h1 style="margin-top:4px">${esc(x.t)}</h1>
+        ${x.breath ? '<div class="breath" id="cBreath"><span class="breath-label" id="cBreathLabel">들이쉬고</span></div>' : ''}
+        <p class="calm-step" id="cStep">${esc(x.steps[0].t)}</p>
+        <div class="progress"><i id="cProg" style="width:0%"></i></div>
+        <div class="timer" id="cTime">${fmtTime(total)}</div></div>
+      <button class="btn primary block" data-act="closeSheet">마칠게요</button>`, () => { clearInterval(cg.iv); clearInterval(cg.biv); if (window.Voice) Voice.stop(); });
+    let t = 0, si = 0;
+    narrate(x.steps[0].t);
+    if (x.breath) {
+      let ph = 0, bt = 0;
+      const flip = () => { const el = $('#cBreath'), lb = $('#cBreathLabel'); if (!el) return; ph = 1 - ph; el.classList.toggle('in', ph === 1); lb.textContent = ph ? '들이쉬고' : '내쉬고'; };
+      flip(); cg.biv = setInterval(() => { bt++; if ((ph === 1 && bt >= 4) || (ph === 0 && bt >= 6)) { bt = 0; flip(); } }, 1000);
+    }
+    cg.iv = setInterval(() => {
+      t++;
+      const nx = x.steps[si + 1];
+      if (nx && t >= nx.s) { si++; const el = $('#cStep'); if (el) el.textContent = nx.t; narrate(nx.t); }
+      const pr = $('#cProg'); if (pr) pr.style.width = Math.min(100, t / total * 100) + '%';
+      const tm = $('#cTime'); if (tm) tm.textContent = fmtTime(Math.max(0, total - t));
+      if (t >= total) {
+        clearInterval(cg.iv); clearInterval(cg.biv); beep(1);
+        const el = $('#cStep'); if (el) el.textContent = x.end; if (tm) tm.textContent = '잘했어요';
+        narrate(x.end);
+      }
+    }, 1000);
   }
 
   function rulesBanner() {
@@ -783,6 +888,7 @@
       ${item('rules', '🛑', '우리 3대 규칙', '욕설·협박 0 · 동의 없는 신체접촉 0 · 멈춤=10분 분리')}
       ${item('pledge', '📜', '하지 않기 서약', '욕·부수기·버리기·탓하기… 우리가 하지 않을 것')}
       ${item('money', '💳', '돈 대화', '비싼 물건 규칙 · 눈치 없이 묻는 법 · 구매 공유 카드')}
+      ${item('calm', '🍃', '마음 가라앉히기', '화 온도계 · 90초 파도 · 호흡 · 생각 바꾸기')}
       ${item('repair', '🩹', '회복 문장', '싸우는 도중 관계를 살리는 한마디')}
       ${item('timer', '⏱️', '말하기 타이머', '발언권 · 3분 끼어들지 않기 연습')}
       ${item('safety', '🆘', '안전 연락처', '위협·폭력이 있을 때 바로 도움받기')}
@@ -901,7 +1007,7 @@
           <button class="btn block" data-act="saveStart">시작일 저장</button></div>
         <div class="card"><h3>화면 테마</h3><div class="seg">${[['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']].map(([v, t]) => `<button class="${st.theme === v ? 'on' : ''}" data-act="theme" data-v="${v}">${t}</button>`).join('')}</div></div>
         <div class="card danger"><h3>모든 기록 지우기</h3><p class="small">이 폰의 모든 기록이 사라져요. 먼저 동기화 · 백업에서 코드를 만들어 두세요.</p><button class="btn block" data-act="reset">초기화</button></div>
-        <p class="tiny">해해 v2.1.1 · 이 앱은 전문 상담을 대신하지 않아요. 어려움이 계속되면 부부상담 전문가와 함께하세요.</p>`;
+        <p class="tiny">해해 v2.3 · 이 앱은 전문 상담을 대신하지 않아요. 어려움이 계속되면 부부상담 전문가와 함께하세요.</p>`;
     }
     return back;
   }
@@ -1047,7 +1153,14 @@
     },
     llBack: (el) => { const r = st.ll[el.dataset.p]; const i = r.answers.findIndex(a => a == null); const j = (i < 0 ? r.answers.length : i) - 1; if (j >= 0) r.answers[j] = null; r.ts = now(); save(); render(); },
     llReset: (el) => { if (!confirm('사랑의 언어 테스트를 다시 할까요?')) return; st.ll[el.dataset.p] = { answers: Array(D.LOVE_Q.length).fill(null), done: false, memo: (st.ll[el.dataset.p] || {}).memo || '', ts: now() }; save(); render(); },
-    toolOpen: (el) => { sub.tools.open = el.dataset.k || null; render(); window.scrollTo(0, 0); },
+    calmGo: (el) => { sub.calm = { k: el.dataset.k || 'now', lv: null, flip: {} }; go('calm'); },
+    calmSeg: (el) => { sub.calm.k = el.dataset.k; render(); },
+    calmLv: (el) => { const n = Number(el.dataset.n); sub.calm.lv = n; render(); const L = D.CALM_LEVELS.find(x => n >= x.min && n <= x.max); narrate(`${n}도, ${L.t}. ${L.d} ${L.todo[0]}.`); },
+    calmPlay: (el) => openPractice(el.dataset.id),
+    timeout: () => openTimeout(),
+    calmFlip: (el) => { const i = el.dataset.i; sub.calm.flip[i] = !sub.calm.flip[i]; render(); if (sub.calm.flip[i]) narrate(D.REFRAMES[i].b); },
+    calmSave: () => { st.calm = st.calm || []; st.calm.push({ id: uid(), at: now(), by: me(), lv: sub.calm.lv, why: ($('#calmWhy').value || '').trim(), help: ($('#calmHelp').value || '').trim() }); save(); sub.calm.lv = null; render(); toast('기록했어요. 화가 났는데 잘 지켜냈어요'); },
+    toolOpen: (el) => { if (el.dataset.k === 'calm') { sub.tools.open = null; go('calm'); return; } sub.tools.open = el.dataset.k || null; render(); window.scrollTo(0, 0); },
     toolGo: (el) => { sub.tools = { open: el.dataset.k }; go('tools'); },
     sign3: (el) => { st.rules3[el.dataset.p] = { date: ymd(), ts: now() }; save(); render(); toast(st.rules3.h && st.rules3.w ? '둘 다 합의했어요. 오늘부터 시작이에요.' : '서명했어요'); },
     resign3: () => { if (!confirm('두 사람 서명을 모두 지우고 다시 서명할까요?')) return; P.forEach(p => { st.rules3[p] = null; }); save(); render(); },
@@ -1061,7 +1174,7 @@
       save(); render(); toast('공유했어요. 먼저 말해 준 것만으로 멋져요!');
     },
     buyReply: (el) => { const x = st.money.log.find(y => y.id === el.dataset.id); if (x) { x.reply = el.dataset.r; save(); render(); } },
-    exportCode: () => { const o = Object.assign({}, st); delete o.me; delete o.theme; delete o.voice; delete o.short; o.epds = (st.epds || []).filter(x => x.share); $('#codeOut').value = encode(o); toast('코드를 만들었어요'); },
+    exportCode: () => { const o = Object.assign({}, st); delete o.me; delete o.theme; delete o.voice; delete o.short; delete o.calm; o.epds = (st.epds || []).filter(x => x.share); $('#codeOut').value = encode(o); toast('코드를 만들었어요'); },
     copyCode: async () => { const v = $('#codeOut').value; if (!v) return toast('먼저 코드를 만들어 주세요'); try { await navigator.clipboard.writeText(v); toast('복사했어요'); } catch (e) { $('#codeOut').select(); document.execCommand('copy'); toast('복사했어요'); } },
     shareCode: async () => { const v = $('#codeOut').value; if (!v) return toast('먼저 코드를 만들어 주세요'); if (navigator.share) { try { await navigator.share({ title: '해해 기록 코드', text: v }); } catch (e) { /* 취소 */ } } else acts.copyCode(); },
     importCode: () => { try { merge(decode($('#codeIn').value)); toast('기록을 합쳤어요!'); render(); } catch (e) { toast('코드를 읽을 수 없어요: ' + e.message); } },
