@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>쿠팡 위탁판매 자동화 미팅 브리핑 (음성 낭독)</title>
+<title>쿠팡 위탁판매 자동화 미팅 브리핑 (보완판, 음성 낭독)</title>
 <style>
   :root{
     --bg:#f6f5f1; --card:#fff; --ink:#1d1d1f; --sub:#5f6368; --line:#e3e1da;
     --accent:#c2410c; --accent-soft:#fff1e8; --now:#fff3b0; --warn:#b91c1c; --warn-soft:#fdecec;
+    --ok:#166534; --ok-soft:#e8f5ec; --blue:#1d4ed8; --blue-soft:#e8efff;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
@@ -24,10 +25,10 @@
   .controls label{display:flex;align-items:center;gap:6px;color:#ddd}
   .controls select{max-width:230px;padding:6px;border-radius:6px;font-family:inherit}
   #status{color:#ffcf99;font-size:13px;margin-top:6px;min-height:1em}
-  .wrap{max-width:860px;margin:0 auto;padding:16px}
+  .wrap{max-width:880px;margin:0 auto;padding:16px}
   nav.toc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:16px}
   nav.toc b{display:block;margin-bottom:6px}
-  nav.toc ol{margin:0;padding-left:20px}
+  nav.toc ol{margin:0;padding-left:22px}
   nav.toc a{color:var(--ink);text-decoration:none}
   nav.toc a:hover{color:var(--accent)}
   section.part{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px;
@@ -38,21 +39,42 @@
   .playbtn{border:0;border-radius:999px;padding:9px 16px;background:var(--accent);color:#fff;font-size:15px;
     cursor:pointer;font-family:inherit;white-space:nowrap}
   section.part.playing .playbtn{background:#1d1d1f}
-  h3{font-size:18px;margin:22px 0 6px;color:var(--accent)}
+  h3{font-size:18px;margin:24px 0 6px;color:var(--accent)}
   ul,ol{padding-left:22px}
-  li{margin:4px 0}
+  li{margin:5px 0}
   .say{cursor:pointer;border-radius:6px;transition:background .2s;padding:1px 4px;margin-left:-4px;margin-right:-4px}
   .say:hover{background:#f1efe8}
   .say.now{background:var(--now)!important;box-shadow:0 0 0 2px #f5d34a}
   table{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
   th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
   th{background:#faf9f6}
-  tr.say{display:table-row}
+  .tablewrap{overflow-x:auto}
   .box{background:var(--accent-soft);border-left:4px solid var(--accent);padding:10px 14px;border-radius:6px;margin:10px 0}
   .warn{background:var(--warn-soft);border-left:4px solid var(--warn);padding:10px 14px;border-radius:6px;margin:10px 0}
+  .good{background:var(--ok-soft);border-left:4px solid var(--ok);padding:10px 14px;border-radius:6px;margin:10px 0}
   .formula{font-weight:700;font-size:18px;text-align:center;background:#fff8e6;border-radius:8px;padding:10px}
   .hint{font-size:13px;color:var(--sub)}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;line-height:1;padding:4px 6px;border-radius:5px;margin-right:5px;
+    vertical-align:2px;letter-spacing:-.2px}
+  .t-rec{background:#ececec;color:#444}
+  .t-fact{background:var(--ok-soft);color:var(--ok)}
+  .t-est{background:var(--blue-soft);color:var(--blue)}
+  .t-new{background:#fde7d9;color:#9a3412}
+  .legend span.tag{margin-right:3px}
   #nosupport{display:none;background:var(--warn-soft);color:var(--warn);padding:12px;border-radius:8px;margin-bottom:12px}
+  .calc{border:2px dashed var(--accent);border-radius:12px;padding:14px;margin:14px 0;background:#fffdf9}
+  .calc h4{margin:0 0 8px;font-size:17px}
+  .calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+  .calc label{display:flex;flex-direction:column;font-size:14px;color:var(--sub);gap:3px}
+  .calc input,.calc select{font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:7px;font-family:inherit}
+  .calc .out{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15.5px}
+  .calc .out div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted #eee;padding:3px 0}
+  .calc .out div:last-child{border-bottom:0}
+  .calc .out b{white-space:nowrap}
+  .calc button{margin-top:10px;border:0;border-radius:8px;padding:9px 14px;background:var(--accent);color:#fff;font-size:15px;cursor:pointer;font-family:inherit}
+  .neg{color:var(--warn)}
+  .src li{font-size:14px;word-break:break-all}
+  .src a{color:var(--blue)}
   @media (max-width:600px){
     body{font-size:16px}
     .controls select{max-width:160px}
@@ -63,7 +85,7 @@
 <body>
 
 <header class="top">
-  <h1>🎧 쿠팡 위탁판매 자동화 미팅 브리핑</h1>
+  <h1>🎧 쿠팡 위탁판매 자동화 미팅 브리핑 · 보완판</h1>
   <div class="controls">
     <button id="btnAll" class="primary">▶ 전체 듣기</button>
     <button id="btnPause" disabled>⏸ 일시정지</button>
@@ -89,34 +111,60 @@
 
   <nav class="toc">
     <b>목차 · 파트를 눌러 이동하세요</b>
-    <ol>
-      <li><a href="#p0">시작하며: 전제</a></li>
-      <li><a href="#p1">사업 구조: 무엇을 하는 사업인가</a></li>
-      <li><a href="#p2">꼭 알아야 할 이론</a></li>
-      <li><a href="#p3">내가 할 일 (순서대로)</a></li>
-      <li><a href="#p4">⚠️ 꼭 인지해야 할 중요 사항 10가지</a></li>
-      <li><a href="#p5">후반부 잡담 요약</a></li>
-      <li><a href="#p6">한 줄 결론</a></li>
+    <ol start="0">
+      <li><a href="#p0">⭐ 검토 요약: 녹음과 달라진 점 8가지</a></li>
+      <li><a href="#p1">시작하며: 전제와 표시 규칙</a></li>
+      <li><a href="#p2">1부. 사업 구조: 무엇을, 왜 이렇게 하는가</a></li>
+      <li><a href="#p3">2부. 돈의 흐름: 정산·묶이는 돈·수익률 (계산기 포함)</a></li>
+      <li><a href="#p4">3부. 마진 구조와 세금·건강보험</a></li>
+      <li><a href="#p5">4부. 쿠팡 시스템 이해: 오노출·매칭·노출·판매자 점수·2026 정책</a></li>
+      <li><a href="#p6">5부. 내가 할 일 (순서대로)</a></li>
+      <li><a href="#p7">6부. 개발자에게 꼭 물어볼 질문</a></li>
+      <li><a href="#p8">7부. 꼭 인지해야 할 위험과 법규 12가지</a></li>
+      <li><a href="#p9">8부. 녹음 속 숫자와 사례 정리</a></li>
+      <li><a href="#p10">9부. 후반부 잡담 요약</a></li>
+      <li><a href="#p11">결론</a></li>
+      <li><a href="#p12">출처</a></li>
     </ol>
-    <p class="hint">팁: Edge 브라우저에서 "Microsoft SunHi Online (Natural)" 목소리를 고르면 가장 아나운서 같은 여성 목소리로 들립니다.</p>
+    <p class="hint legend">표시: <span class="tag t-rec">녹음</span>미팅에서 나온 말 · <span class="tag t-fact">확인</span>공식 자료나 보도로 확인 · <span class="tag t-est">추정</span>분석·계산 · <span class="tag t-new">2026</span>올해 바뀐 정책<br>
+    검토 기준일: 2026년 12월 6일. 정책은 자주 바뀌니 실행 전에 쿠팡 윙(판매자센터) 공지를 꼭 확인하세요.<br>
+    팁: Edge 브라우저에서 "Microsoft SunHi Online (Natural)" 목소리를 고르면 가장 아나운서 같은 여성 목소리로 들립니다.</p>
   </nav>
 
-  <!-- PART 0 -->
+  <!-- PART 0: 검토 요약 -->
   <section class="part" id="p0">
-    <div class="part-head"><h2 class="say">시작하며: 전제</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
-    <p class="say">이 브리핑은 쿠팡 위탁판매 자동화에 대한 미팅 녹음을 분석한 내용입니다.</p>
+    <div class="part-head"><h2 class="say">검토 요약: 녹음과 달라진 점 여덟 가지</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
+    <p class="say">이번 보완에서는 녹음 속 주장을 2026년 12월 현재의 쿠팡 정책, 세법, 관련 법규와 하나씩 대조했습니다. 그 결과 녹음 내용과 다르거나, 새로 꼭 알아야 할 점이 여덟 가지 나왔습니다.</p>
+    <ol>
+      <li class="say"><span class="tag t-fact">확인</span><b>정산 90일은 과장에 가깝습니다.</b> 지금의 주정산과 월정산은 주문부터 따져 대략 40일에서 60일이면 돈이 돌아오고, 셀러월렛 빠른정산을 쓰면 전날 구매확정된 매출의 약 90%를 다음 날 받을 수 있다고 보도됩니다. 묶이는 돈이 녹음 계산의 4분의 1 이하로 줄 수 있습니다.</li>
+      <li class="say"><span class="tag t-new">2026</span><b>1만 개를 이틀에 등록하는 전략은 곧 막힐 수 있습니다.</b> 보도에 따르면 12월 14일부터 판매 실적에 따른 등록 한도가 생겨, 신규 판매자는 일주일에 기본 1,000개, 그것도 옵션 단위로만 새로 등록할 수 있습니다.</li>
+      <li class="say"><span class="tag t-new">2026</span><b>200개를 지우고 다시 올리는 방식은 위험해졌습니다.</b> 2026년 6월 20일부터 상품 매칭 정책이 시행되어, 같은 상품의 중복 등록과 노출이나 랭킹을 조작할 목적의 등록이 금지됩니다.</li>
+      <li class="say"><span class="tag t-new">2026</span><b>바코드 때문에 등록이 거부된 이유가 확인됐습니다.</b> 2026년 6월 1일부터 바코드, 즉 GTIN이나 품번 입력이 의무화되어, 없으면 등록이 실패하거나 노출이 제한됩니다.</li>
+      <li class="say"><span class="tag t-est">추정</span><b>오노출은 쿠팡이 같은 상품을 한 페이지로 묶는 구조 때문에 생깁니다.</b> 그래서 매일 확인할 때는, 말도 안 되게 싸 보이는 주문을 가장 먼저 봐야 합니다.</li>
+      <li class="say"><span class="tag t-est">추정</span><b>마진 계산을 다시 해야 합니다.</b> 쿠팡 식품 수수료가 약 10.6%이고 부가세가 별도라서, 수수료를 떼고 7에서 8%가 남으려면 공급사에 보내는 돈이 판매가의 80% 안팎이어야 합니다. 월 매출이 100만 원을 넘으면 서버이용료 월 5만 5천 원도 붙습니다.</li>
+      <li class="say"><span class="tag t-fact">확인</span><b>세금과 건강보험에서 함정이 있습니다.</b> 세금 기준 매출은 이익이 아니라 판매액 전체입니다. 한 달에 약 870만 원어치만 팔아도 연 1억 400만 원을 넘어서, 다음 해에 간이과세에서 일반과세로 바뀝니다. 또 사업자등록 후 사업소득이 생기면 건강보험 피부양자 자격을 잃을 수 있습니다.</li>
+      <li class="say"><span class="tag t-fact">확인</span><b>식품 판매에는 지켜야 할 법규가 있습니다.</b> 원산지 표시, 상품정보 제공 고시, 반품 규칙을 지켜야 합니다. 그리고 남의 돈을 모아 수익을 약속하는 구조로 커지면, 유사수신 같은 법적 문제가 될 수 있습니다.</li>
+    </ol>
+  </section>
+
+  <!-- PART 1 -->
+  <section class="part" id="p1">
+    <div class="part-head"><h2 class="say">시작하며: 전제와 표시 규칙</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
+    <p class="say">이 브리핑은 쿠팡 위탁판매 자동화에 대한 미팅 녹음을 분석하고, 공식 자료와 보도로 검토해 보완한 내용입니다.</p>
     <ul>
       <li class="say">녹음은 음성인식 결과라서 잘못 받아 적힌 부분이 많습니다.</li>
       <li class="say">보터브는 봇 허브, 즉 봇들이 모이는 본부 서버로 해석했습니다.</li>
       <li class="say">오노출은 그릇될 오 자를 쓰는 오노출, 즉 상품이 잘못 노출되는 문제입니다.</li>
       <li class="say">엠폴리, 미리 님, 블루 님은 프로그램을 먼저 써 본 사람들이고, 데니스 님 또는 에이스 님은 프로그램을 만든 개발자로 보입니다.</li>
       <li class="say">듣는 분은 이제 막 시작하려는 입장이라고 가정했습니다.</li>
+      <li class="say">각 문장 앞의 작은 표시는 출처를 뜻합니다. 녹음은 미팅에서 나온 말, 확인은 공식 자료나 보도로 확인한 내용, 추정은 분석과 계산, 2026은 올해 바뀐 정책입니다.</li>
+      <li class="say">검토 기준일은 2026년 12월 6일입니다. 쿠팡 정책은 자주 바뀌니, 실행 전에는 쿠팡 윙 공지를 꼭 다시 확인하세요.</li>
     </ul>
   </section>
 
-  <!-- PART 1 -->
-  <section class="part" id="p1">
-    <div class="part-head"><h2 class="say">1부. 사업 구조: 무엇을 하는 사업인가</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
+  <!-- PART 2 -->
+  <section class="part" id="p2">
+    <div class="part-head"><h2 class="say">1부. 사업 구조: 무엇을, 왜 이렇게 하는가</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
 
     <h3 class="say">위탁판매, 즉 드롭쉬핑의 기본 흐름</h3>
     <ol>
@@ -124,195 +172,385 @@
       <li class="say">둘째, 고객이 쿠팡에서 주문하고 결제합니다. 이 돈은 쿠팡이 갖고 있습니다.</li>
       <li class="say">셋째, 내가 공급사에 주문번호를 넣고 원가를 바로 입금합니다. 입금이 확인되어야 공급사가 배송합니다.</li>
       <li class="say">넷째, 공급사가 고객에게 직접 택배를 보내고, 나는 송장번호를 쿠팡에 등록합니다.</li>
-      <li class="say">다섯째, 쿠팡은 한참 뒤에 판매대금을 정산해 줍니다.</li>
+      <li class="say">다섯째, 고객이 구매를 확정하면, 쿠팡이 정해진 주기에 따라 판매대금에서 수수료를 떼고 정산해 줍니다.</li>
     </ol>
-    <div class="box say">핵심은 상품이 아니라 이 프로세스를 얼마나 자동으로, 오류 없이 돌리느냐입니다.</div>
+
+    <h3 class="say">이 사업이 돈을 버는 세 가지 원리</h3>
+    <ul>
+      <li class="say"><span class="tag t-est">추정</span><b>가격 차익</b>: 공급사가 사업자에게 파는 도매 가격과, 쿠팡 소비자 가격의 차이가 수익입니다. 상품을 만들거나 사 두는 게 아니라, 연결해 주고 차익을 얻는 구조입니다.</li>
+      <li class="say"><span class="tag t-est">추정</span><b>롱테일 원리</b>: 상품 하나하나는 가끔 팔리지만, 1만 개가 모이면 매일 어디선가 주문이 생깁니다. 매출은 대략, 노출되는 상품 수 곱하기 상품별 구매 확률 곱하기 객단가입니다. 그래서 무엇을 팔지 고르지 않고 많이 까는 전략을 썼습니다.</li>
+      <li class="say"><span class="tag t-est">추정</span><b>자동화로 인건비 제거</b>: 1만 개를 사람이 관리하면 알바가 필요하지만, 프로그램이 하면 하루 5분이면 됩니다. 마진이 얇은 사업이라 사람 손이 들어가는 순간 남는 게 없어지기 때문에, 자동화가 사업의 전제 조건입니다.</li>
+    </ul>
+    <div class="warn say"><span class="tag t-est">추정</span>약점도 있습니다. 같은 공급사 상품을 여러 위탁 판매자가 함께 올리기 때문에, 쿠팡의 같은 상품 페이지에서 가격으로 경쟁하게 되고, 마진이 점점 얇아지는 경향이 있습니다.</div>
 
     <h3 class="say">왜 식자재인가</h3>
     <ul>
-      <li class="say">주 고객이 식당이나 소상공인이라 진상 고객이 적습니다. 월 매출 1천만 원 기준으로 1년에 두세 명 정도라고 합니다.</li>
-      <li class="say">반복 구매가 많고, 부업으로 돌리기에 신경 쓸 일이 적습니다.</li>
-      <li class="say">무엇을 팔지 고르지 않는 전략입니다. 상품 1만 개를 깔아 두고 물량으로 팔리는 것을 받습니다.</li>
+      <li class="say"><span class="tag t-rec">녹음</span>주 고객이 식당이나 소상공인이라 진상 고객이 적습니다. 월 매출 1천만 원 기준으로 1년에 두세 명 정도라고 합니다.</li>
+      <li class="say"><span class="tag t-rec">녹음</span>반복 구매가 많고, 부업으로 돌리기에 신경 쓸 일이 적습니다.</li>
+      <li class="say"><span class="tag t-est">추정</span>반대로 식품은 원산지, 소비기한, 냉장 냉동 배송 같은 관리 포인트가 많습니다. 이 부분은 7부에서 다룹니다.</li>
     </ul>
 
     <h3 class="say">자동화하는 업무</h3>
     <ul>
-      <li class="say"><b>상품 등록</b>: 예전에는 알바나 엑셀 매크로로 하루 1시간이 걸렸지만, 지금은 새벽에 자동으로 대량 등록합니다. 쿠팡은 하루에 약 5천 개까지만 등록할 수 있습니다.</li>
+      <li class="say"><b>상품 등록</b>: 예전에는 알바나 엑셀 매크로로 하루 1시간이 걸렸지만, 지금은 새벽에 자동으로 대량 등록합니다.</li>
       <li class="say"><b>가격과 재고 동기화</b>: 공급사 가격이 바뀌면 자동 수정하고, 품절이면 판매를 중지합니다.</li>
       <li class="say"><b>발주</b>: 공급사 사이트에 주문을 자동으로 넣습니다.</li>
       <li class="say"><b>송장 등록</b>: 공급사의 송장번호를 쿠팡에 자동 입력합니다.</li>
       <li class="say"><b>오노출 체크</b>: 현재 유일하게 남은 수작업으로, 하루 5분 정도 걸립니다. 데이터로 자동 판별하도록 개선 중입니다.</li>
-      <li class="say"><b>노출 회복</b>: 매출이 떨어지면 상품 200개를 삭제하고 200개를 새로 등록합니다.</li>
+      <li class="say"><b>노출 회복</b>: 매출이 떨어지면 상품 200개를 삭제하고 200개를 새로 등록합니다. 다만 2026년 정책과 충돌할 수 있어서 4부에서 다시 다룹니다.</li>
       <li class="say"><b>문의 답변</b>: 자동 응답을 쓰는데, 최근 오작동으로 계정이 정지된 사례가 있었습니다.</li>
       <li class="say"><b>전화 상담</b>: 안 쓰는 휴대폰과 저가 유심을 미니PC에 연결해, 전화가 오면 끊고 문자로 웹 상담 페이지를 안내하는 방식을 테스트 중입니다.</li>
     </ul>
-    <div class="box say">오노출이란, 버터 100그램 5개로 등록해도 쿠팡이 상품명을 바꾸거나 다른 상품과 묶어서, 수량이나 가격이 어긋나게 노출되는 문제입니다. 손실과 클레임으로 이어지기 때문에 매일 주문을 눈으로 확인합니다.</div>
 
     <h3 class="say">인프라: 미니PC와 봇 허브</h3>
     <ul>
       <li class="say">약 20만 원짜리 윈도우 미니PC를 24시간 켜 둡니다. 프로그램이 윈도우용이라 맥은 당장 안 됩니다.</li>
-      <li class="say">각 PC에는 AI, 즉 LLM 서비스를 연결해야 하고, 비용은 월 3만 원에서 10만 원 정도입니다.</li>
+      <li class="say">각 PC에는 AI 서비스를 연결해야 하고, 비용은 월 3만 원에서 10만 원 정도입니다.</li>
       <li class="say">매일 새벽 각 PC의 봇이 본부 서버에 접속해서, 새 버전이 있으면 받아서 적용합니다.</li>
-      <li class="say">또 헬스체크로 가격 수정 실패 같은 오류를 본부에 보고하고, 본부는 이를 모아 수정본을 다시 배포합니다.</li>
+      <li class="say">또 가격 수정 실패 같은 오류를 본부에 보고하고, 본부는 이를 모아 수정본을 다시 배포합니다.</li>
       <li class="say">최종 목표는 사람이 개입하지 않고 봇끼리 알아서 고치는 것입니다. 접근 키는 개발자가 한 명씩 나눠 줍니다.</li>
     </ul>
-  </section>
-
-  <!-- PART 2 -->
-  <section class="part" id="p2">
-    <div class="part-head"><h2 class="say">2부. 꼭 알아야 할 이론</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
-
-    <h3 class="say">첫째, 운전자본. 돈이 묶이는 구조이며 가장 중요합니다.</h3>
-    <p class="say">미리 님도 제일 중요한 건 돈이었는데, 처음에는 그 의미를 못 알아들었다고 했습니다.</p>
-    <p class="say">원리는 간단합니다. 원가는 오늘 바로 나가고, 판매대금은 몇 주에서 몇 달 뒤에 들어옵니다. 그 사이의 차이를 내 돈으로 메워야 합니다.</p>
-    <p class="formula say" data-speak="필요 자금은, 하루 매출 곱하기 원가율 곱하기 정산까지 걸리는 일수, 로 대략 계산합니다.">필요 자금 ≈ 하루 매출 × 원가율 × 정산까지 걸리는 일수</p>
-    <table>
-      <tr><th>하루 매출</th><th>원가 (90%)</th><th>정산 60일 가정</th><th>정산 90일 가정</th></tr>
-      <tr class="say" data-speak="하루 매출이 10만 원이면, 정산 60일 기준 약 540만 원, 90일 기준 약 810만 원이 묶입니다."><td>10만 원</td><td>9만 원</td><td>약 540만 원</td><td>약 810만 원</td></tr>
-      <tr class="say" data-speak="하루 매출이 30만 원이면, 약 1,620만 원에서 2,430만 원이 묶입니다."><td>30만 원</td><td>27만 원</td><td>약 1,620만 원</td><td>약 2,430만 원</td></tr>
-      <tr class="say" data-speak="하루 매출이 100만 원이면, 약 5,400만 원에서 8,100만 원이 묶입니다."><td>100만 원</td><td>90만 원</td><td>약 5,400만 원</td><td>약 8,100만 원</td></tr>
-    </table>
-    <ul>
-      <li class="say">그래서 미리 님은 매출이 터지자 무서워서 가격을 올렸고, 그 수정 때문에 노출이 깨졌습니다.</li>
-      <li class="say">매출이 잘 나올수록 돈이 더 필요해지는, 역설적인 구조입니다.</li>
-      <li class="say">자금이 바닥나면 공급사에 입금을 못 하고, 배송이 지연되고, 계정이 제재되는 연쇄가 일어납니다.</li>
-    </ul>
-    <div class="box say">그래서 핵심 조절 장치는, 자금 규모에 맞춰 등록 상품 수를 정하는 것입니다. 천 개나 3천 개만 등록하면 매출도 대략 그 비율로 나옵니다.</div>
-
-    <h3 class="say">둘째, 쿠팡 정산 방식과 선정산</h3>
-    <ul>
-      <li class="say">월정산은 돈이 들어오기까지 오래 걸립니다. 녹음에서는 90일이라고 표현했습니다.</li>
-      <li class="say">주정산은 매주 정산되지만 일부만 먼저 들어오고, 나머지는 나중에 들어옵니다. 미리 님은 7주 차부터 돈이 돌기 시작했다고 했습니다.</li>
-      <li class="say">선정산 금융상품도 있습니다. 쿠팡이 줄 돈을 은행에 담보로 잡히고, 즉 질권을 설정하고, 미리 받는 방식입니다.</li>
-      <li class="say">은행은 쿠팡이 지급을 보장하니 위험이 낮아서, 비교적 낮은 이자로 빌려줍니다.</li>
-    </ul>
-    <div class="warn say">주의하세요. 정산 비율, 기간, 이자율은 녹음에서도 사람마다 말이 달랐습니다. 반드시 쿠팡 판매자센터 윙의 정산 안내와 은행 상품 조건을 직접 확인하세요.</div>
-
-    <h3 class="say">셋째, 유통의 본질은 자본 게임입니다</h3>
-    <ul>
-      <li class="say">햇반 같은 대형 상품은 개당 마진이 몇십 원입니다. 대량으로 사서 최저가를 받아내야 하니, 결국 자본가의 게임입니다.</li>
-      <li class="say">위탁판매는 재고에 돈이 들지 않지만, 정산을 기다리는 동안 묶이는 자본은 여전히 필요합니다.</li>
-      <li class="say">팀의 비전은, 10명이 각자 월 1천만 원씩 팔면 연 10억 원 규모가 되어 공급사에 가격 협상력을 갖는 것입니다.</li>
-      <li class="say">또 매출이 안정적으로 예측되면, 일정 퍼센트 수익이 나오는 금융상품처럼 볼 수 있다는 아이디어도 나왔습니다.</li>
-    </ul>
-
-    <h3 class="say">넷째, 쿠팡 노출 알고리즘에 대한 경험 법칙</h3>
-    <p class="say">쿠팡은 알고리즘을 공개하지 않습니다. 아래는 모두 경험에서 나온 추측입니다.</p>
-    <ol>
-      <li class="say">신규 등록 부스트. 새로 등록한 상품이나 신규 판매자에게 노출 가산이 있는 것 같고, 이 구간을 타야 합니다.</li>
-      <li class="say">등록 직후 대량 수정 금지. 미리 님은 하루 100만 원씩 나오던 상황에서 마진을 일괄 수정했고, 이후 매출이 거의 사라졌습니다.</li>
-      <li class="say">한 번에 많이 등록. 하루 5천 개 제한이 있으니 이틀에 걸쳐 1만 개를 등록하면, 그다음 날부터 주문이 몰려온다고 합니다.</li>
-      <li class="say">매출이 나오면 그대로 둘 것. 떨어지기 시작할 때만 200개를 삭제하고 200개를 새로 올립니다. 삭제한 상품은 1주일 동안 기억해 뒀다가 그 뒤에 다시 올립니다.</li>
-      <li class="say">바코드 문제. 최근에는 바코드가 없는 상품의 등록 거부가 늘어서, 블루 님은 5천 개 중 2천 개만 올라갔습니다. 정책은 계속 바뀝니다.</li>
-    </ol>
-
-    <h3 class="say">다섯째, 도메인 지식이 진짜 목적입니다</h3>
-    <p class="say">개발자는 이렇게 말했습니다. AI가 있는 지금은 프로그래밍 난이도가 문제가 아니라, 프로세스의 흐름과 어디서 어떤 문제가 생기는지 아는 도메인 지식이 중요하다.</p>
-    <ul>
-      <li class="say">한 달 정도 직접 돌려 봐야 흐름이 몸에 익고, 개선 아이디어를 내고 팀과 대화할 수 있습니다.</li>
-      <li class="say">돈은 부수익으로 생각하고, 지식을 쌓는 것을 목적으로 하라는 조언이었습니다.</li>
-    </ul>
+    <div class="box">
+      <p class="say"><span class="tag t-est">추정</span>이 구조는 소프트웨어 업계에서 말하는 원격 자동 업데이트, 상태 보고, 중앙 장애 대응을 합친 것입니다. 사람 손 없이 여러 대를 관리할 수 있다는 큰 장점이 있습니다.</p>
+      <p class="say">하지만 잘못된 업데이트 하나가 모든 판매자의 PC에 동시에 퍼질 수 있습니다. 그래서 일부 PC에 먼저 적용해 보고 넓히는 단계적 배포와, 문제가 생기면 이전 버전으로 되돌리는 기능이 꼭 필요합니다.</p>
+      <p class="say">특히 AI가 스스로 고치다가 가격이나 상품을 대량으로 수정하면, 미리 님 사례처럼 노출이 깨질 수 있습니다. 하루 수정 건수 상한 같은 안전장치가 있는지 확인하세요.</p>
+    </div>
   </section>
 
   <!-- PART 3 -->
   <section class="part" id="p3">
-    <div class="part-head"><h2 class="say">3부. 내가 할 일, 순서대로</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
+    <div class="part-head"><h2 class="say">2부. 돈의 흐름: 정산, 묶이는 돈, 수익률</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
 
-    <h3 class="say">스텝 0. 등록 전에 공부하기</h3>
+    <h3 class="say">운전자본의 원리</h3>
+    <p class="say">원가는 오늘 바로 나가고, 판매대금은 나중에 들어옵니다. 그 사이의 차이를 내 돈으로 메워야 하는데, 이것을 운전자본이라고 합니다. 미리 님도 제일 중요한 건 돈이었는데, 처음에는 그 의미를 못 알아들었다고 했습니다.</p>
+    <p class="formula say" data-speak="묶이는 돈은, 하루에 공급사로 보내는 돈 곱하기, 돈이 돌아올 때까지 걸리는 일수로 계산합니다.">묶이는 돈 ≈ 하루 공급사 입금액 × 돈이 돌아오기까지 걸리는 일수</p>
+
+    <h3 class="say">돈이 도는 시간표</h3>
+    <ol>
+      <li class="say">주문 당일: 공급사에 원가를 입금합니다. 여기서 돈이 나갑니다.</li>
+      <li class="say">하루에서 사흘: 공급사가 출고하고 배송이 완료됩니다.</li>
+      <li class="say"><span class="tag t-fact">확인</span>구매확정: 고객이 직접 누르면 바로, 누르지 않으면 배송완료 7일 뒤에 자동으로 확정됩니다. 그래서 주문부터 구매확정까지 보통 열흘 안팎이 걸립니다.</li>
+      <li class="say">정산: 구매확정된 매출을, 내가 고른 정산 방식에 따라 받습니다.</li>
+    </ol>
+
+    <h3 class="say">쿠팡의 정산 방식 세 가지</h3>
+    <div class="tablewrap"><table>
+      <tr><th>방식</th><th>내용</th><th>돈이 묶이는 기간 (주문부터, 추정)</th></tr>
+      <tr class="say" data-speak="첫째, 주정산입니다. 매주 구매확정 매출의 70퍼센트를 먼저 받고, 나머지 30퍼센트는 월 1회 최종 정산으로 받습니다. 주문부터 따지면 평균 40일에서 50일 정도 돈이 묶인다고 추정합니다."><td><span class="tag t-fact">확인</span>주정산</td><td>매주 70% 먼저, 나머지 30%는 월 1회 최종 정산</td><td>평균 약 40~50일</td></tr>
+      <tr class="say" data-speak="둘째, 월정산입니다. 한 달 동안 구매확정된 매출을 묶어서, 다음 달 15영업일 뒤에 받습니다. 주문부터 따지면 약 45일에서 60일이 걸립니다."><td><span class="tag t-fact">확인</span>월정산</td><td>한 달 구매확정분을 다음 달 15영업일 뒤 지급</td><td>약 45~60일</td></tr>
+      <tr class="say" data-speak="셋째, 빠른정산, 즉 셀러월렛입니다. 전날 구매확정된 매출의 약 90퍼센트를, 광고비와 수수료 등을 뺀 뒤 다음 날 받는다고 보도됩니다. 주문부터 약 12일이면 돈이 돌아옵니다."><td><span class="tag t-fact">확인</span>빠른정산<br>(셀러월렛)</td><td>전날 구매확정 매출의 약 90%를 다음 날 (광고비·수수료 등 공제 후)</td><td>약 10~14일</td></tr>
+    </table></div>
     <ul>
-      <li class="say">유튜브에서 쿠팡 위탁판매를 검색해, 개념 영상을 여러 개 보세요.</li>
-      <li class="say">쿠팡 판매자센터 윙의 구조를 익히세요. 상품 등록, 주문과 배송, 정산, 고객 문의 메뉴입니다.</li>
-      <li class="say">가장 먼저, 내가 투입할 수 있는 자금을 정하고, 감당 가능한 하루 매출 상한을 계산하세요.</li>
+      <li class="say"><span class="tag t-fact">확인</span>셀러월렛은 하나은행과 협업한 서비스로, 정산금을 전용 카드로 쓰면 수수료가 없고, 현금으로 인출하면 하루 0.012%, 1년으로 치면 약 4.4% 수준의 수수료가 붙는다고 보도됐습니다. 조건은 쿠팡 윙에서 직접 확인하세요.</li>
+      <li class="say"><span class="tag t-est">추정</span>녹음에서 말한 연 3% 정도의 쿠팡 금융상품은, 이 빠른정산이나 은행의 선정산 상품을 말한 것으로 보입니다. 선정산은 쿠팡에서 받을 돈을 담보로, 즉 질권을 잡히고 미리 받는 방식입니다.</li>
+      <li class="say"><span class="tag t-est">추정</span>녹음의 90일은 지금 기준으로는 최악의 경우에 가깝습니다. 미리 님이 주정산으로 7주 차부터 돈을 받기 시작했다는 경험은, 위의 추정과 대체로 맞습니다.</li>
     </ul>
 
-    <h3 class="say">스텝 1. 사업자 세팅. 필수입니다</h3>
+    <h3 class="say">정산 방식별로 묶이는 돈 다시 계산하기</h3>
+    <p class="say"><span class="tag t-est">추정</span>공급사 입금액을 판매가의 80%로 두고 다시 계산했습니다. 정산 방식에 따라 필요한 돈이 크게 달라집니다.</p>
+    <div class="tablewrap"><table>
+      <tr><th>하루 매출</th><th>하루 입금액</th><th>빠른정산 (12일)</th><th>주정산 (45일)</th><th>월정산 (60일)</th><th>녹음 기준 (90일)</th></tr>
+      <tr class="say" data-speak="하루 매출 10만 원이면 하루 8만 원을 입금하고, 묶이는 돈은 빠른정산 약 100만 원, 주정산 약 360만 원, 월정산 약 480만 원, 녹음 기준 90일이면 약 720만 원입니다."><td>10만 원</td><td>8만 원</td><td>약 100만 원</td><td>약 360만 원</td><td>약 480만 원</td><td>약 720만 원</td></tr>
+      <tr class="say" data-speak="하루 매출 30만 원이면 하루 24만 원을 입금하고, 빠른정산 약 290만 원, 주정산 약 1,080만 원, 월정산 약 1,440만 원, 90일 기준 약 2,160만 원이 묶입니다."><td>30만 원</td><td>24만 원</td><td>약 290만 원</td><td>약 1,080만 원</td><td>약 1,440만 원</td><td>약 2,160만 원</td></tr>
+      <tr class="say" data-speak="하루 매출 100만 원이면 하루 80만 원을 입금하고, 빠른정산 약 960만 원, 주정산 약 3,600만 원, 월정산 약 4,800만 원, 90일 기준 약 7,200만 원이 묶입니다."><td>100만 원</td><td>80만 원</td><td>약 960만 원</td><td>약 3,600만 원</td><td>약 4,800만 원</td><td>약 7,200만 원</td></tr>
+    </table></div>
+    <div class="good say"><span class="tag t-est">추정</span>핵심 통찰입니다. 정산을 빨리 받으면 병목이 돈에서 다른 곳으로 옮겨 갑니다. 그때부터 매출을 가로막는 것은 자금이 아니라, 노출과 판매량, 그리고 계정이 건강하게 유지되느냐입니다.</div>
+    <p class="say hint">반품과 환불, 공급사 선충전 예치금이 있다면 그만큼 여유 자금을 더 두세요.</p>
+
+    <h3 class="say">투자 관점: 왜 미리 님은 이런 상품이 없다고 했을까</h3>
+    <p class="formula say" data-speak="자금 대비 연 수익률은 대략, 순마진 곱하기 365, 나누기, 원가율 곱하기 묶이는 일수로 계산합니다.">연 수익률 ≈ 순마진 × 365 ÷ (원가율 × 묶이는 일수)</p>
     <ul>
-      <li class="say">직장인이라면 회사의 겸업 규정부터 확인하세요.</li>
-      <li class="say">홈택스에서 사업자 등록을 온라인으로 신청합니다. 평일이면 10분 만에 나왔다고 합니다.</li>
-      <li class="say">사업자가 없다면 간이과세자가 유리합니다. 이미 일반과세 사업자가 있으면 간이를 추가로 낼 수 없으니, 그 사업자나 법인으로 하면 됩니다.</li>
-      <li class="say">사업장 주소는 자택이어도 되고, 업종은 전자상거래 소매업입니다.</li>
-      <li class="say">통신판매업 신고를 해야 쿠팡에 입점할 수 있습니다. 쿠팡에서 구매안전서비스 이용확인증을 받아 정부24나 구청에 신고합니다.</li>
-      <li class="say">사업자 통장과 카드를 준비하고, 쿠팡 판매자센터에 가입합니다.</li>
+      <li class="say"><span class="tag t-est">추정</span>순마진 7%, 원가율 80%일 때, 월정산 60일이면 연 약 53%, 주정산 45일이면 연 약 71%입니다.</li>
+      <li class="say"><span class="tag t-est">추정</span>빠른정산 12일이면 계산상 수백 %가 나오는데, 이는 돈이 더 이상 병목이 아니라는 뜻입니다.</li>
+      <li class="say"><span class="tag t-est">추정</span>같은 돈이 1년에 여러 번 회전하면서 매번 마진을 남기기 때문에, 예금 이자와 비교하면 매우 높아 보입니다. 미리 님이 주식보다 낫다고 느낀 이유입니다.</li>
+    </ul>
+    <div class="warn say">하지만 이것은 사업 수익이지 예금 이자가 아닙니다. 계정 정지, 반품, 공급사 문제, 정책 변화로 돈이 묶이거나 잃을 수 있고, 매출이 계산대로 나온다는 보장도 없습니다.</div>
+
+    <h3 class="say">앞으로 바뀔 법과 플랫폼 위험</h3>
+    <ul>
+      <li class="say"><span class="tag t-fact">확인</span>대규모유통업법 개정안이 2026년 9월 17일 국회 본회의를 통과했습니다. 공포 1년 뒤 시행 예정이며, 오픈마켓 같은 온라인 중개 거래의 대금 지급 기한을 40일에서 20일로 줄이는 내용이 보도됐습니다. 2027년 하반기 이후에는 정산이 법적으로 더 빨라질 전망입니다.</li>
+      <li class="say"><span class="tag t-fact">확인</span>2024년 7월 티몬과 위메프가 판매대금을 정산하지 못한 사태가 있었습니다. 큰 플랫폼도 정산을 못 할 수 있다는 교훈입니다.</li>
+      <li class="say"><span class="tag t-est">추정</span>쿠팡은 규모와 재무 구조가 달라 그럴 가능성은 낮지만, 더 현실적인 위험은 내 계정이 제재를 받아 정산이 보류되는 경우입니다.</li>
     </ul>
 
-    <h3 class="say">스텝 2. 장비 준비</h3>
-    <ul>
-      <li class="say">윈도우 미니PC를 준비합니다. 20만 원 안팎이고, 24시간 켜 둡니다.</li>
-      <li class="say">발열을 고려해 팬이 있는 모델이 무난합니다. 저전력이라 24시간 켜도 전기료는 한 달 몇천 원 수준입니다.</li>
-      <li class="say">AI 서비스 구독이 필요하며, 월 3만 원에서 10만 원 정도입니다.</li>
-      <li class="say">전화 상담 자동화는 선택 사항이며, 나중에 공기계와 저가 유심을 준비하면 됩니다.</li>
-    </ul>
-
-    <h3 class="say">스텝 3. 프로그램 설치와 상품 등록</h3>
-    <ul>
-      <li class="say">개발자에게 프로그램과 봇 허브 접근 키를 받습니다.</li>
-      <li class="say">공급사 계정을 만들고 프로그램에 연결합니다.</li>
-      <li class="say">자금에 맞는 상품 수를 정해서 한 번에 등록합니다. 최대 1만 개이고, 하루 5천 개 제한이 있습니다.</li>
-    </ul>
-
-    <h3 class="say">스텝 4. 매일 운영하기. 하루 5분에서 10분</h3>
-    <ul>
-      <li class="say">들어온 주문을 하나씩 눈으로 보고 오노출이 없는지 확인합니다. 초보는 10분 정도 걸립니다.</li>
-      <li class="say">공급사에 원가를 입금하며 자금을 관리합니다.</li>
-      <li class="say">등록한 뒤에는 가격이나 마진에 손대지 마세요.</li>
-      <li class="say">모르는 번호의 전화는 받지 말고, 문자로 남겨 달라고 안내합니다. 쓸데없는 문의 상당수가 여기서 걸러진다고 합니다.</li>
-      <li class="say">쿠팡의 알림과 제재 메시지는 매일 확인하세요. 자동응답이 멈춰서 계정이 정지된 사례가 있습니다.</li>
-    </ul>
-
-    <h3 class="say">스텝 5. 한 달 뒤 점검</h3>
-    <ul>
-      <li class="say">주정산이나 선정산 신청을 검토합니다.</li>
-      <li class="say">겪은 문제를 기록해 두세요. 이것이 팀에 기여하는 도메인 지식이 됩니다.</li>
-    </ul>
+    <div class="calc" id="calc">
+      <h4>🧮 내 숫자로 계산해 보기</h4>
+      <div class="grid">
+        <label>하루 평균 매출 (원)<input type="number" id="cDaily" value="300000" step="10000" min="0"></label>
+        <label>공급사 입금 비율, 원가율 (%)<input type="number" id="cCost" value="80" step="1" min="0" max="100"></label>
+        <label>쿠팡 수수료 (%, 부가세 포함)<input type="number" id="cFee" value="11.7" step="0.1" min="0" max="100"></label>
+        <label>정산 방식
+          <select id="cDays">
+            <option value="12">빠른정산 (약 12일)</option>
+            <option value="45" selected>주정산 (약 45일)</option>
+            <option value="60">월정산 (약 60일)</option>
+            <option value="90">녹음 기준 (90일)</option>
+          </select>
+        </label>
+        <label>AI 구독료 등 월 고정비 (원)<input type="number" id="cAi" value="50000" step="10000" min="0"></label>
+      </div>
+      <div class="out" id="cOut"></div>
+      <button id="cSpeak">🔊 계산 결과 읽어 주기</button>
+      <p class="hint">한 달은 30일로 계산합니다. 서버이용료 5만 5천 원은 월 매출 100만 원 이상일 때 자동으로 넣습니다. 부가세, 소득세, 반품 손실은 빠져 있는 세전 단순 계산입니다.</p>
+    </div>
   </section>
 
   <!-- PART 4 -->
   <section class="part" id="p4">
-    <div class="part-head"><h2 class="say">4부. 꼭 인지해야 할 중요 사항 열 가지</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
-    <p class="say">녹음에서는 가볍게 넘어갔지만, 반드시 알아 두셔야 할 내용입니다.</p>
+    <div class="part-head"><h2 class="say">3부. 마진 구조와 세금, 건강보험</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
 
-    <div class="warn">
-      <p class="say"><b>첫째, 마진 계산에서 쿠팡 수수료를 빼먹지 마세요.</b> 녹음의 예시는 100만 원 매출이면 공급사에 90만 원을 입금한다는 것이었습니다.</p>
-      <p class="say">그런데 쿠팡 판매수수료, 식품은 대략 10% 안팎을 빼면 정산액이 90만 원 정도라서, 남는 게 거의 없을 수 있습니다.</p>
-      <p class="say">마진 7에서 10%가 수수료와 부가세를 뺀 순마진인지, 개발자에게 꼭 확인하세요.</p>
-    </div>
-    <div class="warn">
-      <p class="say"><b>둘째, 계정 정지는 실제로 자주 일어납니다.</b> 녹음에만 정지 사례가 최소 세 건 나옵니다.</p>
-      <p class="say">정지되면 매출이 0이 되고 정산이 보류될 수 있는데, 공급사에 넣은 돈은 이미 나간 상태입니다.</p>
-      <p class="say">삭제 후 재등록 같은 순환 전략은, 쿠팡이 어뷰징으로 판단할 여지도 있습니다.</p>
-    </div>
-    <div class="warn">
-      <p class="say"><b>셋째, 돈을 빌려서 시작하지 마세요.</b> 매출이 잘 나올수록 자금 압박이 커지는 구조입니다. 잃어도 되는 여유 자금 안에서 상품 수를 조절해 시작하세요.</p>
-    </div>
-    <div class="warn">
-      <p class="say"><b>넷째, 고객 응대의 법적 의무입니다.</b> 전화를 끊고 문자로 안내하는 것 자체는 괜찮습니다.</p>
-      <p class="say">하지만 전자상거래법상 청약철회, 보통 수령 후 7일 이내의 반품이나 파손 교환을 거부할 수는 없습니다. 응답이 늦으면 판매자 지표가 떨어지고 제재로 이어집니다.</p>
-    </div>
-    <div class="warn">
-      <p class="say"><b>다섯째, 세금입니다.</b> 간이과세는 연매출이 일정 기준, 현재 약 1억 원대를 넘으면 다음 해에 일반과세로 바뀝니다. 월 1천만 원씩 팔면 이 기준을 넘습니다.</p>
-      <p class="say">직장인이라면 근로소득과 합산해 종합소득세를 신고해야 합니다. 정확한 기준은 홈택스나 세무사에게 확인하세요.</p>
-    </div>
-    <div class="warn">
-      <p class="say"><b>여섯째, 판매 품목 규제입니다.</b> 건강기능식품은 별도의 판매업 신고가 필요합니다. 냉장, 냉동 상품은 배송 사고가 잦아 상담 부담이 큽니다.</p>
-    </div>
-    <div class="warn">
-      <p class="say"><b>일곱째, 보안입니다.</b> 본부가 새벽마다 내 PC에 코드를 배포하고 실행한다는 것은, 내 PC를 원격으로 통제할 권한을 준다는 뜻입니다.</p>
-      <p class="say">그 PC에는 쿠팡 계정과 공급사 계정, 결제 정보가 있으니, 미니PC는 이 용도로만 쓰고 개인 파일이나 개인 금융 정보는 두지 마세요.</p>
-    </div>
-    <div class="warn">
-      <p class="say"><b>여덟째, 공급사 위험입니다.</b> 선입금 구조라서 공급사가 품절, 배송 지연, 폐업 같은 문제를 겪으면 그 손실은 내가 집니다. 어떤 공급사인지 확인하세요.</p>
-    </div>
-    <div class="warn">
-      <p class="say"><b>아홉째, 사람마다 맞고 안 맞음이 큽니다.</b> 돈이 묶이는 걸 싫어하는 성향이거나, 회사에서 전화 한 통 받기도 눈치 보이는 환경이라면 어렵다는 의견이 있었습니다.</p>
-    </div>
-    <div class="warn">
-      <p class="say"><b>열째, 비싼 프로그램에 대해서입니다.</b> 프로그램보다 운영 노하우와 자금 관리가 결과를 가릅니다. 툴만 사고 돈을 못 버는 경우가 많다는 점을 기억하세요.</p>
-    </div>
+    <h3 class="say">쿠팡에 내는 비용</h3>
+    <ul>
+      <li class="say"><span class="tag t-fact">확인</span>판매수수료는 카테고리마다 다르고, 식품은 약 10.6%입니다. 2024년 기준 자료이고 부가세가 별도라서, 실제로는 약 11.7%가 빠집니다.</li>
+      <li class="say"><span class="tag t-fact">확인</span>수수료는 할인과 쿠폰을 적용한 뒤, 고객이 실제로 결제한 금액에 붙습니다. 배송비에도 따로 수수료가 붙는다는 자료가 있습니다.</li>
+      <li class="say"><span class="tag t-fact">확인</span>월 매출이 100만 원 이상이면 서버이용료가 월 5만 5천 원, 부가세 포함으로 부과됩니다.</li>
+    </ul>
+
+    <h3 class="say">녹음 속 예시를 다시 계산하면</h3>
+    <p class="say"><span class="tag t-est">추정</span>녹음에서는 100만 원어치 팔면 공급사에 90만 원을 넣는다고 했습니다. 그런데 여기서 수수료 약 11만 7천 원을 떼면, 오히려 적자입니다.</p>
+    <p class="say"><span class="tag t-est">추정</span>수수료를 떼고 7에서 8%가 남으려면, 공급사에 보내는 돈이 판매가의 80% 안팎이어야 합니다. 프로그램도 이런 기준으로 판매가를 정하고 있을 가능성이 큽니다. 개발자에게 꼭 확인하세요.</p>
+
+    <h3 class="say">판매가를 정하는 공식</h3>
+    <p class="formula say" data-speak="판매가는, 공급사 입금액 나누기, 1 빼기 수수료율 빼기 목표 마진율로 계산합니다.">판매가 = 공급사 입금액 ÷ (1 − 수수료율 − 목표 마진율)</p>
+    <div class="tablewrap"><table>
+      <tr><th>항목</th><th>금액</th></tr>
+      <tr class="say" data-speak="예를 들어, 배송비를 포함해 공급사에 1만 6천 원을 보내는 상품이 있습니다."><td>공급사 입금액 (배송비 포함)</td><td>16,000원</td></tr>
+      <tr class="say" data-speak="수수료율 11.66퍼센트, 목표 마진 8퍼센트로 공식에 넣으면, 판매가는 약 1만 9천 9백 원입니다."><td>판매가 (수수료 11.66%, 목표 마진 8%)</td><td>약 19,900원</td></tr>
+      <tr class="say" data-speak="쿠팡 수수료로 약 2천 3백 20원이 빠집니다."><td>쿠팡 수수료</td><td>약 2,320원</td></tr>
+      <tr class="say" data-speak="남는 돈은 약 1천 5백 80원으로, 판매가의 약 7.9퍼센트입니다. 원가율은 약 80퍼센트입니다."><td>남는 돈 (세전)</td><td>약 1,580원 (7.9%)</td></tr>
+    </table></div>
+
+    <h3 class="say">부가세: 간이과세와 일반과세의 실제 차이</h3>
+    <p class="say"><span class="tag t-est">추정</span>위 상품 하나를 팔았을 때, 과세 상품 기준으로 단순화해 계산하면 이렇습니다.</p>
+    <ul>
+      <li class="say"><b>간이과세, 연 매출 4,800만 원 미만</b>: 부가세 납부가 면제되어, 1,580원이 그대로 남습니다.</li>
+      <li class="say"><b>간이과세, 연 매출 4,800만 원 이상</b>: 판매가의 1.5%에서 매입액의 0.5%를 빼서 약 210원을 내고, 약 1,370원이 남습니다.</li>
+      <li class="say"><b>일반과세</b>: 판매가에서 공급사 입금액과 수수료를 뺀 금액의 11분의 1인 약 140원을 내고, 약 1,440원이 남습니다. 단, 공급사와 쿠팡에서 세금계산서 같은 증빙을 받은 경우입니다.</li>
+    </ul>
+    <div class="box say"><span class="tag t-est">추정</span>결론적으로, 연 매출 4,800만 원 미만이면 간이과세가 확실히 유리합니다. 하지만 그 이상에서는, 마진이 얇은 위탁판매 특성상 일반과세와 차이가 크지 않거나 오히려 일반과세가 나을 수 있습니다. 매출 규모가 보이면 세무사와 상의하세요.</div>
+
+    <h3 class="say">간이과세 기준, 정확히 알기</h3>
+    <ul>
+      <li class="say"><span class="tag t-fact">확인</span>직전 연도 매출이 1억 400만 원 미만이면 간이과세자입니다. 2024년 7월부터 적용된 기준입니다.</li>
+      <li class="say"><span class="tag t-fact">확인</span>연 매출 4,800만 원 미만이면 부가세 납부가 면제되지만, 신고는 해야 합니다.</li>
+      <li class="say"><span class="tag t-fact">확인</span>4,800만 원 이상 1억 400만 원 미만인 간이과세자는 세금계산서 발급 의무가 있습니다.</li>
+      <li class="say"><span class="tag t-fact">확인</span>기준을 넘으면 다음 해 7월 1일부터 일반과세자로 바뀝니다. 사업 첫해는 매출을 12개월치로 환산해서 판단합니다.</li>
+      <li class="say"><span class="tag t-fact">확인</span>이미 일반과세 사업장이 있으면 새 사업장을 간이로 낼 수 없습니다. 녹음 속 설명이 맞습니다. 법인은 별개의 사업자라서, 미리 님처럼 법인과 개인 간이사업자를 함께 가질 수 있습니다.</li>
+      <li class="say"><span class="tag t-est">추정</span>가장 중요한 함정은, 여기서 말하는 매출이 이익이 아니라 판매액 전체라는 점입니다. 위탁판매는 이익이 매출의 10%도 안 되기 때문에, 월 약 870만 원어치만 팔아도 연 1억 400만 원 기준을 넘습니다.</li>
+      <li class="say"><span class="tag t-est">추정</span>신선 농산물처럼 가공하지 않은 식품은 부가세 면세입니다. 면세 상품의 비중에 따라 부가세 계산이 달라집니다.</li>
+    </ul>
+
+    <h3 class="say">종합소득세: 증빙이 생명입니다</h3>
+    <p class="say"><span class="tag t-est">추정</span>위탁판매는 매출은 크고 이익은 작은 구조입니다. 공급사에 낸 돈의 증빙을 잃어버리면, 이익이 실제보다 훨씬 크게 잡혀 세금이 늘 수 있습니다.</p>
+    <p class="say">공급사 세금계산서나 현금영수증, 카드 전표, 그리고 쿠팡 정산 내역과 수수료 내역을 반드시 보관하세요. 매년 5월에는 종합소득세를 신고합니다. 직장인이라면 근로소득과 합산됩니다.</p>
+
+    <h3 class="say">건강보험: 놓치기 쉬운 비용</h3>
+    <ul>
+      <li class="say"><span class="tag t-fact">확인</span>가족의 직장 건강보험에 피부양자로 올라가 있다면, 사업자등록을 하고 사업소득이 생기는 순간 피부양자 자격을 잃는 것이 원칙입니다. 그러면 지역가입자로 바뀌어 건강보험료를 따로 내야 합니다.</li>
+      <li class="say"><span class="tag t-fact">확인</span>직장인은 월급 외 소득이 연 2,000만 원을 넘으면 건강보험료가 추가로 붙습니다.</li>
+      <li class="say">본인 상황은 국민건강보험공단, 1577 다시 1000번에 확인하세요.</li>
+    </ul>
   </section>
 
   <!-- PART 5 -->
   <section class="part" id="p5">
-    <div class="part-head"><h2 class="say">5부. 후반부 잡담 요약</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
+    <div class="part-head"><h2 class="say">4부. 쿠팡 시스템 이해: 오노출, 매칭, 노출, 판매자 점수, 2026 정책</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
+
+    <h3 class="say">상품 매칭과 아이템위너</h3>
+    <ul>
+      <li class="say"><span class="tag t-fact">확인</span>쿠팡은 같은 상품을 하나의 상품 페이지로 묶습니다. 여러 판매자 중 가격과 배송 조건이 좋은 판매자가 대표 판매자, 즉 아이템위너가 되어 주문 대부분을 가져갑니다.</li>
+      <li class="say"><span class="tag t-new">2026</span>2026년 6월 20일부터는 상품 매칭 정책이 모든 판매자와 상품에 적용됩니다. 같은 상품은 하나의 페이지만 허용하고, 등록 전에 쿠팡 카탈로그를 먼저 검색해야 하며, 따르지 않으면 등록 제한이나 판매 중지가 될 수 있습니다.</li>
+      <li class="say"><span class="tag t-fact">확인</span>고객을 오도하거나 검색 노출, 랭킹, 판매 이력을 조작할 목적으로 매칭을 악용하는 것, 중복 페이지를 만드는 것, 부정확한 상품 데이터를 쓰는 것이 금지됩니다.</li>
+    </ul>
+
+    <h3 class="say">오노출이 생기는 원리</h3>
+    <p class="say"><span class="tag t-est">추정</span>녹음에서 쿠팡이 상품명을 바꿔 버린다고 한 것은, 내 상품이 쿠팡 카탈로그의 다른 상품에 매칭되면서, 그 페이지의 이름과 옵션으로 보이는 현상으로 보입니다. 수량이나 용량이 다른 상품에 잘못 묶이면 두 가지 문제가 생깁니다.</p>
+    <ol>
+      <li class="say"><b>가장 위험한 경우</b>: 내 1개짜리 가격이 5개 묶음 페이지에 붙으면, 내가 제일 싸 보여 주문이 몰립니다. 고객은 5개를 기대하므로, 손해를 보고 보내거나 주문을 취소해야 합니다. 판매자 사정으로 취소하면 판매자 점수가 깎입니다.</li>
+      <li class="say"><b>반대의 경우</b>: 내 5개짜리 가격이 1개 페이지에 붙으면, 비싸 보여 안 팔리거나, 고객이 받은 수량 때문에 혼란과 문의가 생깁니다.</li>
+    </ol>
+    <div class="good">
+      <p class="say"><b>매일 확인 요령</b>입니다. 첫째, 같은 상품의 평소 가격보다 이상하게 싼 주문을 가장 먼저 보세요.</p>
+      <p class="say">둘째, 쿠팡 주문의 상품명과 옵션에 나온 수량과 용량이, 공급사 상품과 같은지 확인하세요.</p>
+      <p class="say">셋째, 반드시 공급사에 발주하기 전에 확인하세요. 발주하면 돈이 이미 나가기 때문입니다.</p>
+      <p class="say">넷째, 잘못된 매칭은 쿠팡 윙에서 매칭 분리를 요청할 수 있다고 알려져 있습니다. 원인이 자동 매칭인지, 옵션 문제인지부터 구분해서 요청하세요.</p>
+    </div>
+
+    <h3 class="say">노출 알고리즘에 대한 녹음 속 경험 법칙</h3>
+    <p class="say">쿠팡은 알고리즘을 공개하지 않습니다. 아래는 녹음에서 나온 경험 법칙이고, 2026년 정책과의 관계를 함께 적었습니다.</p>
+    <ol>
+      <li class="say"><span class="tag t-rec">녹음</span>신규 등록 부스트. 새로 등록한 상품이나 신규 판매자에게 노출 가산이 있는 것 같고, 이 구간을 타야 합니다.</li>
+      <li class="say"><span class="tag t-rec">녹음</span>등록 직후 대량 수정 금지. 미리 님은 하루 100만 원씩 나오던 상황에서 마진을 일괄 수정했고, 이후 매출이 거의 사라졌습니다.</li>
+      <li class="say"><span class="tag t-rec">녹음</span>한 번에 많이 등록. 이틀에 걸쳐 1만 개를 등록하면 그다음 날부터 주문이 몰려온다고 했습니다. 하지만 12월 14일 이후로는 신규 판매자에게 어려워질 수 있습니다.</li>
+      <li class="say"><span class="tag t-rec">녹음</span>매출이 나오면 그대로 둘 것. 떨어지기 시작할 때만 200개를 지우고 200개를 새로 올리며, 지운 상품은 1주일 뒤에 다시 올립니다. 하지만 같은 상품을 지웠다 다시 올리는 것은, 상품 매칭 정책의 노출 조작 금지와 부딪칠 수 있어 확인이 필요합니다.</li>
+      <li class="say"><span class="tag t-rec">녹음</span>바코드 문제. 블루 님은 5천 개 중 2천 개만 올라갔습니다. 아래의 바코드 의무화 때문으로 보입니다.</li>
+    </ol>
+
+    <h3 class="say">2026년에 바뀐 등록 규칙</h3>
+    <ul>
+      <li class="say"><span class="tag t-new">2026</span><b>6월 1일, 바코드 의무화</b>: 바코드 번호인 GTIN이나 품번 입력이 의무가 됐습니다. 없으면 신규 등록이 실패하거나 검색 노출이 제한될 수 있습니다. 바코드가 없는 상품은 예외 신청 절차가 있습니다.</li>
+      <li class="say"><span class="tag t-new">2026</span><b>6월 20일, 상품 매칭 정책</b>: 같은 상품 중복 등록 금지, 한 상품 한 페이지, 등록 전 카탈로그 검색이 원칙이 됐습니다.</li>
+      <li class="say"><span class="tag t-new">2026</span><b>12월 14일, 판매 실적 기반 등록 한도</b>: 보도에 따르면 신규 등록은 일주일에 기본 1,000개로 줄고, 최근 90일의 거래액, 판매량, 전환율에 따라 누적 한도가 최대 50만 개까지 늘어납니다.</li>
+      <li class="say"><span class="tag t-new">2026</span>이 한도는 옵션 단위로 계산되고, 판매중지나 품절 상태의 상품도 한도를 차지할 수 있다고 합니다. 옵션이 많은 상품일수록 한도에 빨리 닿습니다.</li>
+      <li class="say"><span class="tag t-fact">확인</span>예전 기준은 하루 5,000개, 계정당 최대 1만 개였습니다. 녹음 속 1만 개 전략은 바로 이 예전 기준에 맞춘 것입니다.</li>
+    </ul>
+    <div class="box say"><span class="tag t-est">추정</span>의미를 정리하면, 양으로 밀어붙이는 전략에서, 잘 팔리는 상품을 골라 올리고 안 팔리는 상품은 정리하는 전략으로 바뀌어야 합니다. 신규 판매자가 1만 개를 채우려면, 한도대로라면 몇 주에서 몇 달이 걸립니다. 그리고 실적이 좋아야 한도도 늘어나므로, 첫 상품들의 전환율이 중요해집니다.</div>
+
+    <h3 class="say">판매자 점수: 계정 건강의 성적표</h3>
+    <ul>
+      <li class="say"><span class="tag t-fact">확인</span>평가 항목은 네 가지입니다. 정시출고완료, 정시배송완료, 주문이행, 그리고 24시간 내 답변입니다. 쿠팡 윙의 판매자 정보 메뉴에서 확인할 수 있습니다.</li>
+      <li class="say"><span class="tag t-fact">확인</span>24시간 내 답변은 전체 문의 중 24시간 안에 답한 비율이며, 주말과 공휴일은 빠진다고 알려져 있습니다.</li>
+      <li class="say"><span class="tag t-fact">확인</span>점수가 기준보다 낮으면 노출 중지나 판매 중지가 될 수 있습니다. 2026년 9월 29일에는 주문이행 점수 기준이 올라갔다는 공지가 있었습니다.</li>
+      <li class="say"><span class="tag t-est">추정</span>위탁판매에서는 공급사의 출고 지연과 품절 취소가 그대로 내 점수가 됩니다. 그래서 어떤 공급사를 쓰느냐가 곧 계정 건강입니다. 녹음 속 문의 자동답변이 멈춰 3일 정지된 사례도, 이 24시간 답변 항목과 관련이 있어 보입니다.</li>
+    </ul>
+  </section>
+
+  <!-- PART 6 -->
+  <section class="part" id="p6">
+    <div class="part-head"><h2 class="say">5부. 내가 할 일, 순서대로</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
+
+    <h3 class="say">스텝 0. 시작 전에 확인하고 결정하기</h3>
+    <ul>
+      <li class="say">유튜브에서 쿠팡 위탁판매 개념 영상을 여러 개 보고, 쿠팡 윙의 상품 등록, 주문과 배송, 정산, 고객 문의 메뉴를 익히세요.</li>
+      <li class="say">가족의 건강보험 피부양자로 올라가 있는지, 회사에 겸업 금지 규정이 있는지 먼저 확인하세요.</li>
+      <li class="say">투입할 수 있는 자금 한도를 정하세요. 2부의 계산기에 내 숫자를 넣어 보면, 정산 방식별로 필요한 돈이 나옵니다.</li>
+    </ul>
+
+    <h3 class="say">스텝 1. 사업자 세팅</h3>
+    <ul>
+      <li class="say">홈택스에서 사업자 등록을 온라인으로 신청합니다. 업종은 전자상거래 소매업이고, 사업장 주소는 자택이어도 됩니다.</li>
+      <li class="say">예상 연 매출이 4,800만 원 미만이면 간이과세가 유리합니다. 이미 일반과세 사업자가 있으면 그 사업자나 법인으로 하면 됩니다.</li>
+      <li class="say"><span class="tag t-fact">확인</span>통신판매업 신고는, 간이과세자라면 법적으로 신고 면제 대상입니다. 하지만 쿠팡 입점이나 결제 과정에서 신고번호를 요구할 수 있어서, 신고해 두는 것이 무난합니다. 쿠팡 윙에서 구매안전서비스 이용확인증을 받아 정부24에서 신고하고, 매년 등록면허세가 나옵니다.</li>
+      <li class="say">사업자 전용 통장과 카드를 만드세요. 매입 증빙을 깔끔하게 관리하기 위해서입니다.</li>
+      <li class="say">쿠팡 윙에 가입하고, 정산 방식을 고르세요. 빠른정산인 셀러월렛의 조건과 수수료를 꼭 확인하세요.</li>
+    </ul>
+
+    <h3 class="say">스텝 2. 장비 준비</h3>
+    <ul>
+      <li class="say">20만 원 안팎의 윈도우 미니PC를 준비하고 24시간 켜 둡니다. 발열을 고려해 팬이 있는 모델이 무난하고, 전기료는 한 달 몇천 원 수준입니다.</li>
+      <li class="say">이 PC는 이 용도로만 쓰세요. 개인 파일이나 개인 금융 정보는 두지 마세요.</li>
+      <li class="say">AI 서비스 구독이 필요하며, 월 3만 원에서 10만 원 정도입니다.</li>
+    </ul>
+
+    <h3 class="say">스텝 3. 프로그램 설치와 상품 등록</h3>
+    <ul>
+      <li class="say">개발자에게 프로그램과 봇 허브 접근 키를 받고, 6부의 질문 목록을 먼저 확인하세요.</li>
+      <li class="say">공급사 계정을 만들고 연결합니다. 공급사가 예치금을 미리 충전하는 방식인지, 세금계산서를 발행해 주는지 확인하세요.</li>
+      <li class="say">등록 한도에 맞춰, 잘 팔릴 상품부터 먼저 올리세요. 12월 14일 이후에는 신규 판매자가 일주일에 1,000개, 옵션 단위로만 등록할 수 있다는 보도가 있습니다.</li>
+      <li class="say">바코드나 품번, 원산지, 식품 상품정보 제공 고시 항목이 빠진 상품은 올리지 마세요.</li>
+      <li class="say">등록한 뒤에는 가격이나 마진을 한꺼번에 고치지 마세요.</li>
+    </ul>
+
+    <h3 class="say">스텝 4. 매일 운영하기, 하루 5분에서 10분</h3>
+    <ul>
+      <li class="say">공급사에 발주하기 전에 오노출을 확인합니다. 이상하게 싼 주문과, 수량이나 용량이 다른 주문이 1순위입니다.</li>
+      <li class="say">고객 문의는 24시간 안에 답하세요. 자동응답이 제대로 돌고 있는지도 매일 확인하세요.</li>
+      <li class="say">공급사가 출고 기한 안에 송장을 올렸는지 확인하세요.</li>
+      <li class="say">쿠팡의 알림과 제재 메시지를 매일 확인하세요.</li>
+      <li class="say">공급사 입금과 예치금 잔액을 관리하세요.</li>
+      <li class="say">모르는 번호의 전화는 받지 말고 문자로 남겨 달라고 안내하되, 문의 자체는 반드시 답하세요.</li>
+    </ul>
+
+    <h3 class="say">스텝 5. 매주, 매월 점검하기</h3>
+    <ul>
+      <li class="say">매주 기록할 숫자는 매출, 공급사 입금액, 수수료, 순이익, 취소와 반품 건수, 판매자 점수, 그리고 정산을 기다리며 묶여 있는 돈입니다.</li>
+      <li class="say">매달 매입 증빙을 정리해 두세요. 세금 신고 때 그대로 쓰입니다.</li>
+      <li class="say">한 달이 지나면 배운 점을 정리해 팀과 공유하세요. 이것이 개발자가 말한 도메인 지식입니다.</li>
+    </ul>
+  </section>
+
+  <!-- PART 7 -->
+  <section class="part" id="p7">
+    <div class="part-head"><h2 class="say">6부. 개발자에게 꼭 물어볼 질문</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
+    <p class="say">시작 전에 아래 질문의 답을 받아 두면, 대부분의 위험을 미리 줄일 수 있습니다.</p>
+    <ol>
+      <li class="say">마진 7에서 10%는 쿠팡 수수료와 부가세를 뺀 순마진인가요? 판매가는 어떤 공식으로 정하나요?</li>
+      <li class="say">12월 14일 등록 한도 정책 이후에도 1만 개 전략이 유효한가요? 어떤 상품부터 올리나요?</li>
+      <li class="say">200개를 지우고 다시 올리는 기능은, 6월 20일 상품 매칭 정책에 걸리지 않나요?</li>
+      <li class="say">바코드나 품번이 없는 공급사 상품은 어떻게 처리하나요?</li>
+      <li class="say">공급사는 어디이고, 예치금 방식인가요? 세금계산서를 발행해 주나요? 가격과 재고는 몇 시간마다 맞추나요?</li>
+      <li class="say">반품과 교환 비용은 공급사와 어떻게 나누나요? 파손 상품은 누가 처리하나요?</li>
+      <li class="say">봇 허브로 가는 오류 보고에 고객 이름, 주소, 전화번호가 들어가나요? 원격 업데이트는 어디까지 바꿀 수 있나요?</li>
+      <li class="say">AI가 자동으로 수정할 때, 대량 가격 변경을 막는 안전장치가 있나요? 문제가 생기면 이전 버전으로 되돌릴 수 있나요?</li>
+      <li class="say">계정이 정지됐던 사례들의 정확한 원인은 무엇이었고, 정지되면 어떻게 대응하나요?</li>
+      <li class="say">정산은 어떤 방식을 쓰나요? 셀러월렛 빠른정산을 써 봤나요?</li>
+      <li class="say">녹음에서 4개를 돌려서 수익을 올렸다고 했는데, 여러 계정이 같은 공급사 상품을 올리면 중복 등록 문제가 없나요?</li>
+      <li class="say">프로그램 사용 조건은 무엇인가요? 지금은 무료라도 나중에 비용이나 수익 배분이 생기나요?</li>
+    </ol>
+  </section>
+
+  <!-- PART 8 -->
+  <section class="part" id="p8">
+    <div class="part-head"><h2 class="say">7부. 꼭 인지해야 할 위험과 법규 열두 가지</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
+
+    <div class="warn">
+      <p class="say"><b>첫째, 계정 정지는 실제로 자주 일어납니다.</b> 녹음에만 정지 사례가 최소 세 건 나옵니다. 정지되면 매출이 0이 되고 정산이 보류될 수 있는데, 공급사에 넣은 돈은 이미 나간 상태입니다.</p>
+    </div>
+    <div class="warn">
+      <p class="say"><b>둘째, 쿠팡 정책은 빠르게 바뀝니다.</b> 2026년에만 바코드 의무화, 상품 매칭 정책, 등록 한도, 주문이행 기준 상향이 있었습니다. 프로그램이 정책을 따라가지 못하면, 그 피해는 판매자 계정이 받습니다.</p>
+    </div>
+    <div class="warn">
+      <p class="say"><b>셋째, 돈을 빌려서 시작하지 마세요.</b> 매출이 잘 나올수록 자금 압박이 커지는 구조이고, 정산 방식에 따라 필요한 돈이 몇 배씩 차이 납니다. 잃어도 되는 여유 자금 안에서 시작하세요.</p>
+    </div>
+    <div class="warn">
+      <p class="say"><b>넷째, 남의 돈을 모으는 순간 성격이 바뀝니다.</b> 녹음에는 친구에게 주식을 빼서 넣으라거나, 금융상품처럼 만들겠다는 이야기가 나옵니다.</p>
+      <p class="say">여러 사람에게서 돈을 받아 원금이나 수익을 약속하고 굴리면, 유사수신행위 같은 법적 문제가 될 수 있습니다. 각자 자기 사업자와 자기 돈으로 하고, 돈을 모으는 구조가 되면 반드시 법률 자문을 받으세요.</p>
+    </div>
+    <div class="warn">
+      <p class="say"><b>다섯째, 반품 규칙입니다.</b> 전자상거래법상 고객은 상품을 받은 날부터 7일 안에 청약을 철회할 수 있습니다. 상품이 광고나 계약 내용과 다르면, 받은 날부터 3개월, 그 사실을 안 날부터 30일 안에 철회할 수 있습니다.</p>
+      <p class="say">신선식품처럼 시간이 지나면 다시 팔기 어려운 상품은 반품을 제한할 수 있지만, 그 사실을 미리 명확하게 표시해야 효력이 있습니다.</p>
+      <p class="say">단순변심 반품비는 고객이, 파손이나 오배송은 판매자가 부담합니다. 위탁판매에서는 공급사와 이 비용을 어떻게 나눌지 미리 정해 두세요.</p>
+    </div>
+    <div class="warn">
+      <p class="say"><b>여섯째, 원산지와 표시 의무입니다.</b> 농수산물과 가공품은 통신판매에서도 원산지를 표시해야 하고, 거짓으로 표시하면 형사처벌까지 받을 수 있습니다. 2026년 10월 22일부터는 쿠팡 같은 플랫폼도 입점 판매자에게 원산지 제도를 알려야 하는 의무가 생겼습니다.</p>
+      <p class="say">소비기한, 원재료 같은 상품정보 제공 고시도 필수입니다. 공급사 자료가 틀려도 판매자 책임이 될 수 있습니다.</p>
+    </div>
+    <div class="warn">
+      <p class="say"><b>일곱째, 품목 규제입니다.</b> 건강기능식품은 별도의 판매업 신고가 필요하고, 축산물 등 일부 품목도 별도 신고 대상일 수 있습니다. 해당 품목은 빼거나 관할 구청에 확인하세요. 냉장, 냉동 상품은 배송 사고가 잦아 상담 부담이 큽니다.</p>
+    </div>
+    <div class="warn">
+      <p class="say"><b>여덟째, 지식재산권입니다.</b> 1만 개를 무작위로 올리면, 온라인 판매를 막는 브랜드 상품이나 남의 사진이 섞일 수 있습니다. 신고가 들어오면 상품이 삭제되고 계정 경고를 받습니다. 공급사가 사용을 허락한 이미지와 정보만 쓰세요.</p>
+    </div>
+    <div class="warn">
+      <p class="say"><b>아홉째, 고객 개인정보입니다.</b> 고객의 이름, 주소, 전화번호는 배송 목적으로만 공급사에 넘겨야 합니다. 봇 허브로 가는 오류 보고에 고객 정보가 섞이지 않게 하세요. 유출되면 판매자가 책임집니다.</p>
+    </div>
+    <div class="warn">
+      <p class="say"><b>열째, 보안과 원격 업데이트입니다.</b> 본부가 새벽마다 내 PC에 코드를 배포하고 실행한다는 것은, 내 PC를 원격으로 통제할 권한을 준다는 뜻입니다. 그 PC에는 쿠팡 계정과 공급사 계정이 있으니, 개발자를 신뢰할 수 있는지와 업데이트 안전장치를 확인하세요.</p>
+    </div>
+    <div class="warn">
+      <p class="say"><b>열한째, 고객 응대 의무입니다.</b> 판매 페이지에는 전화번호 같은 사업자 정보를 표시해야 합니다. 전화를 끊고 문자로 안내하는 것은 괜찮지만, 반품이나 교환을 거부할 수는 없고, 답이 늦으면 판매자 점수가 떨어집니다.</p>
+    </div>
+    <div class="warn">
+      <p class="say"><b>열두째, 공급사 위험과 사람마다 다른 적합도입니다.</b> 선입금 구조라서 공급사가 품절, 배송 지연, 폐업 같은 문제를 겪으면 손실은 내가 집니다.</p>
+      <p class="say">또 돈이 묶이는 것을 싫어하는 성향이거나, 회사에서 전화 한 통 받기도 눈치 보이는 환경이라면 어렵다는 의견이 녹음에 있었습니다. 수백만 원짜리 프로그램보다 운영 노하우와 자금 관리가 결과를 가른다는 점도 기억하세요.</p>
+    </div>
+  </section>
+
+  <!-- PART 9 -->
+  <section class="part" id="p9">
+    <div class="part-head"><h2 class="say">8부. 녹음 속 숫자와 사례 정리</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
+    <p class="say">녹음에 나온 숫자를 한곳에 모았습니다. 모두 개인 경험이라 일반화하기는 어렵지만, 감을 잡는 데 도움이 됩니다.</p>
+    <div class="tablewrap"><table>
+      <tr><th>항목</th><th>녹음 속 숫자</th></tr>
+      <tr class="say" data-speak="개발자 경험으로는, 상품 1만 개를 올리면 평균 월 매출이 1천만 원 정도 나왔습니다."><td>1만 개 등록 시 매출</td><td>평균 월 1천만 원 (개발자)</td></tr>
+      <tr class="say" data-speak="순이익은 매출의 약 10퍼센트, 보수적으로는 7에서 8퍼센트로 봅니다. 11월 매출 190만 원이면 이익은 약 19만 원입니다."><td>순이익률</td><td>약 10%, 보수적으로 7~8% (11월 매출 190만 원 → 약 19만 원)</td></tr>
+      <tr class="say" data-speak="개발자는 프로그램을 4개 돌려서 월 300만 원까지 번 적이 있지만, 그 이상은 오르지 않았다고 합니다."><td>개발자 최고 기록</td><td>4개를 돌려 월 약 300만 원, 그 이상은 정체</td></tr>
+      <tr class="say" data-speak="미리 님은 9월 20일에 시작해 3일 만에 매출 338만 원이 나왔지만, 가격을 일괄 수정한 뒤 매출이 급감했습니다."><td>미리 님 (엠폴리)</td><td>9월 20일 시작, 3일 매출 338만 원 → 가격 일괄 수정 후 급감</td></tr>
+      <tr class="say" data-speak="다른 한 분은 시키는 대로 해서 매출 1,500만 원까지 갔지만, 계정 정지를 당했습니다."><td>다른 판매자</td><td>매출 약 1,500만 원 후 정지</td></tr>
+      <tr class="say" data-speak="블루 님은 5천 개 등록을 시도했지만 2천 개만 올라갔습니다."><td>블루 님</td><td>5천 개 시도 → 2천 개 등록</td></tr>
+      <tr class="say" data-speak="참석자 중 한 분은 일주일에 약 10만 원 정도 번다고 했습니다."><td>초보 판매자 수익</td><td>주 약 10만 원</td></tr>
+      <tr class="say" data-speak="관리 시간은 엑셀 시절 하루 1시간에서, AI 도입 후 10분, 지금은 5분으로 줄었습니다."><td>하루 관리 시간</td><td>1시간 → 10분 → 5분</td></tr>
+      <tr class="say" data-speak="고객 상담의 약 90퍼센트는 파손, 오배송, 단순변심 반품이고, 진상 고객은 월 매출 1천만 원 기준 1년에 두세 명입니다."><td>고객 상담</td><td>90%가 파손·오배송·단순변심, 진상 고객 연 2~3명</td></tr>
+      <tr class="say" data-speak="비용은 미니PC 약 20만 원, AI 구독 월 3만에서 10만 원, 전화 회선을 따로 따면 40에서 50 정도라고 했습니다."><td>비용</td><td>미니PC 약 20만 원, AI 월 3~10만 원, 전화 회선 40~50 (단위 불명확)</td></tr>
+      <tr class="say" data-speak="시중의 비슷한 프로그램은 200만에서 500만 원에 팔리고, 개발자도 예전에 300만 원에 팔았습니다."><td>프로그램 시장가</td><td>200~500만 원 (개발자도 예전 300만 원)</td></tr>
+      <tr class="say" data-speak="판매처별 매출 비중은 쿠팡이 98퍼센트, 스마트스토어가 2퍼센트 수준이었습니다."><td>판매처 비중</td><td>쿠팡 98%, 스마트스토어 2%</td></tr>
+    </table></div>
+    <p class="say"><span class="tag t-est">추정</span>숫자에서 읽히는 패턴은 세 가지입니다. 초반 매출은 빠르게 터질 수 있지만, 가격 수정이나 정책 위반 한 번에 무너집니다. 규모를 키워도 월 이익 수백만 원 선에서 정체되기 쉽습니다. 그리고 진짜 차이는 프로그램이 아니라, 하지 말라는 것을 하지 않는 운영 습관에서 납니다.</p>
+  </section>
+
+  <!-- PART 10 -->
+  <section class="part" id="p10">
+    <div class="part-head"><h2 class="say">9부. 후반부 잡담 요약</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
     <ul>
       <li class="say">미니PC를 잘 샀는지, 반품할지에 대한 이야기가 있었습니다. 24시간 서버 용도라면 저전력 모델로 충분하고, 영상 편집까지 할 거면 사양이 좋은 쪽이 낫다는 의견이었습니다.</li>
       <li class="say">AI는 중간에 손대기보다, 결과물을 바로 받아서 빠르게 고치는 반복이 효율적이라는 이야기가 있었습니다.</li>
@@ -320,35 +558,54 @@
     </ul>
   </section>
 
-  <!-- PART 6 -->
-  <section class="part" id="p6">
-    <div class="part-head"><h2 class="say">한 줄 결론</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
+  <!-- PART 11 -->
+  <section class="part" id="p11">
+    <div class="part-head"><h2 class="say">결론</h2><button class="playbtn">▶ 이 파트 듣기</button></div>
     <div class="box">
-      <p class="say">사업자 등록, 통신판매업 신고, 쿠팡 가입, 윈도우 미니PC까지 세팅하세요.</p>
-      <p class="say">그리고 투입 가능한 자금을 먼저 계산해서, 그에 맞는 상품 수만 한 번에 등록하고, 등록 후에는 손대지 마세요.</p>
-      <p class="say">한 달 동안 매일 5분에서 10분씩 주문과 알림을 확인하며 흐름을 배우는 것이 지금 할 일입니다.</p>
-      <p class="say">시작 전에 꼭 확인할 세 가지는, 수수료를 뺀 실제 마진, 정산 조건, 그리고 계정 정지 위험입니다.</p>
+      <p class="say">녹음의 큰 그림, 즉 위탁판매를 자동화하고 한 달 동안 도메인 지식을 쌓는다는 방향은 여전히 유효합니다.</p>
+      <p class="say">하지만 2026년 정책 변화 때문에 세 가지는 다시 확인해야 합니다. 1만 개 일괄 등록, 지우고 다시 올리기, 그리고 90일 기준 자금 계산입니다.</p>
+      <p class="say">지금 할 일은 이 순서입니다. 첫째, 건강보험 피부양자와 회사 겸업 규정을 확인합니다. 둘째, 사업자 등록, 통신판매업 신고, 쿠팡 윙 가입을 합니다. 셋째, 정산 방식을 확인하고 자금 한도를 정합니다. 넷째, 개발자에게 질문 목록의 답을 받습니다. 다섯째, 등록 한도에 맞춰 잘 팔릴 상품부터 올립니다. 여섯째, 매일 발주 전 오노출을 확인하고, 문의에는 24시간 안에 답합니다.</p>
+      <p class="say">시작 전에 꼭 확인할 세 가지는, 수수료를 뺀 실제 마진, 정산 방식, 그리고 바뀐 등록 정책입니다.</p>
     </div>
+  </section>
+
+  <!-- PART 12: sources (not read aloud) -->
+  <section class="part" id="p12">
+    <div class="part-head"><h2>출처</h2></div>
+    <p class="hint">검토에 쓴 자료입니다. 블로그·업체 자료가 섞여 있으니, 최종 확인은 쿠팡 윙 공지, 국세청, 공정거래위원회 자료로 하세요.</p>
+    <ul class="src">
+      <li>정산 기한 20일 방안 (정책브리핑, 2024.10): <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148935237" target="_blank" rel="noopener">korea.kr</a></li>
+      <li>대규모유통업법 개정안 본회의 통과 (SBS Biz): <a href="https://biz.sbs.co.kr/amp/article/20000335340" target="_blank" rel="noopener">biz.sbs.co.kr</a></li>
+      <li>쿠팡 정산 구조 (주정산·월정산·빠른정산): <a href="https://clobe.ai/blog/settlement-deposit-revenue" target="_blank" rel="noopener">clobe.ai</a>, <a href="https://www.i-boss.co.kr/ab-6141-67010" target="_blank" rel="noopener">i-boss.co.kr</a></li>
+      <li>셀러월렛 빠른정산: <a href="https://newneek.co/@windly/article/31371" target="_blank" rel="noopener">newneek.co</a>, <a href="https://www.bizhankook.com/bk/article/28707" target="_blank" rel="noopener">비즈한국</a></li>
+      <li>쿠팡 수수료·서버이용료: <a href="https://www.windly.cc/blog/coupang-fees" target="_blank" rel="noopener">windly.cc</a></li>
+      <li>판매자 점수: <a href="https://bizhankook.com/articles/19640.html" target="_blank" rel="noopener">비즈한국</a></li>
+      <li>상품 매칭 정책 (단일 상품페이지, 2026.6.20): <a href="https://v.daum.net/v/bpQ2NBB3wQ" target="_blank" rel="noopener">v.daum.net</a></li>
+      <li>판매 실적 기반 등록 한도 (12/14): <a href="https://myip.co.kr/board/read.php?id=3149&amp;table=tip" target="_blank" rel="noopener">myip.co.kr</a></li>
+      <li>GTIN 바코드 의무화 (2026.6.1): <a href="https://newneek.co/@windly/article/40778" target="_blank" rel="noopener">newneek.co</a></li>
+      <li>예전 등록 한도 (하루 5천, 최대 1만): <a href="https://www.tosspayments.com/blog/articles/21911" target="_blank" rel="noopener">tosspayments.com</a></li>
+      <li>쿠팡 금지행위와 제재: <a href="https://www.lawtalk.co.kr/posts/163958" target="_blank" rel="noopener">lawtalk.co.kr</a></li>
+      <li>간이과세 기준: <a href="https://nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1350285" target="_blank" rel="noopener">국세청</a>, <a href="https://moneypin.biz/blog/simplified-taxpayer-vat" target="_blank" rel="noopener">moneypin.biz</a></li>
+      <li>통신판매업 신고 면제: <a href="https://www.tosspayments.com/blog/articles/sales-registration" target="_blank" rel="noopener">tosspayments.com</a></li>
+      <li>건강보험 피부양자: <a href="https://wikidocs.net/blog/@Insight_Lab/22102/" target="_blank" rel="noopener">wikidocs.net</a></li>
+      <li>원산지 표시 (농식품부): <a href="https://www.mafra.go.kr/bbs/home/792/579518/artclView.do" target="_blank" rel="noopener">mafra.go.kr</a></li>
+    </ul>
   </section>
 </div>
 
 <script>
 (function(){
   const synth = window.speechSynthesis;
-  const statusEl = document.getElementById('status');
-  const voiceSel = document.getElementById('voice');
-  const rateSel = document.getElementById('rate');
-  const btnAll = document.getElementById('btnAll');
-  const btnPause = document.getElementById('btnPause');
-  const btnStop = document.getElementById('btnStop');
-  const autoNextEl = document.getElementById('autoNext');
-  const parts = Array.from(document.querySelectorAll('section.part'));
+  const $ = id => document.getElementById(id);
+  const statusEl = $('status'), voiceSel = $('voice'), rateSel = $('rate');
+  const btnAll = $('btnAll'), btnPause = $('btnPause'), btnStop = $('btnStop'), autoNextEl = $('autoNext');
+  const parts = Array.from(document.querySelectorAll('section.part')).filter(p => p.querySelector('.playbtn'));
 
   let koVoices = [], voice = null, token = 0, paused = false, playAll = false;
-  let curPart = -1, curEl = null;
+  let curPart = -1;
 
   if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
-    document.getElementById('nosupport').style.display = 'block';
+    $('nosupport').style.display = 'block';
   }
 
   // 여성·자연스러운 목소리 우선
@@ -369,7 +626,7 @@
     if (!koVoices.length) {
       const o = document.createElement('option'); o.textContent = all.length ? '한국어 목소리 없음' : '불러오는 중…';
       voiceSel.appendChild(o);
-      if (all.length) document.getElementById('nosupport').style.display = 'block';
+      if (all.length) $('nosupport').style.display = 'block';
       voice = null; return;
     }
     koVoices.forEach((v,i)=>{
@@ -398,25 +655,36 @@
   // 발음 다듬기
   function normalize(t){
     return t
-      .replace(/⚠️|🎧|▶|■/g,'')
+      .replace(/⚠️|🎧|🧮|🔊|⭐|▶|■/g,'')
       .replace(/×/g,' 곱하기 ')
+      .replace(/÷/g,' 나누기 ')
+      .replace(/−/g,' 빼기 ')
       .replace(/≈/g,' 약 ')
       .replace(/→/g,', ')
       .replace(/(\d)\s*~\s*(\d)/g,'$1에서 $2')
       .replace(/~/g,'에서 ')
       .replace(/Wing/g,'윙')
+      .replace(/GTIN/g,'지티아이엔')
       .replace(/\s+/g,' ')
       .trim();
   }
+  // 문장 나누기: 마침표 뒤에 공백이 올 때만 자름 (10.6% 같은 소수점은 유지)
   function splitSentences(t){
-    const m = t.match(/[^.!?。]+[.!?。]*\s*/g) || [t];
-    // 너무 짧은 조각은 앞 문장에 붙임
-    const out = [];
-    m.forEach(s=>{ s = s.trim(); if(!s) return;
-      if (out.length && s.length < 6) out[out.length-1] += ' ' + s; else out.push(s); });
-    return out;
+    const raw = t.replace(/([.!?。])\s+/g, '$1\u0001').split('\u0001').map(s=>s.trim()).filter(Boolean);
+    const out = []; let carry = '';
+    raw.forEach(s=>{
+      const cur = carry ? carry + ' ' + s : s;
+      if (cur.length < 8) { carry = cur; } else { out.push(cur); carry = ''; }
+    });
+    if (carry) { if (out.length) out[out.length-1] += ' ' + carry; else out.push(carry); }
+    return out.length ? out : [t];
   }
-  function textOf(el){ return normalize(el.dataset.speak || el.innerText || el.textContent || ''); }
+  function textOf(el){
+    if (el.dataset.speak) return normalize(el.dataset.speak);
+    const c = el.cloneNode(true);
+    c.querySelectorAll('.tag,.nosay').forEach(n=>n.remove());
+    return normalize(c.textContent || '');
+  }
 
   function clearHL(){
     document.querySelectorAll('.say.now').forEach(e=>e.classList.remove('now'));
@@ -431,7 +699,7 @@
   function stop(msg){
     token++; paused = false; playAll = false;
     if (synth) synth.cancel();
-    clearHL(); curPart = -1; curEl = null; setUI(false);
+    clearHL(); curPart = -1; setUI(false);
     if (msg) statusEl.textContent = msg;
   }
 
@@ -445,7 +713,7 @@
     part.classList.add('playing');
     part.querySelector('.playbtn').textContent = '■ 멈추기';
     const units = Array.from(part.querySelectorAll('.say'));
-    let i = startEl ? Math.max(0, units.indexOf(startEl)) : 0;
+    const i = startEl ? Math.max(0, units.indexOf(startEl)) : 0;
     setUI(true);
     statusEl.textContent = '재생 중: ' + part.querySelector('h2').innerText;
     // 취소 직후 바로 speak 하면 일부 브라우저에서 무시되므로 약간 지연
@@ -462,10 +730,9 @@
     }
     const el = units[i];
     document.querySelectorAll('.say.now').forEach(e=>e.classList.remove('now'));
-    el.classList.add('now'); curEl = el;
+    el.classList.add('now');
     el.scrollIntoView({block:'center', behavior:'smooth'});
-    const chunks = splitSentences(textOf(el));
-    speakChunks(chunks, 0, my, ()=> nextUnit(units, i + 1, my));
+    speakChunks(splitSentences(textOf(el)), 0, my, ()=> nextUnit(units, i + 1, my));
   }
 
   function speakChunks(chunks, j, my, done){
@@ -483,6 +750,16 @@
     synth.speak(u);
   }
 
+  // 자유 문장 읽기 (계산기 결과용)
+  function speakFree(text, label){
+    if (!synth) return;
+    stop();
+    const my = ++token;
+    setUI(true);
+    statusEl.textContent = '재생 중: ' + label;
+    setTimeout(()=> speakChunks(splitSentences(normalize(text)), 0, my, ()=> stop('다 읽었습니다.')), 120);
+  }
+
   // 파트 버튼
   parts.forEach((p, pi)=>{
     p.querySelector('.playbtn').addEventListener('click', (ev)=>{
@@ -494,9 +771,12 @@
   // 문장 클릭 → 그 문장부터
   document.querySelectorAll('.say').forEach(el=>{
     el.title = '클릭하면 여기부터 읽어요';
-    el.addEventListener('click', ()=>{
+    el.addEventListener('click', (ev)=>{
+      if (ev.target.closest('a')) return;
       const part = el.closest('section.part');
-      playAll = false; playPart(parts.indexOf(part), el);
+      const pi = parts.indexOf(part);
+      if (pi < 0) return;
+      playAll = false; playPart(pi, el);
     });
   });
   btnAll.addEventListener('click', ()=>{ playPart(0); playAll = true; setUI(true); });
@@ -507,11 +787,58 @@
     else { synth.pause(); paused = true; statusEl.textContent = '일시정지됨'; }
     setUI(true);
   });
-  // 스페이스바: 일시정지/재개
+  // 스페이스바: 일시정지/재개 (입력칸에 있을 때는 제외)
   document.addEventListener('keydown', (e)=>{
     if (e.code === 'Space' && !btnPause.disabled && e.target === document.body) { e.preventDefault(); btnPause.click(); }
   });
   window.addEventListener('beforeunload', ()=>{ if (synth) synth.cancel(); });
+
+  // ===== 계산기 =====
+  const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+  const man = n => {
+    const v = Math.round(n / 10000);
+    return (v < 0 ? '마이너스 ' : '') + Math.abs(v).toLocaleString('ko-KR') + '만 원';
+  };
+  function calc(){
+    const daily = Math.max(0, +$('cDaily').value || 0);
+    const cost = Math.max(0, (+$('cCost').value || 0) / 100);
+    const fee = Math.max(0, (+$('cFee').value || 0) / 100);
+    const days = +$('cDays').value || 45;
+    const fixed = Math.max(0, +$('cAi').value || 0);
+    const outDaily = daily * cost;
+    const capital = outDaily * days;
+    const monthSales = daily * 30;
+    const gross = monthSales * (1 - cost - fee);
+    const server = monthSales >= 1000000 ? 55000 : 0;
+    const profit = gross - server - fixed;
+    const roi = capital > 0 ? profit * 12 / capital * 100 : 0;
+    const modeName = $('cDays').selectedOptions[0].textContent;
+    return {daily, outDaily, capital, monthSales, gross, server, fixed, profit, roi, days, modeName};
+  }
+  function render(){
+    const r = calc();
+    const neg = v => v < 0 ? ' class="neg"' : '';
+    $('cOut').innerHTML =
+      `<div><span>하루 공급사 입금액</span><b>${won(r.outDaily)}</b></div>` +
+      `<div><span>묶이는 돈 (${r.modeName.replace(/\s*\((.*)\)/, ', $1')})</span><b>${won(r.capital)}</b></div>` +
+      `<div><span>한 달 매출 (30일)</span><b>${won(r.monthSales)}</b></div>` +
+      `<div><span>원가·수수료 뺀 마진</span><b${neg(r.gross)}>${won(r.gross)}</b></div>` +
+      `<div><span>서버이용료 + 고정비</span><b>${won(r.server + r.fixed)}</b></div>` +
+      `<div><span>월 세전 이익</span><b${neg(r.profit)}>${won(r.profit)}</b></div>` +
+      `<div><span>묶이는 돈 대비 연 수익률</span><b${neg(r.roi)}>${r.capital > 0 ? r.roi.toFixed(0) + '%' : '-'}</b></div>`;
+  }
+  ['cDaily','cCost','cFee','cDays','cAi'].forEach(id => $(id).addEventListener('input', render));
+  $('cDays').addEventListener('change', render);
+  render();
+  $('cSpeak').addEventListener('click', ()=>{
+    const r = calc();
+    let t = `하루 매출 ${man(r.daily)} 기준으로 계산한 결과입니다. 공급사에 하루 ${man(r.outDaily)}을 입금하고, ${r.modeName.replace(/\s*\(.*\)/,'')} 기준으로 약 ${r.days}일 동안 돈이 묶이면, 필요한 돈은 약 ${man(r.capital)}입니다. `;
+    t += `한 달 매출은 약 ${man(r.monthSales)}이고, 원가와 수수료를 뺀 마진은 약 ${man(r.gross)}입니다. `;
+    t += `서버이용료와 고정비를 빼면, 한 달 세전 이익은 약 ${man(r.profit)}입니다. `;
+    if (r.profit < 0) t += '이 조건에서는 적자입니다. 원가율이나 판매량을 다시 확인하세요. ';
+    else if (r.capital > 0) t += `묶이는 돈 대비 연 수익률은 약 ${r.roi.toFixed(0)}퍼센트입니다. 부가세, 소득세, 반품 손실은 빠진 단순 계산입니다.`;
+    speakFree(t, '계산 결과');
+  });
 })();
 </script>
 </body>
