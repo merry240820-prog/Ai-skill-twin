@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d1d1f">
+<title>쿠팡 위탁판매 퀴즈 1000</title>
+<link rel="icon" href="icon-48.png">
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--sub:#6e6e73;--line:#e3e3e8;--acc:#e8590c;--acc2:#fff4ec;--ok:#1a7f37;--okb:#e9f7ee;--bad:#c62828;--badb:#fdecec}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:17px;line-height:1.6;word-break:keep-all}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px;min-height:52px}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:none;border:0;color:#fff;font-size:22px;padding:4px 8px}
+main{max-width:720px;margin:0 auto;padding:14px 14px 90px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card h2{font-size:18px;margin:0 0 8px}
+.muted{color:var(--sub);font-size:14px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:600;background:var(--acc);color:#fff;margin:8px 0}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.small{display:inline-block;width:auto;padding:8px 12px;font-size:15px;margin:4px 4px 4px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .btn{margin:0}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--acc)}
+.chap{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.chap:last-child{border-bottom:0}
+.chap .t{flex:1}
+.chap .t b{display:block;font-size:16px}
+.num{width:34px;height:34px;border-radius:50%;background:var(--acc2);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.q{font-size:18px;font-weight:600;margin:4px 0 12px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px 14px;margin:8px 0;font-size:16px;color:var(--ink)}
+.opt.ok{background:var(--okb);border-color:var(--ok);font-weight:600}
+.opt.bad{background:var(--badb);border-color:var(--bad)}
+.ox{display:flex;gap:10px}
+.ox .opt{text-align:center;font-size:28px;font-weight:700}
+.expl{border-left:4px solid var(--acc);background:var(--acc2);padding:12px;border-radius:8px;margin-top:12px}
+.verdict{font-weight:700;font-size:18px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.spk{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font-size:14px;color:var(--ink)}
+.spk.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--line);color:var(--sub)}
+ul.theory{padding-left:0;list-style:none;margin:0}
+ul.theory li{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:8px}
+ul.theory li span{flex:1}
+.step{border-left:4px solid var(--acc);padding-left:12px;margin:14px 0}
+.step h3{margin:0 0 6px;font-size:17px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.chk input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--acc)}
+.chk.done span{color:var(--sub);text-decoration:line-through}
+.fixed{position:fixed;left:0;right:0;bottom:0;background:rgba(245,245,247,.96);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.fixed .inner{max-width:720px;margin:0 auto;display:flex;gap:10px}
+.fixed .btn{margin:0}
+.big{font-size:40px;font-weight:800;color:var(--acc)}
+label.set{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+input[type=range]{width:55%}
+.warn{background:#fff8e1;border:1px solid #f2d27a;border-radius:10px;padding:10px 12px;font-size:14px}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="뒤로" style="visibility:hidden">‹</button><h1 id="title">쿠팡 위탁판매 퀴즈 1000</h1><button id="stopAll" aria-label="읽기 멈춤" title="읽기 멈춤">⏹</button></header>
+<main id="app"></main>
+<div class="fixed" id="foot" style="display:none"><div class="inner" id="footIn"></div></div>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
