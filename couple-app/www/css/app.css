@@ -303,3 +303,28 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .reframe .b { color: var(--accent); font-weight: 800; font-size: 16px; }
 .reframe.on { background: var(--leaf-soft); border-color: transparent; }
 .calm-step { font-size: 18px; font-weight: 700; line-height: 1.6; min-height: 90px; margin: 12px 4px; }
+
+/* v3.0: 아이 지키기 · 회복 대화 · 패턴 분석 */
+.seg.tight button { font-size: 13px; padding: 8px 2px; letter-spacing: -.03em; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chipbtn { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; min-height: 36px; }
+.chipbtn.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.script { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; margin: 6px 0; font-weight: 700; font-size: 15px; line-height: 1.55; }
+.dots { display: flex; gap: 8px; justify-content: center; margin: 0 0 12px; }
+.dots span { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; background: var(--surface-2); color: var(--ink-3); }
+.dots span.cur { background: var(--accent); color: var(--on-accent); }
+.dots span.fin { background: var(--accent-soft); color: var(--accent); }
+.promise { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.promise:last-child { border-bottom: 0; }
+.hbar { margin: 10px 0; }
+.hbar .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; }
+.hbar .top b { flex: none; font-variant-numeric: tabular-nums; }
+.hbar .t { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin-top: 4px; }
+.hbar .t i { display: block; height: 100%; border-radius: 4px; }
+.verdict .btn { background: var(--surface); }
+.nrow { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.nrow:last-of-type { border-bottom: 0; }
+.nrow .nt { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.nrow .tog { width: 46px; height: 26px; accent-color: var(--accent); flex: none; }
+.nrow .when { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.nrow .when span { flex: none; }

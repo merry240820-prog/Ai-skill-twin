@@ -32,7 +32,14 @@
       money: { rules: { limit: 30, wait: 24, allowH: 20, allowW: 20, goal: '', ts: 0 }, log: [] },
       messages: [],
       timeouts: [],
-      calm: []
+      calm: [],
+      kids: { name: '', ts: 0 },
+      kidPledge: { h: null, w: null },
+      kidWeeks: {},
+      promises: [],
+      notify: { morning: { on: false, h: 8, m: 30 }, evening: { on: false, h: 21, m: 0 }, night: { on: false, h: 22, m: 30 } },
+      memo: '',
+      v3since: ''
     };
   }
   function load() {
@@ -49,11 +56,16 @@
         baby: Object.assign(b.baby, s.baby),
         signs: Object.assign(b.signs, s.signs),
         money: { rules: Object.assign(b.money.rules, s.money && s.money.rules), log: (s.money && s.money.log) || [] },
-        ll: Object.assign(b.ll, s.ll)
+        ll: Object.assign(b.ll, s.ll),
+        kids: Object.assign(b.kids, s.kids),
+        kidPledge: Object.assign(b.kidPledge, s.kidPledge),
+        notify: { morning: Object.assign(b.notify.morning, s.notify && s.notify.morning), evening: Object.assign(b.notify.evening, s.notify && s.notify.evening), night: Object.assign(b.notify.night, s.notify && s.notify.night) }
       });
     } catch (e) { return blank(); }
   }
   let st = load();
+  if (!st.v3since) { const d0 = new Date(); st.v3since = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* noop */ } }
+  const APP_VERSION = '3.0.0';
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { toast('저장 공간에 문제가 있어요. 백업을 만들어 두세요.'); } }
 
   // ───────────────────────── 유틸
@@ -185,7 +197,7 @@
     return `<div class="letter from-${m.from}"><div class="meta"><span class="dot ${m.from}"></span>${esc(name(m.from))} → ${esc(name(other(m.from)))} · ${fmtDate(m.at)}<span class="grow"></span>
       ${!mine ? sayBtn(`${name(m.from)}의 편지입니다. ${m.text}`) : ''}</div>
       <div class="body">${esc(m.text)}</div>
-      ${mine ? (m.heart ? '<span class="tiny">💗 ' + esc(name(other(m.from))) + '가 마음을 받았어요</span>' : '<span class="tiny">아직 읽지 않았어요</span>')
+      ${mine ? (m.heart ? '<span class="tiny">💗 ' + esc(josa(name(other(m.from)), '이', '가')) + ' 마음을 받았어요</span>' : '<span class="tiny">아직 읽지 않았어요</span>')
         : `<button class="heartbtn" data-act="heart" data-id="${m.id}" aria-label="마음 받기">${m.heart ? '💗' : '🤍'}</button><span class="tiny">${m.heart ? '마음 받았어요' : '눌러서 마음 받기'}</span>`}</div>`;
   }
   function mailboxHtml(limit) {
@@ -217,6 +229,7 @@
       ${rulesBanner()}
       ${momCard()}
       ${calmCard()}
+      ${kidsCard()}
 
       <div class="card">
         <div class="row"><span class="chip">${day.w}주차 · ${esc(D.WEEKS[day.w - 1].t)}</span><span class="grow"></span>
@@ -246,7 +259,7 @@
       <h2>오늘의 지킴이 <span class="tiny">${esc(name(p))} · ${today}</span></h2>
       <div class="card">
         ${D.DAILY.map(x => `<label class="check"><input type="checkbox" data-daily="${x.id}" ${r[x.id] ? 'checked' : ''}><span>${esc(x.t)}</span></label>`).join('')}
-        <p class="tiny" style="margin-top:8px">${esc(name(o))}는 오늘 ${keptO}/${D.DAILY.length}개 체크했어요. 자기 전에 각자 솔직하게. 상대 체크에 토 달기 금지!</p>
+        <p class="tiny" style="margin-top:8px">${esc(josa(name(o), '은', '는'))} 오늘 ${keptO}/${D.DAILY.length}개 체크했어요. 자기 전에 각자 솔직하게. 상대 체크에 토 달기 금지!</p>
       </div>
 
       <h2>💌 사랑 우체통 ${unread ? `<span class="chip ok">새 편지 ${unread}</span>` : ''}</h2>
@@ -260,7 +273,8 @@
 
 
   // ───────────────────────── 진정 (v2.3)
-  const quietToday = () => D.QUIET[Math.floor(parseYmd(ymd()) / DAY_MS) % D.QUIET.length];
+  const quoteFor = (d) => D.QUIET[Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS) % D.QUIET.length];
+  const quietToday = () => quoteFor(new Date());
   function calmCard() {
     const q = quietToday();
     return `<div class="card leaf">
@@ -272,9 +286,9 @@
   function myCalmLog() { return (st.calm || []).filter(x => x.by === me()).sort((a, b) => b.at - a.at); }
   function viewCalm() {
     const sc = sub.calm || (sub.calm = { k: 'now', lv: null, flip: {} });
-    const segs = [['now', '지금 진정'], ['practice', '연습'], ['think', '생각전환'], ['me', '나 돌보기']];
-    const seg = `<div class="seg">${segs.map(([k, t]) => `<button class="${sc.k === k ? 'on' : ''}" data-act="calmSeg" data-k="${k}">${t}</button>`).join('')}</div>`;
-    const body = { now: calmNow, practice: calmPractice, think: calmThink, me: calmMe }[sc.k] || calmNow;
+    const segs = [['now', '지금 진정'], ['practice', '연습'], ['think', '생각전환'], ['repair', '회복대화'], ['me', '나 돌보기']];
+    const seg = `<div class="seg tight">${segs.map(([k, t]) => `<button class="${sc.k === k ? 'on' : ''}" data-act="calmSeg" data-k="${k}">${t}</button>`).join('')}</div>`;
+    const body = { now: calmNow, practice: calmPractice, think: calmThink, repair: calmRepair, me: calmMe }[sc.k] || calmNow;
     return `<h1>마음 가라앉히기</h1>
       <p class="muted small">성질을 없애는 게 아니라, 화가 나도 말과 행동이 거칠어지지 않게 하는 연습이에요. 하루 한 번, 평소에 해 두면 화날 때 몸이 기억해요.</p>
       ${seg}${body(sc)}`;
@@ -298,12 +312,21 @@
       <div class="quick">${D.CALM_QUICK.map(x => `<div class="card"><b>${x.e} ${esc(x.t)}</b><p class="tiny" style="margin:4px 0 0">${esc(x.d)}</p></div>`).join('')}</div>
       <div class="card soft small">
         <b>진정한 뒤 기록하기</b> <span class="tiny">(나만 보기 · 동기화되지 않아요)</span>
-        <label class="field"><span>무엇 때문에 화가 났나요? (한 줄)</span><input type="text" id="calmWhy" maxlength="60" placeholder="예: 내 말을 끊어서"></label>
-        <label class="field"><span>무엇이 도움이 됐나요?</span><input type="text" id="calmHelp" maxlength="60" placeholder="예: 찬물 세수, 90초 기다리기"></label>
+        <p class="tiny" style="margin:8px 0 4px">무엇 때문에 화가 났나요? (여러 개 가능)</p>
+        <div class="chips">${D.CALM_TRIGGERS.map(x => tagBtn('tg', x, sc)).join('')}</div>
+        <p class="tiny" style="margin:10px 0 4px">무엇이 도움이 됐나요?</p>
+        <div class="chips">${D.CALM_HELPS.map(x => tagBtn('hp', x, sc)).join('')}</div>
+        <label class="field" style="margin:10px 0"><span>한 줄 메모 (선택)</span><input type="text" id="calmWhy" data-ctext="why" maxlength="60" value="${esc(sc.why || '')}" placeholder="예: 저녁 준비하다 말이 끊겨서"></label>
         <button class="btn primary block" data-act="calmSave">진정 성공 기록하기${lv ? ` (${lv}도)` : ''}</button>
-        <p class="tiny" style="margin:6px 0 0">이번 주 진정 성공 <b>${week.length}</b>회. 화가 났는데 거칠어지지 않은 횟수예요.</p>
-        ${week.length ? `<ul class="list tiny">${week.slice(0, 5).map(x => `<li>${fmtDate(x.at)} · ${x.lv ? x.lv + '도 · ' : ''}${esc(x.why || '이유 미기록')}${x.help ? ' → ' + esc(x.help) : ''}</li>`).join('')}</ul>` : ''}
+        <p class="tiny" style="margin:6px 0 0">이번 주 진정 성공 <b>${week.length}</b>회. 화가 났는데 거칠어지지 않은 횟수예요. 기록이 쌓이면 개선과정 → 패턴 분석에서 나에게 맞는 방법을 알려 드려요.</p>
+        ${week.length ? `<ul class="list tiny">${week.slice(0, 5).map(x => `<li>${fmtDate(x.at)} · ${x.lv ? x.lv + '도 · ' : ''}${esc(calmTags(x) || x.why || '이유 미기록')}${x.help ? ' → ' + esc(x.help) : ''}</li>`).join('')}</ul>` : ''}
       </div>`;
+  }
+  const tagBtn = (g, x, sc) => { const on = !!(sc[g] && sc[g][x.id]); return `<button class="chipbtn ${on ? 'on' : ''}" data-act="calmTag" data-g="${g}" data-id="${x.id}" aria-pressed="${on}">${esc(x.t)}</button>`; };
+  function calmTags(x) {
+    const t = (x.tg || []).map(id => (D.CALM_TRIGGERS.find(y => y.id === id) || { t: id }).t);
+    const h = (x.hp || []).map(id => (D.CALM_HELPS.find(y => y.id === id) || { t: id }).t);
+    return t.join(', ') + (h.length ? ` → ${h.join(', ')}` : '') + (x.why && (t.length || h.length) ? ` · ${x.why}` : '');
   }
   function calmPractice() {
     return `<p class="small muted">화가 안 났을 때 하루 한 가지씩 해 두세요. 연습해 둔 몸이 화날 때 먼저 움직여요. 모두 음성으로 안내해요.</p>
@@ -330,6 +353,70 @@
         <p class="tiny" style="margin:6px 0 0">개인 상담(나 혼자 받는 상담)은 가까운 정신건강복지센터나 가족센터에서 무료나 저렴하게 받을 수 있어요.</p>
       </div>`;
   }
+  // 회복 대화 (싸운 뒤, 진정되고 나서)
+  function rpState() {
+    const sc = sub.calm || (sub.calm = { k: 'repair', lv: null, flip: {} });
+    if (!sc.rp) sc.rp = { step: -1, sel: { h: {}, w: {} }, plan: { h: { mine: '', ask: '' }, w: { mine: '', ask: '' } }, done: false };
+    return sc.rp;
+  }
+  const rpPick = (rp, p, g) => { const o = rp.sel[p][g] || {}; return Object.keys(o).filter(k => o[k]).map(Number).sort((a, b) => a - b); };
+  function rpScript(rp, p, k) {
+    const R = D.REPAIR_TALK;
+    if (k === 'feel') { const f = rpPick(rp, p, 'feel').map(i => R.feelings[i]); return f.length ? `나는 그때 ${f.join(', ')}.` : ''; }
+    if (k === 'trigger') { const f = rpPick(rp, p, 'trigger').map(i => `"${R.triggers[i]}"`); return f.length ? `이번에 유독 아팠던 건, ${f.join(', ')} 같은 마음이 건드려져서야.` : ''; }
+    if (k === 'own') {
+      const a = rpPick(rp, p, 'setup').map(i => R.setups[i]), b = rpPick(rp, p, 'sorry').map(i => R.sorry[i]);
+      if (!a.length && !b.length) return '';
+      return `${a.length ? `그날 나는 ${a.join(', ')}. ` : ''}${b.length ? `그래도 ${josa(b.join(', '), '은', '는')} 내 잘못이야. 미안해.` : '그래도 내 몫은 내가 책임질게.'}`;
+    }
+    return '';
+  }
+  function promisesHtml() {
+    const list = (st.promises || []).slice().sort((a, b) => b.at - a.at).slice(0, 6);
+    if (!list.length) return '';
+    return `<h2>우리의 다음 약속</h2><div class="card">${list.map(x => `<div class="promise"><div class="tiny"><span class="dot ${x.by}"></span> ${esc(name(x.by))} · ${fmtDate(x.at)}</div>
+      ${x.mine ? `<div class="small">🙋 내가 할 것 · ${esc(x.mine)}</div>` : ''}${x.ask ? `<div class="small">🙏 ${esc(name(other(x.by)))}에게 부탁 · ${esc(x.ask)}</div>` : ''}</div>`).join('')}</div>`;
+  }
+  function calmRepair() {
+    const R = D.REPAIR_TALK, rp = rpState();
+    if (rp.done) {
+      return `<div class="card leaf" style="text-align:center"><div style="font-size:40px">🕊️</div><h3>회복 대화를 끝까지 해냈어요</h3><p class="small">${esc(R.end)}</p>
+        <div class="row" style="justify-content:center">${sayBtn(R.end, '듣기')}<button class="btn" data-act="rpReset">처음으로</button></div></div>${promisesHtml()}`;
+    }
+    if (rp.step < 0) {
+      return `<div class="card soft">
+          <div class="titlerow"><h3>🕊️ 싸운 뒤 회복 대화</h3>${sayBtn([R.when, '대화 약속.', ...R.rules])}</div>
+          <p class="small">${esc(R.when)}</p>
+          <ol class="list small">${R.rules.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+          <p class="tiny">다섯 단계 · 15~20분 · 한 폰을 같이 보면서 해요.</p>
+          <button class="btn primary block" data-act="rpGo" data-s="0">둘 다 4도 이하예요, 시작하기</button>
+        </div>
+        <div class="card warm small">${esc(R.safety)}</div>
+        ${promisesHtml()}`;
+    }
+    const k = rp.step, S = R.steps[k];
+    const dots = `<div class="dots" aria-label="${k + 1}/${R.steps.length} 단계">${R.steps.map((x, i) => `<span class="${i < k ? 'fin' : i === k ? 'cur' : ''}">${i + 1}</span>`).join('')}</div>`;
+    const chips = (p, g, arr) => `<div class="chips">${arr.map((t, i) => { const on = !!(rp.sel[p][g] && rp.sel[p][g][i]); return `<button class="chipbtn ${on ? 'on' : ''}" data-act="rpChip" data-p="${p}" data-g="${g}" data-i="${i}" aria-pressed="${on}">${esc(t)}</button>`; }).join('')}</div>`;
+    const person = (p) => {
+      let inner = '';
+      if (S.k === 'feel') inner = chips(p, 'feel', R.feelings);
+      if (S.k === 'view') inner = `<div class="script">"나는 ___로 보였어. 그래서 ___했어."</div><p class="tiny" style="margin:6px 0 0">${esc(josa(name(other(p)), '은', '는'))} 듣고 나서 · "네 입장에선 그렇게 보였겠다. 내가 들은 건 ___야, 맞아?"</p>`;
+      if (S.k === 'trigger') inner = chips(p, 'trigger', R.triggers) + '<p class="tiny" style="margin:8px 0 0">예전에도 이런 마음을 느낀 적이 있다면, 언제였는지 짧게 이야기해요.</p>';
+      if (S.k === 'own') inner = `<p class="tiny" style="margin:0 0 4px">나를 예민하게 만든 것</p>${chips(p, 'setup', R.setups)}<p class="tiny" style="margin:10px 0 4px">미안한 행동</p>${chips(p, 'sorry', R.sorry)}`;
+      if (S.k === 'plan') inner = `<label class="field"><span>다음에 내가 할 한 가지</span><input type="text" data-rpplan="${p}.mine" value="${esc(rp.plan[p].mine)}" maxlength="80" placeholder="예: 목소리가 커지면 바로 '멈춤'이라고 말할게"></label>
+          <label class="field" style="margin:0"><span>${esc(name(other(p)))}에게 부탁할 한 가지</span><input type="text" data-rpplan="${p}.ask" value="${esc(rp.plan[p].ask)}" maxlength="80" placeholder="예: 내가 말할 때는 휴대폰을 내려놔 줘"></label>`;
+      const line = rpScript(rp, p, S.k);
+      return `<div class="card"><div class="titlerow"><h3><span class="dot ${p}"></span> ${esc(name(p))}</h3><button class="btn ghost small" data-act="rpTalk" data-p="${p}">🎙️ 2분 말하기</button></div>
+        ${inner}${line ? `<div class="script" style="margin-top:10px">${esc(line)}</div><p class="tiny" style="margin:4px 0 0">이 문장을 ${esc(name(other(p)))}에게 직접 읽어 주세요.</p>` : ''}</div>`;
+    };
+    return `${dots}
+      <div class="card soft"><div class="titlerow"><h3>${k + 1}. ${esc(S.t)}</h3>${sayBtn(S.v)}</div><p class="small" style="margin:0">${esc(S.d)}</p></div>
+      <div class="card" style="text-align:center;padding:10px"><div class="tiny" id="rpWho">말하기 타이머 · 말하는 사람 카드의 🎙️를 눌러요</div><div class="timer" id="miniTime" style="font-size:32px">${fmtTime(mini.left)}</div></div>
+      ${person('h')}${person('w')}
+      <div class="row"><button class="btn grow" data-act="rpGo" data-s="${k - 1}">← ${k ? '이전' : '처음'}</button>${k < R.steps.length - 1 ? `<button class="btn primary grow" data-act="rpGo" data-s="${k + 1}">다음 단계 →</button>` : '<button class="btn primary grow" data-act="rpFinish">약속 저장하고 마치기</button>'}</div>
+      <p class="tiny" style="margin-top:10px">다시 뜨거워지면 여기서 멈추고 멈춤 타임으로. 다음에 이어서 해도 괜찮아요.</p>`;
+  }
+
   const cg = { iv: null, biv: null };
   function openPractice(id) {
     const x = D.CALM_PRACTICES.find(p => p.id === id); if (!x) return;
@@ -361,6 +448,101 @@
     }, 1000);
   }
 
+  // ───────────────────────── 아이 지키기 (v3.0)
+  const isHangul = (ch) => { const c = (ch || '').charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3; };
+  const hasBatchim = (ch) => isHangul(ch) && (ch.charCodeAt(0) - 0xAC00) % 28 !== 0;
+  const josa = (w, a, b) => { const t = String(w || ''), ch = t.slice(-1); return t + (isHangul(ch) && !hasBatchim(ch) ? b : a); };
+  function kidVoc() {
+    const n = (st.kids.name || '').trim();
+    if (!n) return '우리 아가,';
+    const ch = n.slice(-1);
+    return n + (isHangul(ch) ? (hasBatchim(ch) ? '아,' : '야,') : ',');
+  }
+  const kidLine = (t) => t.replace('{N}', kidVoc());
+  const md = (s) => `${Number(s.slice(5, 7))}/${Number(s.slice(8, 10))}`;
+  function mondayOf(d = new Date()) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return ymd(x); }
+  function kidWeek(wk, p) { st.kidWeeks[wk] = st.kidWeeks[wk] || {}; st.kidWeeks[wk][p] = st.kidWeeks[wk][p] || { checked: {}, ts: 0 }; return st.kidWeeks[wk][p]; }
+  function kidSigns(wk) { const w = st.kidWeeks[wk] || {}, u = {}; P.forEach(p => { const c = (w[p] && w[p].checked) || {}; Object.keys(c).forEach(k => { if (c[k]) u[k] = true; }); }); return u; }
+  function kidLevel(u) {
+    const n = Object.keys(u).length, mediated = !!u[0];
+    if (n >= 4) return ['stop', '많이 불안해 보여요', '신호가 여러 개예요. 2주 넘게 이어지면 소아청소년과나 육아종합지원센터에 상담해 보세요. 부부 상담 때도 꼭 이야기해 주세요.'];
+    if (n >= 2 || mediated) return ['warn', '긴장하고 있어요', `${mediated ? '아이가 다툼을 말리고 있어요. 아이 앞에서는 바로 멈추는 약속을 꼭 지켜 주세요. ' : ''}이번 주는 "아이 앞 다툼 0회"와 하루 15분 특별 놀이를 목표로 해요. 동생이 태어난 시기라 어느 정도의 퇴행과 떼는 자연스러워요.`];
+    return ['ok', '비교적 안정적이에요', '지금처럼 다툼은 아이 없는 곳에서, 화해는 아이 앞에서 보여 주세요.'];
+  }
+  function pastDates(n) { return Array.from({ length: n }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return ymd(d); }); }
+  function last7(p, key) { return pastDates(7).filter(d => st.daily[d] && st.daily[d][p] && st.daily[d][p][key]).length; }
+  function hbars(rows, color) {
+    return rows.map(r => `<div class="hbar"${r.title ? ` title="${esc(r.title)}"` : ''}><div class="top"><span>${r.label}</span><b>${r.value}</b></div><div class="t"><i style="width:${r.pct > 0 ? Math.max(3, Math.min(100, r.pct)) : 0}%;background:${color}"></i></div></div>`).join('');
+  }
+  function kidsCard() {
+    const both = st.kidPledge.h && st.kidPledge.w, r = dailyRec(ymd(), me()), n = Object.keys(kidSigns(mondayOf())).length;
+    if (!both) {
+      return `<div class="card gold"><b>👧 아이 앞에서의 약속</b>
+        <p class="small" style="margin:4px 0 8px">아이가 엄마 아빠 다툼을 말리고 있다면, 아이에게 너무 무거운 짐이에요. 네 가지 약속으로 아이를 지켜 주세요.</p>
+        <button class="btn primary block" data-act="goKids">아이 보호 약속 읽고 서명하기</button></div>`;
+    }
+    return `<div class="card gold">
+      <div class="titlerow"><h3>👧 아이 지키기</h3><button class="btn ghost small" data-act="goKids">자세히 ›</button></div>
+      <div class="row small"><span class="chip ok">아이 보호 약속 서명</span><span class="chip">이번 주 아이 신호 ${n}개</span><span class="chip">특별 놀이 7일 ${last7(me(), 'kidPlay')}회</span></div>
+      <button class="btn ${r.kidPlay ? '' : 'primary'} block" style="margin-top:10px" data-act="kidPlay">${r.kidPlay ? '✓ 오늘 첫째와 특별 놀이 했어요' : '오늘 첫째와 특별 놀이 15분 했어요'}</button></div>`;
+  }
+  function momKids() {
+    const K = D.KIDS, p = me(), o = other(p), wk = mondayOf(), mine = kidWeek(wk, p), u = kidSigns(wk), lv = kidLevel(u);
+    const oc = (st.kidWeeks[wk] && st.kidWeeks[wk][o] && st.kidWeeks[wk][o].checked) || {};
+    const ocN = Object.values(oc).filter(Boolean).length;
+    const r = dailyRec(ymd(), p), bd = babyDays();
+    const weeks = Array.from({ length: 4 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 7 * (3 - i)); return mondayOf(d); });
+    const cry = bd == null ? '' : bd < 42 ? `막내가 ${bd}일째예요. 곧 아기가 가장 많이 우는 시기(6~8주)가 와요. 울음이 늘어도 엄마 아빠 탓이 아니에요.`
+      : bd <= 63 ? `막내가 ${bd}일째, 지금이 아기가 가장 많이 우는 시기예요. 서로 교대하며 버텨요.` : bd <= 120 ? `막내가 ${bd}일째, 울음이 조금씩 줄어드는 시기예요.` : '';
+    const both = st.kidPledge.h && st.kidPledge.w;
+    return `
+      <div class="card soft">
+        <div class="titlerow"><h3>아이는 지금 무엇을 보고 있을까요</h3>${sayBtn(K.why)}</div>
+        ${K.why.map(x => `<p class="small" style="margin:6px 0">${esc(x)}</p>`).join('')}
+      </div>
+      <div class="card gold">
+        <div class="titlerow"><h3>👧 아이 보호 약속</h3>${both ? '<span class="chip ok">둘 다 서명</span>' : ''}${sayBtn(['아이 보호 약속입니다.', ...K.pledge.map((x, i) => `${i + 1}번, ${x}`)])}</div>
+        <ol class="list small">${K.pledge.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+        <div class="grid2" style="margin-top:10px">${P.map(q => st.kidPledge[q] ? `<div class="chip ok" style="justify-content:center;padding:10px"><span class="dot ${q}"></span>${esc(name(q))} 서명 ${esc(st.kidPledge[q].date)}</div>` : `<button class="btn primary" data-act="kidSign" data-p="${q}">${esc(name(q))} 서명</button>`).join('')}</div>
+      </div>
+      <div class="card">
+        <div class="titlerow"><h3>아이가 다툼에 끼어들 때</h3>${sayBtn(K.moment)}</div>
+        <ol class="list small">${K.moment.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+        <button class="btn warm block" style="margin-top:8px" data-act="timeout">✋ 지금 멈춤 타임</button>
+      </div>
+      <div class="card">
+        <div class="titlerow"><h3>다툼을 본 아이에게 하는 말</h3>${sayBtn(K.say.map(kidLine), '듣기')}</div>
+        <label class="field" style="margin-bottom:8px"><span>첫째를 부르는 이름 (선택)</span><input type="text" data-kidname="1" value="${esc(st.kids.name)}" maxlength="10" placeholder="예: 서윤"></label>
+        ${K.say.map(x => `<div class="script">${esc(kidLine(x))}</div>`).join('')}
+        <ul class="list tiny" style="margin-top:8px">${K.sayTips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      </div>
+      <div class="card">
+        <h3>이 말은 하지 않아요</h3>
+        ${K.dont.map(([a, b]) => `<div class="dont"><div class="x">✕ ${esc(a)}</div><div class="o">${esc(b)}</div></div>`).join('')}
+      </div>
+      <h2>이번 주 아이 마음 살피기 <span class="tiny">${md(wk)} 주</span></h2>
+      <div class="card">
+        <p class="tiny" style="margin-top:0">이번 주에 직접 본 것만 체크해요. ${esc(name(o))}의 체크(${ocN}개)와 합쳐서 봐요.</p>
+        ${K.signs.map((x, k) => `<label class="check"><input type="checkbox" data-kidsign="${k}" ${mine.checked[k] ? 'checked' : ''}><span class="small">${esc(x)}${oc[k] ? ` <span class="chip">${esc(name(o))}도 봤어요</span>` : ''}</span></label>`).join('')}
+        <div class="verdict ${lv[0]}"><b>${lv[1]}</b> · 신호 ${Object.keys(u).length}개<br>${esc(lv[2])}</div>
+        <p class="tiny" style="margin:12px 0 0">최근 4주 아이 신호 수</p>
+        ${hbars(weeks.map(w => { const n = Object.keys(kidSigns(w)).length; return { label: `${md(w)} 주${w === wk ? ' (이번 주)' : ''}`, value: `${n}개`, pct: n / K.signs.length * 100, title: `${md(w)} 주 신호 ${n}개` }; }), 'var(--warm)')}
+      </div>
+      <div class="card leaf">
+        <div class="titlerow"><h3>🧸 ${esc(K.play.t)}</h3>${sayBtn([K.play.d, ...K.play.how])}</div>
+        <p class="small">${esc(K.play.d)}</p>
+        <ul class="list small">${K.play.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <button class="btn ${r.kidPlay ? '' : 'primary'} block" style="margin-top:8px" data-act="kidPlay">${r.kidPlay ? '✓ 오늘 특별 놀이 했어요' : '오늘 특별 놀이 15분 했어요'}</button>
+        <p class="tiny" style="margin:6px 0 0">최근 7일 · ${esc(name(p))} ${last7(p, 'kidPlay')}회 · ${esc(name(o))} ${last7(o, 'kidPlay')}회</p>
+      </div>
+      <div class="card warm">
+        <div class="titlerow"><h3>👶 갓난아기 지키기</h3>${sayBtn(K.baby)}</div>
+        ${cry ? `<p class="small" style="font-weight:700">${esc(cry)}</p>` : ''}
+        <ul class="list small">${K.baby.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      </div>
+      <div class="card"><h3>도움받을 곳</h3>${K.help.map(h => `<div class="dont"><b>${esc(h.t)}</b><div class="small">${esc(h.d)}</div></div>`).join('')}</div>`;
+  }
+
   function rulesBanner() {
     const both = st.rules3.h && st.rules3.w;
     if (both) {
@@ -377,8 +559,8 @@
     const sp = sub.program || (sub.program = {});
     if (sp.day) return viewDay(sp.day);
     const mode = sp.mode || 'road';
-    const seg = `<div class="seg">${[['road', '개선 로드맵'], ['days', '30일 과정'], ['week', '주간 점검']].map(([k, t]) => `<button class="${mode === k ? 'on' : ''}" data-act="progMode" data-k="${k}">${t}</button>`).join('')}</div>`;
-    const body = mode === 'days' ? programDays() : mode === 'week' ? viewWeekly() : viewRoadmap();
+    const seg = `<div class="seg tight">${[['road', '로드맵'], ['days', '30일 과정'], ['week', '주간 점검'], ['insight', '패턴 분석']].map(([k, t]) => `<button class="${mode === k ? 'on' : ''}" data-act="progMode" data-k="${k}">${t}</button>`).join('')}</div>`;
+    const body = mode === 'days' ? programDays() : mode === 'week' ? viewWeekly() : mode === 'insight' ? viewInsight() : viewRoadmap();
     return `<h1>우리의 개선 과정</h1>${seg}${body}`;
   }
   function programDays() {
@@ -492,6 +674,122 @@
       </div>
       ${col('h', s.h)}${col('w', s.w)}
       <p class="tiny">"체크 빠짐"은 그날 지킴이를 기록했지만 그 항목을 체크하지 않은 날 수예요. 각자 폰을 쓰면 동기화한 뒤에 봐야 정확해요.</p>`;
+  }
+
+  // ───────────────────────── 패턴 분석 (v3.0)
+  const bucketOf = (ts) => { const h = new Date(ts).getHours(); return D.TIME_BUCKETS.find(b => h >= b.h[0] && h < b.h[1]); };
+  function ruleMiss(p, days) {
+    const recs = pastDates(days).map(d => st.daily[d] && st.daily[d][p]).filter(r => r && r.ts);
+    return { days: recs.length, curse: recs.filter(r => !r.noCurse).length, touch: recs.filter(r => !r.noTouch).length, brk: recs.filter(r => !r.noBreak).length };
+  }
+  function promiseRates(p, days) {
+    const ds = pastDates(days);
+    return D.DAILY.map(x => {
+      const since = x.id === 'noKids' ? (st.v3since || '') : '';
+      const recs = ds.filter(d => d >= since).map(d => st.daily[d] && st.daily[d][p]).filter(r => r && r.ts);
+      return { x, n: recs.length, k: recs.filter(r => r[x.id]).length };
+    }).filter(o => o.n >= 3).map(o => Object.assign(o, { pct: Math.round(o.k / o.n * 100) }));
+  }
+  const countTags = (arr, key) => { const m = {}; arr.forEach(x => (x[key] || []).forEach(id => { m[id] = (m[id] || 0) + 1; })); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const tagName = (defs, id) => (defs.find(x => x.id === id) || { t: id }).t;
+  function insightData() {
+    const p = me(), t30 = now() - 30 * DAY_MS, tEnd = now() + 1;
+    const tos = st.timeouts.filter(x => x.at >= t30), mine = myCalmLog(), cl = mine.filter(x => x.at >= t30);
+    const times = [...tos.map(x => x.at), ...cl.map(x => x.at)];
+    const buckets = D.TIME_BUCKETS.map(b => ({ b, n: times.filter(t => bucketOf(t) === b).length }));
+    const topB = times.length >= 3 ? buckets.slice().sort((a, b) => b.n - a.n)[0] : null;
+    const lvAvg = (a, b) => { const v = mine.filter(x => x.lv && x.at >= a && x.at < b).map(x => x.lv); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
+    const rates = promiseRates(p, 14);
+    const byPct = rates.slice().sort((a, b) => a.pct - b.pct);
+    const miss = { h: ruleMiss('h', 14), w: ruleMiss('w', 14) };
+    const talks = new Set((st.promises || []).filter(x => x.at >= t30).map(x => x.talk || x.id)).size;
+    return {
+      p, tos, cl, times, buckets, topB, tg: countTags(cl, 'tg'), hp: countTags(cl, 'hp'),
+      lvThis: lvAvg(tEnd - 7 * DAY_MS, tEnd), lvLast: lvAvg(tEnd - 14 * DAY_MS, tEnd - 7 * DAY_MS),
+      rates, hard: byPct[0] || null, best: byPct[byPct.length - 1] || null,
+      miss, viol: P.reduce((t, q) => t + miss[q].curse + miss[q].touch + miss[q].brk, 0), ku: kidSigns(mondayOf()), talks
+    };
+  }
+  function suggestions(I) {
+    const out = [], kn = Object.keys(I.ku).length;
+    if (I.viol >= 2) out.push({ c: 'stop', t: '3대 규칙이 흔들리고 있어요', d: `지난 2주 동안 3대 규칙 체크가 ${I.viol}번 빠졌어요. 혼자 견디지 말고 개인 상담이나 1366 · 1577-0199에 꼭 이야기해 주세요.`, go: ['tools', 'rules'], btn: '3대 규칙' });
+    if (I.ku[0] || kn >= 2) out.push({ c: 'warn', t: '아이가 긴장하고 있어요', d: `이번 주 아이 신호 ${kn}개${I.ku[0] ? ', 다툼을 말리는 모습도 있었어요' : ''}. 아이 앞에서는 바로 멈추고, 하루 15분 특별 놀이를 해 주세요.`, go: ['mom', 'kids'], btn: '아이 지키기' });
+    if (I.topB && I.topB.n) out.push({ c: 'warn', t: `화가 잦은 시간 · ${I.topB.b.t}`, d: I.topB.b.tip, rule: I.topB.b.rule });
+    if (I.tg.length) { const T = D.CALM_TRIGGERS.find(x => x.id === I.tg[0][0]); if (T && T.tip) out.push({ c: 'ok', t: `자주 화가 난 이유 · ${T.t} (${I.tg[0][1]}회)`, d: T.tip, go: T.go, btn: T.btn }); }
+    if (I.hp.length) { const H = D.CALM_HELPS.find(x => x.id === I.hp[0][0]); if (H) out.push({ c: 'ok', t: `나에게 잘 듣는 진정법 · ${H.t}`, d: `화 온도가 5도를 넘으면 "${H.t}"부터 해 보세요. 이미 효과를 본 방법이에요.` }); }
+    if (I.hard && I.hard.pct < 70) out.push({ c: 'ok', t: `이번 주 집중할 약속 · ${I.hard.x.t}`, d: `지난 2주 동안 ${I.hard.pct}% 지켰어요. 이번 주는 이 약속 하나만 더 신경 써 봐요.${I.best && I.best !== I.hard && I.best.pct >= 70 ? ` 가장 잘 지킨 약속은 "${I.best.x.t}"(${I.best.pct}%)예요. 잘하고 있어요.` : ''}` });
+    return out;
+  }
+  function viewInsight() {
+    const I = insightData(), p = I.p, sugg = suggestions(I);
+    const maxB = Math.max(1, ...I.buckets.map(x => x.n));
+    const maxT = Math.max(1, ...I.tg.map(x => x[1]), ...I.hp.map(x => x[1]));
+    const f1 = (v) => (v == null ? '-' : v.toFixed(1));
+    return `<p class="muted small">멈춤 타임, 진정 기록, 지킴이 체크를 바탕으로 우리만의 패턴을 찾아요. ${esc(name(p))}의 진정 기록은 이 폰에만 있어요.</p>
+      <div class="card"><div class="kpi">
+        <div><b>${I.tos.length}</b><span>멈춤 타임 · 30일</span></div>
+        <div><b>${I.cl.length}</b><span>내 진정 성공 · 30일</span></div>
+        <div><b>${I.talks}</b><span>회복 대화 · 30일</span></div>
+        <div><b>${f1(I.lvThis)}</b><span>평균 화 온도 · 이번 주</span></div>
+        <div><b>${f1(I.lvLast)}</b><span>평균 화 온도 · 지난주</span></div>
+        <div><b>${last7(p, 'kidPlay')}</b><span>특별 놀이 · 7일</span></div>
+      </div></div>
+      <h2>지금 우리에게 맞는 제안</h2>
+      ${sugg.length ? sugg.slice(0, 5).map(x => `<div class="verdict ${x.c}" style="margin:0 0 8px"><b>${esc(x.t)}</b><br>${esc(x.d)}
+        ${x.go || x.rule ? `<div class="row" style="margin-top:8px">${x.go ? `<button class="btn small" data-act="goto" data-tab="${x.go[0]}" data-k="${x.go[1]}">${esc(x.btn || '바로가기')} ›</button>` : ''}${x.rule ? `<button class="btn small" data-act="addRule" data-t="${esc(x.rule)}">"${esc(x.rule)}" 서약에 추가</button>` : ''}</div>` : ''}</div>`).join('')
+        : '<div class="card small">아직 기록이 적어요. 멈춤 타임을 쓰거나 진정 탭에서 기록을 남기면 우리에게 맞는 제안이 나타나요.</div>'}
+      <h2>화가 나는 시간대 <span class="tiny">최근 30일 · ${I.times.length}건</span></h2>
+      <div class="card">${I.times.length ? hbars(I.buckets.map(x => ({ label: `${x.b.t} <span class="tiny">${x.b.h[0]}~${x.b.h[1]}시</span>`, value: `${x.n}건`, pct: x.n / maxB * 100, title: `${x.b.t} ${x.n}건` })), 'var(--accent)')
+        : '<p class="small muted" style="margin:0">멈춤 타임이나 진정 기록이 생기면 시간대가 보여요.</p>'}
+        <p class="tiny" style="margin:8px 0 0">멈춤 타임(둘 다)과 ${esc(name(p))}의 진정 기록을 합친 수예요.</p></div>
+      <h2>화가 난 이유 · 도움이 된 것 <span class="tiny">나만 보기 · 30일</span></h2>
+      <div class="card">${I.tg.length ? hbars(I.tg.map(([id, n]) => ({ label: esc(tagName(D.CALM_TRIGGERS, id)), value: `${n}회`, pct: n / maxT * 100 })), 'var(--warm)') : '<p class="small muted" style="margin:0">진정 탭에서 기록할 때 이유를 고르면 여기에 모여요.</p>'}
+        ${I.hp.length ? `<p class="tiny" style="margin:14px 0 0">도움이 된 것</p>${hbars(I.hp.map(([id, n]) => ({ label: esc(tagName(D.CALM_HELPS, id)), value: `${n}회`, pct: n / maxT * 100 })), 'var(--leaf)')}` : ''}</div>
+      <h2>약속 지킨 비율 <span class="tiny">${esc(name(p))} · 최근 2주</span></h2>
+      <div class="card">${I.rates.length ? hbars(I.rates.map(o => ({ label: esc(o.x.t.replace(/\s*\(.*\)$/, '')), value: `${o.pct}%`, pct: o.pct, title: `${o.k}/${o.n}일` })), 'var(--leaf)')
+        : '<p class="small muted" style="margin:0">홈의 오늘의 지킴이를 3일 이상 체크하면 보여요.</p>'}</div>
+      ${bankTrendHtml()}
+      <h2>📝 상담 준비 메모</h2>
+      <div class="card">
+        <p class="small muted">다음 상담 때 보여 줄 수 있게 최근 2주 기록을 숫자로 정리해요. 진정 기록의 한 줄 메모나 편지 내용은 넣지 않아요.</p>
+        <label class="field"><span>상담에서 꼭 이야기하고 싶은 것 (이 폰에만 저장)</span><textarea data-memo="1" maxlength="600" placeholder="예: 아이가 우리 다툼을 말리기 시작했어요. 아이를 어떻게 도와줘야 할지 묻고 싶어요.">${esc(st.memo || '')}</textarea></label>
+        <button class="btn primary block" data-act="memoMake">메모 만들기</button>
+        <textarea id="memoOut" readonly style="margin-top:8px;min-height:180px" placeholder="여기에 메모가 나타나요"></textarea>
+        <div class="row" style="margin-top:6px"><button class="btn grow" data-act="copyText" data-src="#memoOut">복사</button><button class="btn grow" data-act="shareText" data-src="#memoOut">공유</button></div>
+      </div>`;
+  }
+  function bankTrendHtml() {
+    if (!st.startDate) return '';
+    const cw = weekOf(ymd()), ws = [cw - 3, cw - 2, cw - 1, cw].filter(w => w >= 1);
+    const rows = ws.map(w => { const x = weekStats(w), tot = x.pos + x.neg; return { label: `${w}주차 <span class="tiny">${md(weekDates(w)[0])}~</span>`, value: tot ? `좋은 일 ${x.pos} : 아픈 일 ${x.neg}` : '기록 없음', pct: tot ? x.posPct : 0 }; });
+    return `<h2>감정 통장 흐름 <span class="tiny">좋은 일의 비율</span></h2>
+      <div class="card">${hbars(rows, 'var(--accent)')}<p class="tiny" style="margin:6px 0 0">막대가 길수록 좋은 일이 많았던 주예요. 목표는 좋은 일 5 : 아픈 일 1 (약 83%)이에요.</p></div>`;
+  }
+  function counselMemo() {
+    const p = me(), today = ymd(), from = pastDates(14)[13], I = insightData(), t14 = now() - 14 * DAY_MS, L = [];
+    L.push(`[해해 상담 준비 메모] ${today} · ${name(p)} 작성`, `기간: 최근 2주 (${from} ~ ${today})`, '');
+    L.push('■ 3대 규칙 (매일 지킴이 기록 기준)');
+    P.forEach(q => { const m = I.miss[q]; L.push(`- ${name(q)}: 기록 ${m.days}일 · 욕설·협박 체크 빠짐 ${m.curse}일 · 동의 없는 신체접촉 ${m.touch}일 · 물건 부수기·버리기 ${m.brk}일`); });
+    const to14 = st.timeouts.filter(x => x.at >= t14);
+    L.push(`■ 멈춤 타임: ${to14.length}회${I.topB && I.topB.n ? ` (최근 30일 가장 잦은 시간대: ${I.topB.b.t})` : ''}`);
+    const cl14 = myCalmLog().filter(x => x.at >= t14), lvs = cl14.filter(x => x.lv).map(x => x.lv);
+    L.push(`■ 내 진정 기록: ${cl14.length}회${lvs.length ? ` · 평균 화 온도 ${(lvs.reduce((a, b) => a + b, 0) / lvs.length).toFixed(1)}도` : ''}`);
+    const tg = countTags(cl14, 'tg'), hp = countTags(cl14, 'hp');
+    if (tg.length) L.push(`  - 자주 화가 난 이유: ${tg.slice(0, 3).map(([id, n]) => `${tagName(D.CALM_TRIGGERS, id)} ${n}회`).join(', ')}`);
+    if (hp.length) L.push(`  - 도움이 된 것: ${hp.slice(0, 3).map(([id, n]) => `${tagName(D.CALM_HELPS, id)} ${n}회`).join(', ')}`);
+    const doneBoth = Object.keys(st.days).filter(k => isDone(k, 'h') && isDone(k, 'w')).length;
+    L.push(`■ 30일 과정: 둘 다 완료 ${doneBoth}일 / 30`);
+    const wsx = weekStats(weekOf(today));
+    L.push(`■ 이번 주 감정 통장: 좋은 일 ${wsx.pos} : 아픈 일 ${wsx.neg}`);
+    const kn = Object.keys(I.ku);
+    L.push(`■ 아이: 이번 주 신호 ${kn.length}개${kn.length ? ` (${kn.map(i => D.KIDS.signs[i]).join(' / ')})` : ''}`);
+    L.push(`  - 첫째와 특별 놀이 7일: ${name('h')} ${last7('h', 'kidPlay')}회, ${name('w')} ${last7('w', 'kidPlay')}회 · 아이 보호 약속 ${st.kidPledge.h && st.kidPledge.w ? '둘 다 서명' : '서명 전'}`);
+    const l = lastEpds();
+    if (l && (l.share || l.by === p)) L.push(`■ 산후 마음 점검(EPDS): ${fmtDate(l.at).split(' ')[0]} ${l.score}점 (${epdsLevel(l)[1]})`);
+    const pr = (st.promises || []).slice().sort((a, b) => b.at - a.at).slice(0, 4);
+    if (pr.length) { L.push('■ 회복 대화에서 정한 다음 약속'); pr.forEach(x => L.push(`- ${name(x.by)}: ${[x.mine ? `내가 할 것 "${x.mine}"` : '', x.ask ? `부탁 "${x.ask}"` : ''].filter(Boolean).join(' · ')}`)); }
+    L.push('', '■ 상담에서 이야기하고 싶은 것', (st.memo || '').trim() || '(비어 있음)');
+    return L.join('\n');
   }
 
   // 세션 타이머 (메모리)
@@ -610,14 +908,14 @@
     </div>`;
   }
   function viewMom() {
-    const sm = sub.mom || (sub.mom = { k: me() === 'h' ? 'care' : 'check' });
-    const segs = [['check', '마음 점검'], ['care', '남편 돌봄'], ['clear', '또렷하게'], ['know', '알아두기']];
-    const seg = `<div class="seg">${segs.map(([k, t]) => `<button class="${sm.k === k ? 'on' : ''}" data-act="momSeg" data-k="${k}">${t}</button>`).join('')}</div>`;
+    const sm = sub.mom || (sub.mom = { k: 'kids' });
+    const segs = [['kids', '아이'], ['check', '마음점검'], ['care', '남편돌봄'], ['clear', '또렷하게'], ['know', '알아두기']];
+    const seg = `<div class="seg tight">${segs.map(([k, t]) => `<button class="${sm.k === k ? 'on' : ''}" data-act="momSeg" data-k="${k}">${t}</button>`).join('')}</div>`;
     const bd = babyDays();
     const emergency = `<div class="card danger small"><b>바로 도움이 필요할 때</b> — 스스로나 아기를 해칠 것 같은 생각, 환청·혼란, 며칠째 전혀 못 잠.<br>혼자 두지 말고 바로 연락하세요.
       <div class="row" style="margin-top:8px"><a class="btn" href="tel:109">109</a><a class="btn" href="tel:15770199">1577-0199</a><a class="btn" href="tel:119">119</a></div></div>`;
-    const body = { check: momCheck, care: momCare, clear: momClear, know: momKnow }[sm.k]();
-    return `<h1>🤱 산후 케어</h1>
+    const body = ({ kids: momKids, check: momCheck, care: momCare, clear: momClear, know: momKnow }[sm.k] || momKids)();
+    return `<h1>🏡 우리 가족</h1>
       <div class="card"><div class="grid2">
         <label class="field" style="margin:0"><span>막내 출생일</span><input type="date" data-baby="birth" value="${esc(st.baby.birth)}"></label>
         <div class="stat" style="align-self:center"><b>${bd ? bd + '일째' : '-'}</b><span>${bd ? (bd <= 42 ? '산욕기 (회복 최우선)' : '산후 회복 중') : '출생일을 넣어 주세요'}</span></div></div></div>
@@ -642,7 +940,7 @@
         <div class="titlerow"><h3>${esc(q.q)}</h3>${sayBtn(`지난 7일 동안, ${q.q}. ${q.o.map(x => x[0]).join(', ')}`)}</div>
         ${q.o.map(([t, sc]) => `<button class="qopt" data-act="epdsAns" data-i="${i}" data-s="${sc}">${esc(t)}</button>`).join('')}
         ${i ? '<button class="btn ghost" data-act="epdsBack">← 이전</button>' : ''}
-        <p class="tiny">${esc(name('w'))}가 직접, 편하게 답해 주세요. 정답은 없어요.</p></div>`;
+        <p class="tiny">${esc(josa(name('w'), '이', '가'))} 직접, 편하게 답해 주세요. 정답은 없어요.</p></div>`;
     }
     const hist = st.epds.slice().sort((a, b) => b.at - a.at).slice(0, 6);
     const signs = st.signs.checked || {};
@@ -651,7 +949,7 @@
       <div class="speech card soft" style="margin-bottom:12px">${frog('calm', 56)}<div class="bubble small">${esc(name('w'))}, 두 아이를 품고 키우느라 정말 애쓰고 있어. 이 점검은 엄마를 평가하는 게 아니라, 도움이 필요한 때를 놓치지 않으려는 거야.</div></div>
       ${quiz || ''}
       ${hist.length ? `<div class="card"><h3>점검 기록</h3>${hist.map(r => { const lv = epdsLevel(r); return `<div class="check" style="justify-content:space-between"><span class="small">${fmtDate(r.at)} · ${esc(name(r.by))}${r.share ? '' : ' · 🔒나만 보기'}</span><span class="chip ${lv[0] === 'ok' ? 'ok' : ''}">${r.score}점 · ${lv[1]}</span></div>`; }).join('')}</div>` : ''}
-      <h2>${esc(name('h'))}가 옆에서 보는 신호</h2>
+      <h2>${esc(josa(name('h'), '이', '가'))} 옆에서 보는 신호</h2>
       <div class="card">
         ${D.PPD_SIGNS.map((x, k) => `<label class="check"><input type="checkbox" data-sign="${k}" ${signs[k] ? 'checked' : ''}><span class="small">${x.urgent ? '⚠️ ' : ''}${esc(x.t)}</span></label>`).join('')}
         <div class="verdict ${urgentSign ? 'stop' : sc >= 3 ? 'warn' : 'ok'}">${urgentSign ? '⚠️ 응급 신호가 있어요. 오늘 바로 109 · 1577-0199 · 119에 연락하고, 아내를 혼자 두지 마세요.' : sc >= 3 ? `신호 ${sc}개. 2주 넘게 이어진다면 "같이 보건소 가 볼까? 내가 예약할게"라고 먼저 제안해 주세요.` : `신호 ${sc}개. 지금처럼 잠과 휴식을 챙겨 주세요.`}</div>
@@ -759,13 +1057,13 @@
       <div class="row"><span class="chip" style="background:${info.color};color:#fff">일간 ${S.STEMS[res.dayMaster]}${el}(${S.STEMS_H[res.dayMaster]}${S.EL_HANJA[el]})</span><span class="tiny">나를 나타내는 글자 · "${dm.img}"</span></div>
       <p style="margin-top:10px">${esc(dm.nature)}</p>
       <p class="small"><b>다툴 때 나오는 모습</b><br>${esc(dm.conflict)}</p>
-      <p class="small"><b>${esc(name(other(p)))}가 알아주면 좋은 것</b><br>${esc(dm.need)}</p>
+      <p class="small"><b>${esc(josa(name(other(p)), '이', '가'))} 알아주면 좋은 것</b><br>${esc(dm.need)}</p>
     </div>`;
     return out;
   }
   function sajuMatch() {
     const a = profileSaju('h'), b = profileSaju('w');
-    if (!a || !b) return `<div class="speech card soft">${frog('worry', 60)}<div class="bubble">두 사람 모두 생년월일을 넣어야 궁합을 볼 수 있어. 위에서 ${esc(name('h'))}, ${esc(name('w'))}를 각각 눌러 입력해 줘!</div></div>`;
+    if (!a || !b) return `<div class="speech card soft">${frog('worry', 60)}<div class="bubble">두 사람 모두 생년월일을 넣어야 궁합을 볼 수 있어. 위에서 ${esc(name('h'))}, ${esc(josa(name('w'), '을', '를'))} 각각 눌러 입력해 줘!</div></div>`;
     const ea = a.dayMasterEl, eb = b.dayMasterEl, rel = S.relation(ea, eb);
     let A = name('h'), B = name('w'), key = 'same';
     if (rel === 'aGenB') key = 'gen'; else if (rel === 'bGenA') { key = 'gen'; [A, B] = [B, A]; }
@@ -789,8 +1087,8 @@
       </div>
       <div class="card"><h3>배우자 자리(일지): ${a.pillars[1].branch}(${a.pillars[1].branchH}) · ${b.pillars[1].branch}(${b.pillars[1].branchH}) — ${brText[0]}</h3><p class="small">${esc(brText[1])}</p></div>
       <div class="card"><h3>서로 채워주는 기운</h3>
-        <p class="small">${hCovers.length ? `${esc(name('h'))}가 ${esc(name('w'))}에게 채워주는 기운: <b>${hCovers.join(', ')}</b>` : `${esc(name('h'))}만 가진 기운은 없어요.`}</p>
-        <p class="small">${wCovers.length ? `${esc(name('w'))}가 ${esc(name('h'))}에게 채워주는 기운: <b>${wCovers.join(', ')}</b>` : `${esc(name('w'))}만 가진 기운은 없어요.`}</p>
+        <p class="small">${hCovers.length ? `${esc(josa(name('h'), '이', '가'))} ${esc(name('w'))}에게 채워주는 기운: <b>${hCovers.join(', ')}</b>` : `${esc(name('h'))}만 가진 기운은 없어요.`}</p>
+        <p class="small">${wCovers.length ? `${esc(josa(name('w'), '이', '가'))} ${esc(name('h'))}에게 채워주는 기운: <b>${wCovers.join(', ')}</b>` : `${esc(name('w'))}만 가진 기운은 없어요.`}</p>
         ${lack.length ? `<p class="small">둘 다 없는 기운: <b>${lack.join(', ')}</b> — ${lack.map(e => `${e}(${D.EL_INFO[e].word})`).join(', ')}의 힘은 둘이 의식적으로 연습해야 해요.</p>` : '<p class="small">둘이 합치면 다섯 기운이 모두 있어요. 함께일 때 균형이 맞는 부부예요.</p>'}
       </div>
       <div class="card"><h3>싸울 때 서로에게 이렇게</h3>
@@ -823,9 +1121,9 @@
         if (!r || !r.done) return `<div class="card"><h3><span class="dot ${p}"></span> ${esc(name(p))}</h3><p class="tiny">아직 테스트 전이에요.</p></div>`;
         const res = llResult(r.answers), top = res.order.slice(0, 2);
         const how = top.flatMap(k => D.LOVE[k].tips.slice(0, 3));
-        return `<div class="card"><div class="titlerow"><h3><span class="dot ${p}"></span> ${esc(name(p))}의 언어: ${top.map(k => D.LOVE[k].e + ' ' + D.LOVE[k].t).join(' · ')}</h3>${sayBtn(`${name(p)}의 사랑의 언어는 ${D.LOVE[top[0]].t}, 그리고 ${D.LOVE[top[1]].t}입니다. ${name(other(p))}가 사랑을 주는 방법. ${how.join('. ')}.`)}</div>
+        return `<div class="card"><div class="titlerow"><h3><span class="dot ${p}"></span> ${esc(name(p))}의 언어: ${top.map(k => D.LOVE[k].e + ' ' + D.LOVE[k].t).join(' · ')}</h3>${sayBtn(`${name(p)}의 사랑의 언어는 ${D.LOVE[top[0]].t}, 그리고 ${D.LOVE[top[1]].t}입니다. ${josa(name(other(p)), '이', '가')} 사랑을 주는 방법. ${how.join('. ')}.`)}</div>
           ${barsHtml(res.c)}
-          <p class="small" style="margin-top:10px"><b>${esc(name(other(p)))}가 ${esc(name(p))}에게 사랑을 주는 법</b></p>
+          <p class="small" style="margin-top:10px"><b>${esc(josa(name(other(p)), '이', '가'))} ${esc(name(p))}에게 사랑을 주는 법</b></p>
           <ul class="list small">${how.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
           ${r.memo ? `<p class="small"><b>${esc(name(p))}의 메모</b><br>${esc(r.memo)}</p>` : ''}</div>`;
       }).join('') + `<div class="speech">${frog('love', 56)}<div class="bubble small">내가 받고 싶은 방식이 아니라, 상대가 받고 싶은 방식으로! 그게 사랑의 번역이야.</div></div>`;
@@ -850,7 +1148,7 @@
         <div class="card stat"><b>${oDone}/7</b><span>최근 7일 ${esc(name(o))}의 미션</span></div>
       </div>
       ${lang ? `<div class="card"><h3>${esc(name(o))}에게 사랑이 잘 도착하는 방법</h3><ul class="list small">${lang.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="tiny">${esc(lang.d)}</p></div>`
-        : `<div class="card soft small">${esc(name(o))}가 [언어 테스트]를 하면, ${esc(name(o))}에게 꼭 맞는 미션이 매일 나와요.</div>`}
+        : `<div class="card soft small">${esc(josa(name(o), '이', '가'))} [언어 테스트]를 하면, ${esc(name(o))}에게 꼭 맞는 미션이 매일 나와요.</div>`}
       <div class="card"><h3>칭찬 한 줄 바로 보내기</h3>
         <div class="tpls" style="flex-wrap:wrap">${['고마워, 당신 덕분이야.', '오늘 정말 멋졌어.', '사랑해.', '당신 노력하는 거 다 보여.', '오늘도 수고 많았어.'].map(t => `<button data-act="quickLove" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
         <p class="tiny">누르면 바로 ${esc(name(o))}의 사랑 우체통에 들어가요.</p></div>`;
@@ -888,12 +1186,15 @@
       ${item('rules', '🛑', '우리 3대 규칙', '욕설·협박 0 · 동의 없는 신체접촉 0 · 멈춤=10분 분리')}
       ${item('pledge', '📜', '하지 않기 서약', '욕·부수기·버리기·탓하기… 우리가 하지 않을 것')}
       ${item('money', '💳', '돈 대화', '비싼 물건 규칙 · 눈치 없이 묻는 법 · 구매 공유 카드')}
-      ${item('calm', '🍃', '마음 가라앉히기', '화 온도계 · 90초 파도 · 호흡 · 생각 바꾸기')}
+      ${item('calm', '🍃', '마음 가라앉히기', '화 온도계 · 90초 파도 · 호흡 · 회복 대화')}
+      ${item('kids', '👧', '아이 지키기', '아이 보호 약속 · 아이에게 하는 말 · 아이 마음 살피기')}
+      ${item('insight', '📊', '패턴 분석 · 상담 메모', '화가 잦은 시간과 이유 · 맞춤 제안 · 상담 준비 메모')}
       ${item('repair', '🩹', '회복 문장', '싸우는 도중 관계를 살리는 한마디')}
       ${item('timer', '⏱️', '말하기 타이머', '발언권 · 3분 끼어들지 않기 연습')}
       ${item('safety', '🆘', '안전 연락처', '위협·폭력이 있을 때 바로 도움받기')}
       ${item('sync', '🔄', '동기화 · 백업', '각자 폰 기록 합치기, 백업/복원')}
       ${item('voice', '🎙️', '음성 안내', '아나운서 목소리 · 속도 · 자동 안내')}
+      ${item('notify', '🔔', '알림', '아침 한 문장 · 저녁 과정 · 밤 지킴이 체크')}
       ${item('settings', '⚙️', '설정', '이름 · 시작일 · 테마 · 초기화')}
       ${st.timeouts.length ? `<p class="tiny">지금까지 멈춤 타임 ${st.timeouts.length}회 — 멈춘 횟수만큼 관계를 지킨 거예요.</p>` : ''}`;
   }
@@ -944,7 +1245,7 @@
           <div class="grid2"><label class="field"><span>가격 (만 원)</span><input type="number" id="buyPrice" min="0"></label>
           <label class="field"><span>상태</span><select id="buyKind"><option value="plan">사고 싶어요 (상의)</option><option value="done">샀어요 (공유)</option></select></label></div>
           <label class="field"><span>왜 갖고 싶은지 / 나에게 주는 기쁨</span><input type="text" id="buyWhy"></label>
-          <button class="btn primary block" data-act="buyAdd">${esc(name(me()))}가 공유하기</button>
+          <button class="btn primary block" data-act="buyAdd">${esc(josa(name(me()), '이', '가'))} 공유하기</button>
           <div style="margin-top:12px">${st.money.log.slice().reverse().slice(0, 12).map(x => {
             const over = Number(x.price) >= Number(r.limit);
             return `<div class="msg"><div class="meta"><span class="dot ${x.by}"></span> ${esc(name(x.by))} · ${fmtDate(x.at)} · ${x.kind === 'plan' ? '상의 요청' : '구매 공유'} ${over ? '<span class="chip">상의 기준 이상</span>' : '<span class="chip ok">규칙 안</span>'}</div>
@@ -998,6 +1299,25 @@
           <ol class="list"><li>폰 설정 → 일반 → 텍스트 음성 변환(TTS)</li><li>기본 엔진을 <b>Google 음성 인식 및 합성</b>으로 선택</li><li>톱니바퀴 → 음성 데이터 설치 → <b>한국어</b> 받기 → 여성 목소리 선택</li><li>앱으로 돌아와 위 목록에서 👩 여성 목소리를 고르기</li></ol>
           ${window.Voice && Voice.isNative ? '<button class="btn block" data-act="voiceInstall">음성 데이터 설치 화면 열기</button>' : ''}</div>`}`;
     }
+    if (k === 'notify') {
+      const n = st.notify, avail = !!(window.Notify && Notify.available());
+      const row = (kk, t, d) => `<div class="nrow">
+        <label class="nt"><span><b>${t}</b><br><span class="tiny">${d}</span></span><input type="checkbox" class="tog" data-nt="${kk}.on" ${n[kk].on ? 'checked' : ''} ${avail ? '' : 'disabled'}></label>
+        <label class="when"><span class="tiny">알림 시간</span><input type="time" data-nt="${kk}.time" value="${pad(n[kk].h)}:${pad(n[kk].m)}" ${avail ? '' : 'disabled'}></label></div>`;
+      const ns = notifyState;
+      return `${back}<h1>🔔 알림</h1>
+        ${avail ? '' : '<div class="card warm small">알림은 폰에 설치한 앱(APK)에서만 동작해요.</div>'}
+        <div class="card">
+          ${row('morning', '아침 · 오늘의 한 문장', '날마다 바뀌는 차분한 한 문장')}
+          ${row('evening', '저녁 · 오늘의 과정', `"오늘의 ${totalMin()}분, 같이 앉아 볼까요?"`)}
+          ${row('night', '밤 · 지킴이 체크', '자기 전, 오늘의 약속 체크')}
+          ${ns && ns.reason !== 'web' ? `<p class="tiny" style="margin:8px 0 0">${ns.ok ? `예약된 알림 ${ns.count}개 (앞으로 2주)` : ns.reason === 'perm' ? '⚠️ 알림 권한이 꺼져 있어요. 폰 설정 → 애플리케이션 → 해해 → 알림을 켜 주세요.' : '⚠️ 예약하지 못했어요: ' + esc(ns.reason)}</p>` : ''}
+        </div>
+        <div class="card soft small"><ul class="list">
+          <li>잠금 화면에 보여도 괜찮은 평범한 문구만 보내요. 다툼이나 기록 내용은 알림에 나오지 않아요.</li>
+          <li>앱을 열 때마다 앞으로 2주치 알림을 다시 예약해요. 2주 넘게 앱을 열지 않으면 알림도 쉬어요.</li>
+          <li>알림이 늦거나 오지 않으면 폰 설정 → 애플리케이션 → 해해 → 배터리를 "제한 없음"으로 바꿔 주세요.</li></ul></div>`;
+    }
     if (k === 'settings') {
       return `${back}<h1>설정</h1>
         <div class="card"><div class="grid2">
@@ -1007,7 +1327,7 @@
           <button class="btn block" data-act="saveStart">시작일 저장</button></div>
         <div class="card"><h3>화면 테마</h3><div class="seg">${[['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']].map(([v, t]) => `<button class="${st.theme === v ? 'on' : ''}" data-act="theme" data-v="${v}">${t}</button>`).join('')}</div></div>
         <div class="card danger"><h3>모든 기록 지우기</h3><p class="small">이 폰의 모든 기록이 사라져요. 먼저 동기화 · 백업에서 코드를 만들어 두세요.</p><button class="btn block" data-act="reset">초기화</button></div>
-        <p class="tiny">해해 v2.3 · 이 앱은 전문 상담을 대신하지 않아요. 어려움이 계속되면 부부상담 전문가와 함께하세요.</p>`;
+        <p class="tiny">해해 v${APP_VERSION} · 이 앱은 전문 상담을 대신하지 않아요. 어려움이 계속되면 부부상담 전문가와 함께하세요.</p>`;
     }
     return back;
   }
@@ -1018,6 +1338,18 @@
         <p class="small">이런 상황은 "서로 노력하면 되는 문제"를 넘어선 안전의 문제예요. 도움을 청하는 건 관계를 포기하는 게 아니라 지키는 거예요.</p></div>
       <div class="card">${D.SAFETY.map(s => `<div class="check" style="justify-content:space-between"><span><b>${s.n}</b><br><span class="tiny">${esc(s.t)}</span></span><a class="btn primary" href="tel:${s.n}">전화</a></div>`).join('')}</div>
       <p class="tiny">가까운 건강가정·다문화가족지원센터(가족센터)에서 무료 또는 저렴한 부부상담을 받을 수 있어요.</p>`;
+  }
+
+  // ───────────────────────── 알림 (v3.0)
+  let notifyState = null, notifyAt = 0;
+  const notifyOn = () => ['morning', 'evening', 'night'].some(k => st.notify[k] && st.notify[k].on);
+  async function applyNotify(ask) {
+    if (!window.Notify || !Notify.available()) return;
+    notifyAt = now();
+    const r = await Notify.apply(st.notify, { quoteFor, evening: () => D.NOTIFY_TEXT.evening(totalMin()), night: D.NOTIFY_TEXT.night, morningTitle: D.NOTIFY_TEXT.morningTitle }, ask);
+    notifyState = r;
+    if (ask) toast(r.ok ? (r.count ? `알림 ${r.count}개를 예약했어요` : '알림을 모두 껐어요') : r.reason === 'perm' ? '알림 권한이 필요해요. 폰 설정에서 해해 알림을 켜 주세요' : '알림을 예약하지 못했어요');
+    if (tab === 'tools' && sub.tools && sub.tools.open === 'notify') render();
   }
 
   // ───────────────────────── 멈춤 타임 (타임아웃)
@@ -1032,9 +1364,11 @@
         <div class="timer" id="toTime">10:00</div><button class="btn ghost small" data-act="toMore">+10분 더</button></div>
       <div class="card small"><b>지금 하면 좋은 것</b><ul class="list"><li>방을 옮기기 · 창문 열기 · 찬물 세수</li><li>호흡: 4초 들이쉬고 6초 내쉬기 (위 원을 따라)</li><li>상대 탓 생각이 올라오면 "지금은 몸부터"라고 속으로 말하기</li></ul>
         <b>하지 않기</b><ul class="list"><li>따라가서 말 걸기 · 문 앞에서 설명하기 · 마지막 한마디</li><li>문 쾅 닫기 · 물건 만지기 · 상대 몸 붙잡기</li><li>메시지로 싸움 이어가기</li></ul></div>
+      <div class="card gold small"><b>👧 아이가 함께 있다면</b><ul class="list"><li>덜 화난 사람이 아이를 안고 다른 방으로 가서 짧게 놀아 줘요.</li><li>${esc(kidLine('{N} 놀랐지? 엄마 아빠 잠깐 쉬는 거야. 너 때문 아니야.'))}</li><li>아기를 안고 있다면, 아기를 안전한 침대에 눕힌 뒤 떨어져요.</li></ul></div>
       <div class="card soft small"><b>돌아와서 첫마디</b><br>"아까 멈춰 줘서 고마워. 내가 ___한 건 내 몫이야. 다시 천천히 이야기해 볼까?"</div>
       <p class="tiny" style="text-align:center">위협을 느낀다면 <a href="tel:112">112</a> · <a href="tel:1366">1366</a></p>
-      <button class="btn primary block" data-act="closeSheet">진정됐어요, 돌아가기</button>`, () => { clearInterval(to.iv); clearInterval(to.biv); if (window.Voice) Voice.stop(); });
+      <button class="btn primary block" data-act="closeSheet">진정됐어요, 돌아가기</button>
+      <button class="btn block" style="margin-top:8px" data-act="calmGo" data-k="repair">🕊️ 둘 다 진정됐다면 회복 대화</button>`, () => { clearInterval(to.iv); clearInterval(to.biv); if (window.Voice) Voice.stop(); });
     let phase = 0, cues = 0, cueOn = false;
     const b = () => {
       const el = $('#breath'), lb = $('#breathLabel'); if (!el) return; phase = 1 - phase; el.classList.toggle('in', phase === 1); lb.textContent = phase ? '들이쉬고' : '내쉬고';
@@ -1084,6 +1418,10 @@
     Object.keys(r.goals || {}).forEach(w => { st.goals[w] = st.goals[w] || {}; P.forEach(p => { const v = newer(st.goals[w][p], r.goals[w][p]); if (v) st.goals[w][p] = v; }); });
     st.messages = unionById(st.messages, r.messages);
     st.timeouts = unionById(st.timeouts, r.timeouts);
+    st.kids = newer(st.kids, r.kids) || st.kids;
+    P.forEach(p => { st.kidPledge[p] = newer(st.kidPledge[p], r.kidPledge && r.kidPledge[p]); });
+    Object.keys(r.kidWeeks || {}).forEach(w => { st.kidWeeks[w] = st.kidWeeks[w] || {}; P.forEach(p => { const v = newer(st.kidWeeks[w][p], r.kidWeeks[w][p]); if (v) st.kidWeeks[w][p] = v; }); });
+    st.promises = unionById(st.promises, r.promises);
     save();
   }
 
@@ -1153,14 +1491,37 @@
     },
     llBack: (el) => { const r = st.ll[el.dataset.p]; const i = r.answers.findIndex(a => a == null); const j = (i < 0 ? r.answers.length : i) - 1; if (j >= 0) r.answers[j] = null; r.ts = now(); save(); render(); },
     llReset: (el) => { if (!confirm('사랑의 언어 테스트를 다시 할까요?')) return; st.ll[el.dataset.p] = { answers: Array(D.LOVE_Q.length).fill(null), done: false, memo: (st.ll[el.dataset.p] || {}).memo || '', ts: now() }; save(); render(); },
-    calmGo: (el) => { sub.calm = { k: el.dataset.k || 'now', lv: null, flip: {} }; go('calm'); },
+    calmGo: (el) => { if (!$('#sheet').hidden) closeSheet(); sub.calm = { k: el.dataset.k || 'now', lv: null, flip: {} }; go('calm'); },
     calmSeg: (el) => { sub.calm.k = el.dataset.k; render(); },
     calmLv: (el) => { const n = Number(el.dataset.n); sub.calm.lv = n; render(); const L = D.CALM_LEVELS.find(x => n >= x.min && n <= x.max); narrate(`${n}도, ${L.t}. ${L.d} ${L.todo[0]}.`); },
     calmPlay: (el) => openPractice(el.dataset.id),
     timeout: () => openTimeout(),
     calmFlip: (el) => { const i = el.dataset.i; sub.calm.flip[i] = !sub.calm.flip[i]; render(); if (sub.calm.flip[i]) narrate(D.REFRAMES[i].b); },
-    calmSave: () => { st.calm = st.calm || []; st.calm.push({ id: uid(), at: now(), by: me(), lv: sub.calm.lv, why: ($('#calmWhy').value || '').trim(), help: ($('#calmHelp').value || '').trim() }); save(); sub.calm.lv = null; render(); toast('기록했어요. 화가 났는데 잘 지켜냈어요'); },
-    toolOpen: (el) => { if (el.dataset.k === 'calm') { sub.tools.open = null; go('calm'); return; } sub.tools.open = el.dataset.k || null; render(); window.scrollTo(0, 0); },
+    calmSave: () => {
+      const sc = sub.calm, pick = (g) => Object.keys(sc[g] || {}).filter(k => sc[g][k]);
+      const why = (($('#calmWhy') || {}).value || '').trim();
+      st.calm = st.calm || []; st.calm.push({ id: uid(), at: now(), by: me(), lv: sc.lv, why, tg: pick('tg'), hp: pick('hp') }); save();
+      sub.calm = { k: 'now', lv: null, flip: sc.flip || {} }; render(); toast('기록했어요. 화가 났는데 잘 지켜냈어요');
+    },
+    calmTag: (el) => { const sc = sub.calm, g = el.dataset.g, id = el.dataset.id; sc[g] = sc[g] || {}; sc[g][id] = !sc[g][id]; el.classList.toggle('on', sc[g][id]); el.setAttribute('aria-pressed', String(sc[g][id])); },
+    rpGo: (el) => { const rp = rpState(), n = Number(el.dataset.s); rp.step = n; render(); window.scrollTo(0, 0); if (n >= 0) narrate(D.REPAIR_TALK.steps[n].v); },
+    rpChip: (el) => { const rp = rpState(), q = el.dataset.p, g = el.dataset.g, i = el.dataset.i; rp.sel[q][g] = rp.sel[q][g] || {}; rp.sel[q][g][i] = !rp.sel[q][g][i]; render(); },
+    rpTalk: (el) => { const q = el.dataset.p; startMini(2); const w = $('#rpWho'); if (w) w.textContent = `${name(q)} 말하는 중 · ${josa(name(other(q)), '은', '는')} 끝까지 듣기`; narrate(`${name(q)}님 차례예요. 2분 동안 말해 주세요. ${name(other(q))}님은 끼어들지 않고 들어 주세요.`); },
+    rpFinish: () => {
+      const rp = rpState(), talk = uid(); let n = 0;
+      P.forEach(q => { const x = rp.plan[q], mine = (x.mine || '').trim(), ask = (x.ask || '').trim(); if (mine || ask) { st.promises.push({ id: uid(), talk, at: now(), by: q, mine, ask }); n++; } });
+      save(); rp.done = true; clearInterval(mini.iv); render(); window.scrollTo(0, 0); narrate(D.REPAIR_TALK.end); if (n) toast('다음 약속을 저장했어요');
+    },
+    rpReset: () => { sub.calm.rp = null; render(); },
+    goKids: () => { sub.mom = { k: 'kids' }; go('mom'); },
+    kidSign: (el) => { st.kidPledge[el.dataset.p] = { date: ymd(), ts: now() }; save(); render(); toast(st.kidPledge.h && st.kidPledge.w ? '둘 다 약속했어요. 아이가 든든해할 거예요' : '서명했어요'); },
+    kidPlay: () => { const r = dailyRec(ymd(), me()); r.kidPlay = !r.kidPlay; r.ts = now(); save(); render(); if (r.kidPlay) { toast('오늘 15분, 아이에게 큰 선물이에요 🧸'); narrate('잘했어요. 오늘 15분은 아이에게 큰 선물이에요.'); } },
+    goto: (el) => { const t = el.dataset.tab, k = el.dataset.k; if (t === 'tools') sub.tools = { open: k }; if (t === 'calm') sub.calm = { k, lv: null, flip: {} }; if (t === 'mom') sub.mom = { k }; if (t === 'program') sub.program = { mode: k }; go(t); },
+    addRule: (el) => { const t = el.dataset.t; if (st.pledge.custom.includes(t)) return toast('이미 서약에 있어요'); st.pledge.custom.push(t); save(); toast('하지 않기 서약에 추가했어요'); },
+    memoMake: () => { const o = $('#memoOut'); if (o) o.value = counselMemo(); toast('메모를 만들었어요. 복사해서 상담 때 보여 주세요'); },
+    copyText: async (el) => { const o = $(el.dataset.src), v = o && o.value; if (!v) return toast('먼저 만들어 주세요'); try { await navigator.clipboard.writeText(v); toast('복사했어요'); } catch (e) { o.select(); document.execCommand('copy'); toast('복사했어요'); } },
+    shareText: async (el) => { const o = $(el.dataset.src), v = o && o.value; if (!v) return toast('먼저 만들어 주세요'); if (navigator.share) { try { await navigator.share({ title: '해해', text: v }); } catch (e) { /* 취소 */ } } else acts.copyText(el); },
+    toolOpen: (el) => { const k0 = el.dataset.k; if (k0 === 'calm') { sub.tools.open = null; go('calm'); return; } if (k0 === 'kids') { sub.tools.open = null; sub.mom = { k: 'kids' }; go('mom'); return; } if (k0 === 'insight') { sub.tools.open = null; sub.program = { mode: 'insight' }; go('program'); return; } sub.tools.open = el.dataset.k || null; render(); window.scrollTo(0, 0); },
     toolGo: (el) => { sub.tools = { open: el.dataset.k }; go('tools'); },
     sign3: (el) => { st.rules3[el.dataset.p] = { date: ymd(), ts: now() }; save(); render(); toast(st.rules3.h && st.rules3.w ? '둘 다 합의했어요. 오늘부터 시작이에요.' : '서명했어요'); },
     resign3: () => { if (!confirm('두 사람 서명을 모두 지우고 다시 서명할까요?')) return; P.forEach(p => { st.rules3[p] = null; }); save(); render(); },
@@ -1174,7 +1535,7 @@
       save(); render(); toast('공유했어요. 먼저 말해 준 것만으로 멋져요!');
     },
     buyReply: (el) => { const x = st.money.log.find(y => y.id === el.dataset.id); if (x) { x.reply = el.dataset.r; save(); render(); } },
-    exportCode: () => { const o = Object.assign({}, st); delete o.me; delete o.theme; delete o.voice; delete o.short; delete o.calm; o.epds = (st.epds || []).filter(x => x.share); $('#codeOut').value = encode(o); toast('코드를 만들었어요'); },
+    exportCode: () => { const o = Object.assign({}, st); delete o.me; delete o.theme; delete o.voice; delete o.short; delete o.calm; delete o.notify; delete o.memo; delete o.v3since; o.epds = (st.epds || []).filter(x => x.share); $('#codeOut').value = encode(o); toast('코드를 만들었어요'); },
     copyCode: async () => { const v = $('#codeOut').value; if (!v) return toast('먼저 코드를 만들어 주세요'); try { await navigator.clipboard.writeText(v); toast('복사했어요'); } catch (e) { $('#codeOut').select(); document.execCommand('copy'); toast('복사했어요'); } },
     shareCode: async () => { const v = $('#codeOut').value; if (!v) return toast('먼저 코드를 만들어 주세요'); if (navigator.share) { try { await navigator.share({ title: '해해 기록 코드', text: v }); } catch (e) { /* 취소 */ } } else acts.copyCode(); },
     importCode: () => { try { merge(decode($('#codeIn').value)); toast('기록을 합쳤어요!'); render(); } catch (e) { toast('코드를 읽을 수 없어요: ' + e.message); } },
@@ -1206,7 +1567,7 @@
   // 입력 저장 (input/change 위임)
   function onInput(e) {
     const el = e.target, p = me();
-    if (el.dataset.short) { st.short = el.checked; save(); if (session.day && !session.running) { session.day = null; } render(); toast(st.short ? '신생아 모드: 하루 10분' : '기본 모드: 하루 30분'); return; }
+    if (el.dataset.short) { st.short = el.checked; save(); if (session.day && !session.running) { session.day = null; } render(); toast(st.short ? '신생아 모드: 하루 10분' : '기본 모드: 하루 30분'); if (notifyOn()) applyNotify(false); return; }
     if (el.dataset.baby) { st.baby.birth = el.value; st.baby.ts = now(); if (e.type === 'change') { const bd = babyDays(); if (bd && bd <= 100 && !st.short) { st.short = true; toast('출산 100일 전이라 신생아 모드(10분)를 켰어요'); } save(); render(); } else save(); return; }
     if (el.dataset.care) { const r = dailyRec(ymd(), 'h'); r['care_' + el.dataset.care] = el.checked; r.ts = now(); save(); if (e.type === 'change') render(); return; }
     if (el.dataset.sign) { st.signs.checked[el.dataset.sign] = el.checked; st.signs.ts = now(); save(); if (e.type === 'change') render(); return; }
@@ -1217,6 +1578,17 @@
       v[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
       save(); if (window.Voice) Voice.configure(v);
       if (e.type === 'change') { render(); if (k === 'voice' || k === 'rate' || k === 'pitch') acts.voiceTest(); }
+      return;
+    }
+    if (el.dataset.ctext) { sub.calm[el.dataset.ctext] = el.value; return; }
+    if (el.dataset.rpplan) { const [q, f] = el.dataset.rpplan.split('.'); rpState().plan[q][f] = el.value; return; }
+    if (el.dataset.kidsign) { const r = kidWeek(mondayOf(), p); r.checked[el.dataset.kidsign] = el.checked; r.ts = now(); save(); if (e.type === 'change') render(); return; }
+    if (el.dataset.kidname) { st.kids.name = el.value.trim(); st.kids.ts = now(); save(); if (e.type === 'change') render(); return; }
+    if (el.dataset.memo) { st.memo = el.value; save(); return; }
+    if (el.dataset.nt) {
+      const [kk, f] = el.dataset.nt.split('.'), c = st.notify[kk];
+      if (f === 'on') c.on = el.checked; else { const [h, m] = String(el.value || '').split(':').map(Number); if (!isNaN(h)) { c.h = h; c.m = isNaN(m) ? 0 : m; } }
+      save(); if (e.type === 'change') applyNotify(true);
       return;
     }
     if (el.dataset.daily) { const r = dailyRec(ymd(), p); r[el.dataset.daily] = el.checked; r.ts = now(); save(); if (D.DAILY.every(x => r[x.id])) toast('오늘 약속을 전부 지켰어요! 🎉'); return; }
@@ -1274,6 +1646,11 @@
   applyTheme();
   render();
   if (!st.me) onboard();
+  if (window.Notify && Notify.available()) {
+    Notify.onTap(extra => { if (!extra || !extra.tab) return; if (!$('#sheet').hidden) closeSheet(); if (extra.tab === 'program') sub.program = { day: currentDay() }; go(extra.tab); });
+    if (notifyOn()) applyNotify(false);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && notifyOn() && now() - notifyAt > 6 * 3600 * 1000) applyNotify(false); });
+  }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.Capacitor) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }

@@ -1,6 +1,6 @@
 {
   "name": "gaegul-couple",
-  "version": "2.3.0",
+  "version": "3.0.0",
   "private": true,
   "description": "해해 - 30일 부부 관계 개선 앱",
   "scripts": {
@@ -12,7 +12,8 @@
   "dependencies": {
     "@capacitor-community/text-to-speech": "^8.0.2",
     "@capacitor/android": "^8.6.2",
-    "@capacitor/core": "^8.6.2"
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/local-notifications": "^8.3.1"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",

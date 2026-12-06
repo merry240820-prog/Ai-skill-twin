@@ -2,5 +2,13 @@
   "appId": "com.gaegul.couple",
   "appName": "해해",
   "webDir": "www",
-  "android": { "allowMixedContent": false }
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_haehae",
+      "iconColor": "#CC4C74"
+    }
+  }
 }

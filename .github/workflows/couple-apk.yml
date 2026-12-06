@@ -43,6 +43,7 @@ jobs:
         run: |
           npx cap add android
           npx @capacitor/assets generate --android --assetPath assets
+          cp -r android-res/. android/app/src/main/res/
           npx cap sync android
 
       - name: 버전 번호 올리기 (빌드마다 versionCode 증가)
