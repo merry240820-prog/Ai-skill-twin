@@ -29,7 +29,7 @@ from core.geometry import make_compound  # noqa: E402
 from core.document import Document  # noqa: E402
 
 APP_NAME = "혁신3D"
-VERSION = "0.7.1"
+VERSION = "0.8.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("HYEOKSIN3D_DATA") or os.path.join(
     os.environ.get("LOCALAPPDATA") or os.path.expanduser("~/.local/share"), "Hyeoksin3D")
@@ -98,6 +98,7 @@ async def open_file(file: UploadFile = File(...)):
     try:
         with lock:
             chat_state.update(script=None, bodies=[])
+            vibe_state.update(intent='', script=None, feedback=[], bodies=[], round=0)
             doc.open_step(path, file.filename)
     finally:
         os.remove(path)
@@ -119,6 +120,7 @@ async def import_file(file: UploadFile = File(...)):
 def open_sample():
     with lock:
         chat_state.update(script=None, bodies=[])
+        vibe_state.update(intent='', script=None, feedback=[], bodies=[], round=0)
         doc.open_step(os.path.join(HERE, "samples", "bracket.step"), "bracket.step")
     return state()
 
@@ -146,6 +148,7 @@ async def import_2d(file: UploadFile = File(...), skip_aux: bool = True):
 def new_doc():
     with lock:
         chat_state.update(script=None, bodies=[])
+        vibe_state.update(intent='', script=None, feedback=[], bodies=[], round=0)
         doc.new()
     return state()
 
@@ -508,6 +511,147 @@ def chat(req: ChatReq):
         warns.append(f"풀리지 않은 메이트 {len(bad)}개 — 메이트 목록에서 확인하세요")
     return {"state": state(), "reply": out["reply"], "notes": notes + warns, "engine": used,
             "bodies": ids, "script": out["script"]}
+
+
+# ---------------------------------------------------------------- 바이브 설계 (Claude가 그리고 스스로 검토)
+vibe_state: dict = {"intent": "", "script": None, "feedback": [], "bodies": [], "round": 0, "accepted": False}
+VIBE_REPAIRS = 2  # 엔진 오류가 나면 Claude에게 고치게 하는 횟수
+
+
+def _claude_key():
+    settings = _load_settings()
+    key = settings.get("anthropic_api_key") or None
+    if not (key or os.environ.get("ANTHROPIC_API_KEY")):
+        raise g.GeometryError("바이브 설계는 Claude API가 필요합니다 — 채팅창 ⚙ 설정에서 API 키를 넣어 주세요")
+    return key
+
+
+def _vibe_build(out: dict, key, call) -> tuple[dict, list[str]]:
+    """설계서를 만들고, 엔진 오류가 나면 Claude에게 오류를 보여 주고 고치게 한다."""
+    fixes = []
+    for attempt in range(VIBE_REPAIRS + 1):
+        try:
+            return design.build(out["script"]), fixes
+        except g.GeometryError as e:
+            if attempt == VIBE_REPAIRS:
+                raise
+            fixes.append(f"엔진 오류 자동 수정: {e}")
+            out.update(call("error", script=out["script"], error=str(e)))
+
+
+def _vibe_apply(out: dict, built: dict, label: str):
+    with lock:
+        ids, warns = _add_design(built, vibe_state["bodies"])
+        vibe_state.update(script=out["script"], bodies=ids, accepted=False)
+        vibe_state["round"] += 1
+        chat_state.update(script=out["script"], bodies=ids)  # '유형으로 저장'·채팅과 공유
+        doc.commit(f"바이브 설계 {vibe_state['round']} · {label[:20]}", "chat")
+        bad = [m for m in doc.mate_list() if not m["ok"]]
+    if bad:
+        warns.append(f"풀리지 않은 메이트 {len(bad)}개")
+    return ids, warns
+
+
+def _vibe_metrics() -> dict:
+    with lock:
+        bodies = [b for b in doc.bodies if b.id in vibe_state["bodies"]]
+        parts = []
+        for b in bodies:
+            lo, hi = g.bbox(b.shape)
+            mp = g.mass_properties(b.shape)
+            parts.append({"name": b.name, "size": [round(hi[k] - lo[k], 2) for k in range(3)],
+                          "min": [round(v, 2) for v in lo], "volume": round(mp["volume"], 1),
+                          "faces": g.sub_map(b.shape, "face").Extent()})
+        clash = assembly.interference([(b.id, b.name, b.shape) for b in bodies]) if len(bodies) > 1 else []
+        mates = [{"type": m["type"], "ok": m["ok"]} for m in doc.mate_list() if m["bodies"][0] in vibe_state["bodies"]]
+    return {"parts": parts, "overlaps": [{"a": c["a_name"], "b": c["b_name"], "volume": round(c["volume"], 2)} for c in clash],
+            "mates": mates}
+
+
+def _vibe_caller(key):
+    def call(stage, **kw):
+        return ai.vibe(stage, vibe_state["intent"], feedback=vibe_state["feedback"], api_key=key, templates=library.all(), **kw)
+    return call
+
+
+class VibeImage(BaseModel):
+    view: str = ""
+    data: str
+    media_type: str = "image/jpeg"
+
+
+class VibeStartReq(BaseModel):
+    text: str
+
+
+@app.post("/api/vibe/start")
+def vibe_start(req: VibeStartReq):
+    text = (req.text or "").strip()
+    if not text:
+        raise g.GeometryError("무엇을 그릴지 설명해 주세요")
+    key = _claude_key()
+    vibe_state.update(intent=text, feedback=[], round=0, script=None)
+    call = _vibe_caller(key)
+    out = call("create")
+    built, fixes = _vibe_build(out, key, call)
+    _, warns = _vibe_apply(out, built, text)
+    return {"state": state(), "reply": out["reply"], "issues": fixes, "notes": warns, "bodies": vibe_state["bodies"],
+            "script": vibe_state["script"], "round": vibe_state["round"]}
+
+
+class VibeReviewReq(BaseModel):
+    images: list[VibeImage] = []
+
+
+@app.post("/api/vibe/review")
+def vibe_review(req: VibeReviewReq):
+    """화면 사진 + 측정값을 Claude에게 보여 주고 스스로 검토하게 한다. 틀렸으면 고쳐서 다시 만든다."""
+    if not vibe_state["script"]:
+        raise g.GeometryError("검토할 바이브 설계가 없습니다")
+    key = _claude_key()
+    call = _vibe_caller(key)
+    out = call("review", script=vibe_state["script"], images=[i.model_dump() for i in req.images], metrics=_vibe_metrics())
+    if out["verdict"] == "ok" or out["script"] == vibe_state["script"] or not out["script"]["parts"]:
+        return {"verdict": "ok", "changed": False, "reply": out["reply"], "issues": out["issues"], "state": state(),
+                "bodies": vibe_state["bodies"], "script": vibe_state["script"], "round": vibe_state["round"]}
+    built, fixes = _vibe_build(out, key, call)
+    _, warns = _vibe_apply(out, built, "자체 검토 수정")
+    return {"verdict": "fix", "changed": True, "reply": out["reply"], "issues": out["issues"] + fixes, "notes": warns,
+            "state": state(), "bodies": vibe_state["bodies"], "script": vibe_state["script"], "round": vibe_state["round"]}
+
+
+class VibeFeedbackReq(BaseModel):
+    kind: str = "improve"  # no | improve
+    text: str = ""
+    images: list[VibeImage] = []
+
+
+@app.post("/api/vibe/feedback")
+def vibe_feedback(req: VibeFeedbackReq):
+    if not vibe_state["intent"]:
+        raise g.GeometryError("먼저 무엇을 그릴지 말해 주세요")
+    key = _claude_key()
+    t = (req.text or "").strip()
+    if req.kind == "no":
+        fb = "아니다(틀렸다)" + (f": {t}" if t else " — 요청을 다시 읽고 처음부터 다르게 설계하세요")
+    else:
+        fb = "보완: " + (t or "더 실제 제품답게 다듬어 주세요")
+    vibe_state["feedback"].append(fb)
+    call = _vibe_caller(key)
+    out = call("feedback", script=vibe_state["script"], images=[i.model_dump() for i in req.images], metrics=_vibe_metrics())
+    built, fixes = _vibe_build(out, key, call)
+    _, warns = _vibe_apply(out, built, fb)
+    return {"state": state(), "reply": out["reply"], "issues": out["issues"] + fixes, "notes": warns,
+            "bodies": vibe_state["bodies"], "script": vibe_state["script"], "round": vibe_state["round"]}
+
+
+@app.post("/api/vibe/accept")
+def vibe_accept():
+    if not vibe_state["script"]:
+        raise g.GeometryError("확정할 바이브 설계가 없습니다")
+    vibe_state["accepted"] = True
+    vibe_state["feedback"].append("맞다(확정)")
+    return {"ok": True, "round": vibe_state["round"], "bodies": vibe_state["bodies"]}
 
 
 # ---------------------------------------------------------------- 유형 모델(템플릿)

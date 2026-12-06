@@ -106,3 +106,40 @@ def test_bundle_export_zip(st):
     assert {"베이스 브래킷/베이스 브래킷.step", "베이스 브래킷/베이스 브래킷.stl", "베이스 브래킷/베이스 브래킷_도면.pdf",
             "베이스 브래킷/베이스 브래킷_도면.dxf", "가이드 핀/가이드 핀.step", "가이드 핀/가이드 핀.stl", "조립품.step", "설명.txt"} <= names
     assert z.read("베이스 브래킷/베이스 브래킷_도면.pdf")[:4] == b"%PDF"
+
+
+def test_vibe_loop_with_fake_claude(st, tmp_path, monkeypatch):
+    monkeypatch.setattr(server, "SETTINGS_PATH", str(tmp_path / "s.json"))
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
+    server.new_doc()
+    calls = []
+    good = {"parts": [{"name": "브래킷", "base": {"type": "box", "x": 60, "y": 40, "z": 8},
+                       "features": [{"type": "add", "shape": {"type": "box", "x": 8, "y": 40, "z": 40}, "at": [0, 0, 8]}]}], "mates": []}
+    bad = {"parts": [{"name": "브래킷", "base": {"type": "torus", "d": 5, "t": 9}}], "mates": []}
+    fixed = {"parts": [dict(good["parts"][0], features=good["parts"][0]["features"] + [{"type": "hole", "face": "top", "x": 35, "y": 20, "d": 9}])], "mates": []}
+
+    def fake(stage, intent, **kw):
+        calls.append((stage, kw.get("error"), len(kw.get("images") or []), list(kw.get("feedback") or [])))
+        if stage == "create":
+            return {"verdict": "fix", "issues": [], "reply": "그렸습니다", "script": bad}
+        if stage == "error":
+            assert "토러스" in kw["error"]
+            return {"verdict": "fix", "issues": [], "reply": "고쳤습니다", "script": good}
+        if stage == "review":
+            assert kw["metrics"]["parts"][0]["size"] == [60.0, 40.0, 48.0]
+            return {"verdict": "ok", "issues": [], "reply": "요청대로입니다", "script": good}
+        return {"verdict": "fix", "issues": ["구멍 추가"], "reply": "구멍을 넣었습니다", "script": fixed}
+
+    monkeypatch.setattr(server.ai, "vibe", fake)
+    r = server.vibe_start(server.VibeStartReq(text="L자 브래킷 그려줘"))
+    assert [c[0] for c in calls] == ["create", "error"] and r["issues"] and len(r["bodies"]) == 1
+    img = [server.VibeImage(view="등각", data="aGVsbG8=")]
+    r = server.vibe_review(server.VibeReviewReq(images=img))
+    assert r["verdict"] == "ok" and not r["changed"] and calls[-1][2] == 1
+    r = server.vibe_feedback(server.VibeFeedbackReq(kind="improve", text="윗면에 M8 구멍 하나", images=img))
+    assert calls[-1][3] == ["보완: 윗면에 M8 구멍 하나"] and r["round"] == 2
+    assert len(r["state"]["bodies"]) == 1  # 이전 결과는 바뀐 것으로 교체
+    assert server.vibe_accept()["ok"]
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    with pytest.raises(g.GeometryError):
+        server.vibe_start(server.VibeStartReq(text="판"))

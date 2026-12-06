@@ -114,3 +114,56 @@ def test_claude_refusal_and_auth_errors():
         with pytest.raises(design.DesignError) as e:
             ai.design("판", client=c)
         assert word in str(e.value)
+
+
+def test_free_shapes_add_cut_cone_sphere_torus():
+    import math
+    part = {"name": "자유", "base": {"type": "box", "x": 40, "y": 40, "z": 10},
+            "features": [{"type": "add", "shape": {"type": "cylinder", "d": 10, "h": 20}, "at": [20, 20, 10]},
+                         {"type": "cut", "shape": {"type": "sphere", "d": 10}, "at": [0, 0, 10]},
+                         {"type": "add", "shape": {"type": "box", "x": 5, "y": 40, "z": 5}, "at": [40, 0, 0], "rotate": [0, 0, 0]}]}
+    v = g.mass_properties(design.build_part(part))["volume"]
+    expect = 40 * 40 * 10 + math.pi * 25 * 20 - (4 / 3 * math.pi * 125) / 8 + 5 * 40 * 5
+    assert abs(v - expect) / expect < 1e-3
+    cone = design.build_part({"name": "c", "base": {"type": "cone", "d1": 20, "d2": 0, "h": 30}})
+    assert abs(g.mass_properties(cone)["volume"] - math.pi * 100 * 30 / 3) < 1
+    tor = design.build_part({"name": "t", "base": {"type": "torus", "d": 40, "t": 6}})
+    assert abs(g.mass_properties(tor)["volume"] - 2 * math.pi ** 2 * 20 * 9) < 1
+    with pytest.raises(design.DesignError):
+        design.build_part({"name": "t", "base": {"type": "torus", "d": 6, "t": 6}})
+
+
+def _sse(obj_text, stop="end_turn"):
+    ev = [
+        ("message_start", {"type": "message_start", "message": {"id": "m", "type": "message", "role": "assistant", "model": ai.MODEL,
+                                                                  "content": [], "stop_reason": None, "stop_sequence": None,
+                                                                  "usage": {"input_tokens": 5, "output_tokens": 1}}}),
+        ("content_block_start", {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}}),
+        ("content_block_delta", {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": obj_text}}),
+        ("content_block_stop", {"type": "content_block_stop", "index": 0}),
+        ("message_delta", {"type": "message_delta", "delta": {"stop_reason": stop, "stop_sequence": None}, "usage": {"output_tokens": 9}}),
+        ("message_stop", {"type": "message_stop"}),
+    ]
+    return "".join(f"event: {e}\ndata: {json.dumps(d, ensure_ascii=False)}\n\n" for e, d in ev).encode()
+
+
+def test_vibe_streams_images_and_schema():
+    import anthropic
+    seen = {}
+    reply = {"reply": "구멍 위치를 고쳤습니다", "verdict": "fix", "issues": ["구멍이 가장자리에 너무 가까움"],
+             "parts": [{"name": "판", "base": {"type": "box", "x": 50, "y": 40, "z": 5}}], "mates": []}
+
+    def handler(request):
+        seen["body"] = json.loads(request.content)
+        seen["beta"] = request.headers.get("anthropic-beta", "")
+        return httpx.Response(200, headers={"content-type": "text/event-stream"}, content=_sse(json.dumps(reply, ensure_ascii=False)))
+
+    c = anthropic.Anthropic(api_key="x", http_client=httpx.Client(transport=httpx.MockTransport(handler)), max_retries=0)
+    out = ai.vibe("review", "판", script={"parts": [], "mates": []}, images=[{"view": "등각", "data": "aGVsbG8="}],
+                  metrics={"parts": []}, feedback=["보완: 더 두껍게"], client=c)
+    b = seen["body"]
+    assert b["stream"] is True and b["model"] == "claude-opus-5-5" and b["fallbacks"] == "default"
+    assert b["output_config"]["format"]["schema"]["required"] == ["reply", "verdict", "issues", "parts", "mates"]
+    kinds = [x["type"] for x in b["messages"][0]["content"]]
+    assert "image" in kinds and "보완: 더 두껍게" in b["messages"][0]["content"][0]["text"]
+    assert out["verdict"] == "fix" and out["issues"] and out["script"]["parts"][0]["name"] == "판"

@@ -11,7 +11,9 @@
           | {"type": "cylinder", "d": 10, "h": 30}
           | {"type": "tube", "od": 30, "id": 20, "h": 15}
           | {"type": "profile", "plane": "xy", "entities": [...스케치 엔티티...], "h": 10}
-          | {"type": "revolve", "entities": [...XZ 평면 반단면...], "angle": 360},
+          | {"type": "revolve", "entities": [...XZ 평면 반단면...], "angle": 360}
+          | {"type": "cone", "d1": 30, "d2": 10, "h": 20} | {"type": "sphere", "d": 20}
+          | {"type": "torus", "d": 40, "t": 6}            # d = 중심원 지름, t = 단면(관) 지름,
     "features": [
       {"type": "hole", "face": "top", "x": 50, "y": 30, "d": 8, "depth": 0},          # depth 0 = 관통
       {"type": "hole_grid", "face": "top", "nx": 2, "ny": 2, "mx": 12, "my": 12, "d": 6.6},
@@ -20,7 +22,9 @@
       {"type": "boss", "face": "top", "x": 50, "y": 30, "d": 24, "h": 15},
       {"type": "fillet", "edges": "vertical|top|bottom|all", "r": 5},
       {"type": "chamfer", "edges": "vertical|top|bottom|all", "c": 1},
-      {"type": "shell", "open": "top", "t": 2}
+      {"type": "shell", "open": "top", "t": 2},
+      {"type": "add" | "cut", "shape": {기본 형상과 같은 형식}, "at": [x, y, z], "rotate": [rx, ry, rz]}
+        # 자유 형상(바이브 설계): 부품 좌표계에서 형상을 회전(X→Y→Z, 원점 기준) 후 at만큼 옮겨 더하거나 뺀다
     ],
     "position": [0, 0, 0], "rotate": [0, 0, 0]
   }],
@@ -38,7 +42,7 @@ from __future__ import annotations
 
 import math
 
-from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCylinder
+from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCone, BRepPrimAPI_MakeCylinder, BRepPrimAPI_MakeSphere, BRepPrimAPI_MakeTorus
 from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
 
 from . import geometry as g
@@ -92,6 +96,21 @@ def _base(b: dict):
     if t == "revolve":
         pl = sketch.base_plane(b.get("plane", "xz"))
         return sketch.revolve(None, pl, b["entities"], b.get("axis", "y"), _num(b.get("angle", 360), "각도", 1, 360), "new")
+    ax = gp_Ax2(gp_Pnt(0, 0, 0), gp_Dir(0, 0, 1))
+    if t == "cone":
+        d1, d2 = _num(b.get("d1"), "아래 지름", 0, 1e5), _num(b.get("d2"), "위 지름", 0, 1e5)
+        if d1 < 1e-3 and d2 < 1e-3:
+            raise DesignError("원뿔 지름이 둘 다 0입니다")
+        if abs(d1 - d2) < 1e-6:
+            return BRepPrimAPI_MakeCylinder(ax, d1 / 2, _pos(b["h"], "높이")).Shape()
+        return BRepPrimAPI_MakeCone(ax, d1 / 2, d2 / 2, _pos(b["h"], "높이")).Shape()
+    if t == "sphere":
+        return BRepPrimAPI_MakeSphere(gp_Pnt(0, 0, 0), _pos(b["d"], "지름") / 2).Shape()
+    if t == "torus":
+        big, small = _pos(b["d"], "중심원 지름") / 2, _pos(b["t"], "단면 지름") / 2
+        if small >= big:
+            raise DesignError("토러스 단면 지름은 중심원 지름보다 작아야 합니다")
+        return BRepPrimAPI_MakeTorus(ax, big, small).Shape()
     raise DesignError(f"모르는 기본 형상: {t}")
 
 
@@ -203,6 +222,15 @@ def _feature(shape, f: dict):
                  if (d := g.describe(shape, "face", i)).get("normal") and abs(d["normal"][k] - n[k]) < 1e-6
                  and abs(d["center"][k] - level) < 1e-6]
         return g.shell(shape, faces, _pos(f["t"], "두께"))
+    if t in ("add", "cut"):
+        tool = _base(f.get("shape") or {})
+        for axis, ang in zip("xyz", _vec3(f.get("rotate"), "회전")):
+            if abs(ang) > 1e-9:
+                tool = g.rotate(tool, axis, ang, [0, 0, 0])
+        at = _vec3(f.get("at"), "위치")
+        if any(abs(v) > 1e-12 for v in at):
+            tool = g.translate(tool, *at)
+        return g.boolean("union" if t == "add" else "cut", shape, tool)
     raise DesignError(f"모르는 형상 작업: {t}")
 
 
@@ -223,7 +251,7 @@ def _place(shape, part: dict):
 
 
 # 형상 작업 순서: 구멍·포켓·보스 → 모서리 다듬기 → 속 비우기 (CAD 관례, 순서가 바뀌면 필렛·쉘이 실패하기 쉽다)
-_ORDER = {"hole": 0, "hole_grid": 0, "hole_circle": 0, "pocket": 0, "boss": 0, "fillet": 1, "chamfer": 1, "shell": 2}
+_ORDER = {"add": -1, "cut": -1, "hole": 0, "hole_grid": 0, "hole_circle": 0, "pocket": 0, "boss": 0, "fillet": 1, "chamfer": 1, "shell": 2}
 
 
 def build_part(part: dict):

@@ -617,6 +617,41 @@ function frame(dir, up, animate = true) {
   if (animate) animateTo(pos, c, up, 1);
   else { [persp, ortho].forEach((cm) => { cm.position.copy(pos); cm.up.copy(up); }); controls.target.copy(c); ortho.zoom = 1; ortho.updateProjectionMatrix(); controls.update(); }
 }
+// 바이브 설계: Claude가 결과를 '눈으로' 보도록 여러 방향의 화면 사진을 찍는다(해당 부품만, 모서리 표시, 평행 투상)
+async function snapshots(ids = null, list = ['iso', 'front', 'top', 'right'], width = 768) {
+  const keep = { pos: camera.position.clone(), up: camera.up.clone(), target: controls.target.clone(), zoom: ortho.zoom, cam: camera, edges: showEdges };
+  const hidden = [];
+  if (ids?.length) views.forEach((v, id) => { if (!ids.includes(id) && v.group.visible) { v.group.visible = false; hidden.push(v); } });
+  views.forEach((v) => { v.lines.visible = true; });
+  hideCtx?.();
+  const out = [];
+  try {
+    for (const name of list) {
+      const dir = new THREE.Vector3(...VIEWS[name].dir).normalize();
+      const up = Math.abs(dir.z) > 0.999 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);
+      frame(dir, up, false);
+      const cam = name === 'iso' ? persp : ortho;
+      cam.position.copy(persp.position); cam.up.copy(up); cam.lookAt(controls.target); cam.updateMatrixWorld();
+      renderer.render(scene, cam);
+      const src = renderer.domElement;
+      const c = document.createElement('canvas');
+      c.width = width; c.height = Math.round(width * src.height / src.width);
+      const g2 = c.getContext('2d');
+      g2.fillStyle = theme === 'dark' ? '#1d2842' : '#f4f7fc';
+      g2.fillRect(0, 0, c.width, c.height);
+      g2.drawImage(src, 0, 0, c.width, c.height);
+      g2.fillStyle = '#13254a'; g2.font = 'bold 22px sans-serif'; g2.fillText(VIEWS[name].name, 12, 30);
+      out.push({ view: VIEWS[name].name, data: c.toDataURL('image/jpeg', 0.85).split(',')[1], media_type: 'image/jpeg' });
+    }
+  } finally {
+    hidden.forEach((v) => { v.group.visible = true; });
+    views.forEach((v) => { v.lines.visible = keep.edges; });
+    [persp, ortho].forEach((cm) => { cm.position.copy(keep.pos); cm.up.copy(keep.up); });
+    controls.target.copy(keep.target); ortho.zoom = keep.zoom; ortho.updateProjectionMatrix(); controls.update();
+    renderer.render(scene, camera);
+  }
+  return out;
+}
 function fitView(animate = true) {
   const dir = camera.position.clone().sub(controls.target);
   if (dir.lengthSq() < 1e-9) dir.set(1, -1.3, 0.9);
@@ -1702,6 +1737,7 @@ const chatMode = createChat({
   getDocName: () => stem(),
   openDrawing: () => ACT.drawing(),
   drawingHeadless: (id, name) => drawingMode.headless(id, name),
+  snapshots: (ids) => snapshots(ids),
   onToggle: () => { $('#btn-chat').classList.toggle('on', chatMode.isOpen()); requestAnimationFrame(resize); },
 });
 
