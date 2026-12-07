@@ -7,7 +7,7 @@ import time
 import cv2
 
 from . import config as C
-from . import decision, fanline, plc, postdie
+from . import decision, fanline, fanslot, plc, postdie
 from .setup_wizard import cam_cfg
 from .sources import frames
 
@@ -22,16 +22,22 @@ def run(cfg_path: str, show: bool = False, limit: int | None = None, quiet: bool
     lock = threading.Lock()
     summary = {c["id"]: {"frames": 0, "ng_frames": 0, "alarms": 0, "first_alarm": None} for c in cfg["cameras"]}
     alarm_on = {"v": False}
-    insp, draw = (postdie.inspect, postdie.draw) if cfg["mode"] == "post_die" else (fanline.inspect, fanline.draw)
+    mode = cfg["mode"]
+    insp, draw = {"post_die": (postdie.inspect, postdie.draw), "fan_line": (fanline.inspect, fanline.draw),
+                  "fan_slot": (fanslot.measure, fanslot.draw)}[mode]
 
     def worker(cam):
         cc = cam_cfg(cfg, cam)
         voter = decision.Voter(cfg["decision"]["window"], cfg["decision"]["min_ng"])
+        judge = fanslot.SlotJudge(cc) if mode == "fan_slot" else None
         s = summary[cam["id"]]
         t0 = time.time()
         for i, img in enumerate(frames(cam["source"], limit=limit)):
             res = insp(img, cc)
-            alarm = voter.push(res.valid and not res.ok)
+            if judge:                                   # 소선(보빈)별: 같은 보빈이 연속 회전에서 NG
+                res, alarm = judge.judge(res, i, int(cam.get("slot_offset", 0)))
+            else:
+                alarm = voter.push(res.valid and not res.ok)
             need_vis = show or (not res.ok and out.get("save_ng_images"))
             vis = draw(img, res, cc) if need_vis else None
             with lock:
@@ -42,6 +48,8 @@ def run(cfg_path: str, show: bool = False, limit: int | None = None, quiet: bool
                     s["alarms"] += 1
                     if s["first_alarm"] is None:
                         s["first_alarm"] = i
+                        if judge:
+                            s["bobbin"] = res.slot + 1
                     if not alarm_on["v"]:
                         alarm_on["v"] = True          # 래치: 작업자가 확인 후 재시작
                         io.write(pc["coil_ng"], True)

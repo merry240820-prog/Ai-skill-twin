@@ -37,3 +37,34 @@ def test_voter_and_plc():
     p = NullPLC()
     p.write(0, True)
     assert p.history == [(0, True)]
+
+
+# --- 다이–Former 사이 소선별(fan_slot) ---
+from twvision import fanslot  # noqa: E402
+
+
+def _slot_cfg():
+    cfg = copy.deepcopy(C.DEFAULTS)
+    cfg["fan_slot"].update(px_per_mm=28.6)
+    return cfg
+
+
+def test_fan_slot_separates_ok_flip_twist():
+    cfg = _slot_cfg()
+    ok = [fanslot.measure(simulate.render_wire("ok", seed=i), cfg) for i in range(30)]
+    fl = [fanslot.measure(simulate.render_wire("flip", seed=i), cfg) for i in range(30)]
+    tw = [fanslot.measure(simulate.render_wire("twist", seed=i), cfg) for i in range(30)]
+    assert min(r.ratio for r in ok) - max(r.ratio for r in fl) > 0.15        # 뒤집힘: 평면 비율 감소
+    assert max(r.width_mm for r in tw) < 0.7 * min(r.width_mm for r in ok)  # 꼬임: 폭 감소
+
+
+def test_fan_slot_judge_names_bobbin():
+    cfg = _slot_cfg()
+    j = fanslot.SlotJudge(cfg)
+    alarm_at = None
+    for i in range(18 * 4):
+        kind = "flip" if (i % 18 == 6 and i >= 18) else "ok"
+        r, alarm = j.judge(fanslot.measure(simulate.render_wire(kind, seed=i), cfg), i)
+        if alarm and alarm_at is None:
+            alarm_at = (i, r.slot)
+    assert alarm_at is not None and alarm_at[1] == 6

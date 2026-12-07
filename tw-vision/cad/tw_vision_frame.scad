@@ -1,71 +1,59 @@
-// 90B TW 뒤집힘 비전검사 — 분할형 링 프레임 (파라메트릭, 단위 mm)
-// OpenSCAD에서 열고 F6 → STL/STEP 내보내기. 가공 도면용 기준 형상.
-// 좌표: X = 연선 진행 축(하류 +X), Z = 위, 라인 중심 높이 = line_h
+// 90B TW 뒤집힘 비전검사 — 다이·Former 사이 검사 모듈 (파라메트릭, 단위 mm)
+// 조립도 TWV-ASM-001 과 같은 설계값. OpenSCAD 에서 F6 → STL/STEP 내보내기.
+// 좌표: X = 다이 입구(0)에서 Former 쪽(+), Z = 위, 라인 중심 높이 line_h
 
-line_h      = 1050;   // 바닥 ~ 연선 중심
-cond_d      = 30;     // 검사 위치 연선 외경
-wd          = 200;    // 렌즈 앞면 ~ 연선 표면
-cam_angles  = [90, 210, 330];   // 1대: [90], 2대: [90, 270]
-ring_od     = 620;
-ring_id     = 180;
-ring_t      = 10;
-split_gap   = 0;      // 설치(분할) 상태 확인용: 예) 150
-prof        = 40;     // 알루미늄 프로파일 40x40
-stand_w     = 700;    // 폭 (Y)
-stand_d     = 500;    // 깊이 (X)
-stand_h     = 1400;
-tunnel_d    = 240;
-tunnel_l    = 120;
+line_h  = 1050;
+r0      = 260;     // Former 소선 출구 반경
+rd      = 16;      // 다이 입구 반경
+fan_len = 1025;    // 다이 입구 ~ Former 면
+di      = 300;     // 다이 입구 ~ 검사점
+wd      = 250;     // 렌즈 앞면 ~ 소선
+n_bob   = 18;      // 보빈 수
+hood    = [200, 200, 190];
+skirt   = wd - 60 - 50;          // 스커트 하단 ~ 소선 50
 
-module half_ring(upper=true) {
-    translate([0, 0, line_h + (upper ? split_gap/2 : -split_gap/2)])
-    rotate([0, 90, 0])
-    difference() {
-        cylinder(d = ring_od, h = ring_t, center = true, $fn = 128);
-        cylinder(d = ring_id, h = ring_t + 2, center = true, $fn = 96);
-        // 반쪽만 남김 (상/하 2분할, 힌지는 Y+ 쪽)
-        translate([upper ? 0 : -ring_od, -ring_od/2, -ring_t]) cube([ring_od, ring_od, ring_t*2]);
-        // 카메라 브래킷 장공 (반경 방향 ±30)
-        for (a = cam_angles) if ((sin(a) >= 0) == upper)
-            rotate([0, 0, -a]) translate([ring_od/2 - 70, 0, 0]) hull() {
-                translate([-30, 0, 0]) cylinder(d = 9, h = ring_t + 2, center = true, $fn = 24);
-                translate([ 30, 0, 0]) cylinder(d = 9, h = ring_t + 2, center = true, $fn = 24);
-            }
-        // 스탠드 고정 볼트 4-M8
-        for (y = [-1, 1], z = [-1, 1]) translate([z * 20, y * (ring_od/2 - 25), 0]) cylinder(d = 9, h = ring_t + 2, center = true, $fn = 24);
-    }
-}
+ri    = rd + (r0 - rd) * di / fan_len;
+alpha = atan((r0 - rd) / fan_len);   // 소선 경사 → 모듈 틸트
 
-module camera(a) {
-    r0 = cond_d/2 + wd;
-    translate([-70, 0, line_h + (sin(a) >= 0 ? split_gap/2 : -split_gap/2)])
-    rotate([a - 90, 0, 0]) rotate([0, 0, 0]) {
-        translate([0, 0, r0])        cylinder(d = 30, h = 40, $fn = 32);          // 렌즈 16mm
-        translate([-14.5, -14.5, r0 + 40]) cube([29, 29, 42]);                    // 카메라 바디
-        translate([-30, -30, r0 + 85]) cube([60, 60, 8]);                          // 브래킷
-        translate([-5, -30, r0 + 85]) cube([10, 60, ring_od/2 - r0 - 85 + 10]);   // 브래킷 암 → 링
-    }
-}
-
-module stand() {
-    color("silver") {
-        for (y = [-stand_w/2, stand_w/2 - prof]) {
-            translate([-prof/2, y, 0]) cube([prof, prof, stand_h]);                    // 기둥
-            translate([-stand_d/2, y, 0]) cube([stand_d, prof, prof]);                 // 바닥 레일
-            translate([-prof/2, y, line_h - prof/2]) cube([prof, prof, prof]);         // 링 고정 블록
+module fan() {
+    for (k = [0 : n_bob - 1]) {
+        a = 360 * k / n_bob;
+        color(k == 0 ? "red" : "silver")
+        hull() {
+            translate([0, rd * cos(a), line_h + rd * sin(a)]) sphere(d = 4, $fn = 8);
+            translate([fan_len, r0 * cos(a), line_h + r0 * sin(a)]) sphere(d = 4, $fn = 8);
         }
-        translate([-prof/2, -stand_w/2, stand_h - prof]) cube([prof, stand_w, prof]);  // 상부 빔
-        for (x = [-stand_d/2, stand_d/2 - prof]) translate([x, -stand_w/2, 0]) cube([prof, stand_w, prof]);
+    }
+    color("SaddleBrown") translate([fan_len, 0, line_h]) rotate([0, 90, 0]) cylinder(r = 340, h = 70, $fn = 96);
+    color("RoyalBlue") translate([-40, 0, line_h]) rotate([0, 90, 0]) cylinder(r = 70, h = 40, $fn = 64);
+}
+
+module module_head() {
+    // 로컬: z+ = 소선에서 멀어지는 방향, 원점 = 보호창 중심
+    color("LightGray") translate([-55, -55, 0]) cube([110, 110, 60]);            // 4 동축 조명
+    color("LightBlue") translate([-55, -55, -3]) cube([110, 110, 3]);            // 5 보호창
+    color("DimGray") translate([0, 0, 60]) cylinder(d = 32, h = 45, $fn = 32);   // 2 렌즈
+    color("RoyalBlue") translate([-15, -15, 105]) cube([30, 30, 42]);            // 1 카메라
+    color("Black") difference() {                                                // 7 차광 후드
+        translate([-hood[0] / 2, -hood[1] / 2, 0]) cube([hood[0], hood[1], hood[2]]);
+        translate([-hood[0] / 2 + 3, -hood[1] / 2 + 3, -1]) cube([hood[0] - 6, hood[1] - 6, hood[2] - 2]);
+    }
+    color("Black", 0.7) difference() {                                           // 9 흑막 스커트
+        translate([-hood[0] / 2, -hood[1] / 2, -skirt]) cube([hood[0], hood[1], skirt]);
+        translate([-hood[0] / 2 + 1, -hood[1] / 2 + 1, -skirt - 1]) cube([hood[0] - 2, hood[1] - 2, skirt + 2]);
     }
 }
 
-module tunnel() {
-    color("white", 0.4) translate([-70 - tunnel_l/2, 0, line_h]) rotate([0, 90, 0])
-        difference() { cylinder(d = tunnel_d, h = tunnel_l, $fn = 96); translate([0, 0, -1]) cylinder(d = tunnel_d - 6, h = tunnel_l + 2, $fn = 96); }
-}
+// 검사 모듈 배치: 검사점(di, 0, line_h+ri) 에서 소선면 법선 방향으로 wd
+nrm = [-sin(alpha), 0, cos(alpha)];
+head_pos = [di, 0, line_h + ri] + wd * nrm;
+translate(head_pos) rotate([0, -alpha, 0]) module_head();
 
-stand();
-color("SteelBlue") { half_ring(true); half_ring(false); }
-color("RoyalBlue") for (a = cam_angles) camera(a);
-tunnel();
-color("gray") translate([-800, 0, line_h]) rotate([0, 90, 0]) cylinder(d = cond_d, h = 1600, $fn = 48);   // 연선 (참고)
+// 브래킷: 다이 스탠드 → 수직 포스트(13) → 수평 암(12) → 슬라이드(11) → 틸트(10)
+top = head_pos[2] + (hood[2] + 40) * cos(alpha) + 30;
+color("Silver") {
+    translate([-120, -20, line_h + 180]) cube([40, 40, top + 20 - (line_h + 180)]);
+    translate([-120, -20, top - 20]) cube([head_pos[0] + 180, 40, 40]);
+    translate([head_pos[0] - 60, -60, top - 32]) cube([120, 120, 12]);
+}
+fan();

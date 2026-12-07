@@ -1,0 +1,368 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="Noto Sans KR, WenQuanYi Zen Hei, sans-serif"><defs><pattern id="flock" width="1.2" height="1.2" patternUnits="userSpaceOnUse"><rect width="1.2" height="1.2" fill="#2a2a2a"/><circle cx=".6" cy=".6" r=".25" fill="#444"/></pattern></defs><rect width="420" height="297" fill="#fff"/><rect x="5.00" y="5.00" width="410.00" height="287.00" fill="none" stroke="#000" stroke-width="0.7"/>
+<rect x="10.00" y="10.00" width="400.00" height="277.00" fill="none" stroke="#000" stroke-width="0.35"/>
+<text x="15.00" y="18.00" font-size="3.4" text-anchor="start" font-weight="700" fill="#000">측면도 (S=1:10)</text>
+<line x1="12.00" y1="190.00" x2="215.00" y2="190.00" stroke="#000" stroke-width="0.5"/>
+<line x1="20.00" y1="85.00" x2="160.00" y2="85.00" stroke="#000" stroke-width="0.2" stroke-dasharray="6 1.5 1 1.5"/>
+<text x="157.00" y="83.80" font-size="2.2" text-anchor="start" font-weight="400" fill="#000">CL</text>
+<polygon points="26.00,190.00 52.00,190.00 52.00,184.00 43.00,184.00 43.00,103.00 39.00,103.00 39.00,67.00 35.00,67.00 35.00,103.00 33.00,103.00 33.00,184.00 26.00,184.00" fill="#eef3ee" stroke="#555" stroke-width="0.25"/>
+<rect x="41.00" y="78.00" width="4.00" height="14.00" fill="#c9d6ff" stroke="#000" stroke-width="0.3"/>
+<rect x="20.00" y="83.40" width="21.00" height="3.20" fill="#ddd" stroke="#000" stroke-width="0.25"/>
+<line x1="45.00" y1="83.40" x2="147.50" y2="59.00" stroke="#333" stroke-width="0.25"/>
+<line x1="45.00" y1="86.60" x2="147.50" y2="111.00" stroke="#333" stroke-width="0.25"/>
+<line x1="45.00" y1="83.40" x2="147.50" y2="72.00" stroke="#333" stroke-width="0.25"/>
+<line x1="45.00" y1="86.60" x2="147.50" y2="98.00" stroke="#333" stroke-width="0.25"/>
+<line x1="45.00" y1="83.40" x2="147.50" y2="59.00" stroke="#d23a2a" stroke-width="0.5"/>
+<rect x="147.50" y="51.00" width="7.00" height="68.00" fill="#f1e3d6" stroke="#000" stroke-width="0.35"/>
+<text x="151.00" y="121.00" font-size="2.4" text-anchor="middle" font-weight="400" fill="#000">Former (회전)</text>
+<rect x="159.50" y="80.50" width="7.00" height="9.00" fill="#ddd" stroke="#000" stroke-width="0.3"/>
+<polygon points="63.86,53.21 74.56,50.66 73.17,44.83 62.47,47.37" fill="#d5d9df" stroke="#000" stroke-width="0.3"/>
+<polygon points="66.26,46.47 69.38,45.73 68.34,41.35 65.22,42.09" fill="#555" stroke="#000" stroke-width="0.3"/>
+<polygon points="65.32,42.07 68.24,41.38 67.27,37.29 64.35,37.99" fill="#3d5bd9" stroke="#000" stroke-width="0.3"/>
+<polyline points="62.72,67.87 55.08,35.77 74.54,31.14 82.18,63.24" fill="none" stroke="#000" stroke-width="0.45"/>
+<polygon points="59.48,54.25 62.72,67.87 82.18,63.24 78.94,49.62" fill="#22222255" stroke="#000" stroke-width="0.2"/>
+<line x1="59.48" y1="54.25" x2="78.94" y2="49.62" stroke="#000" stroke-width="0.2" stroke-dasharray="1 1"/>
+<line x1="55.08" y1="35.77" x2="74.54" y2="31.14" stroke="#000" stroke-width="0.8"/>
+<line x1="65.81" y1="37.64" x2="75.00" y2="76.26" stroke="#1240e0" stroke-width="0.18" stroke-dasharray="3 1 1 1"/>
+<circle cx="75.00" cy="76.26" r="0.90" fill="#d23a2a" stroke="#000" stroke-width="0.2"/>
+<rect x="35.00" y="24.56" width="4.00" height="42.44" fill="#e6e8ec" stroke="#000" stroke-width="0.35"/>
+<rect x="35.00" y="24.56" width="40.21" height="4.00" fill="#e6e8ec" stroke="#000" stroke-width="0.35"/>
+<line x1="64.81" y1="33.45" x2="64.81" y2="28.56" stroke="#000" stroke-width="0.6"/>
+<rect x="58.81" y="28.56" width="12.00" height="1.20" fill="#bbb" stroke="#000" stroke-width="0.3"/>
+<line x1="45.00" y1="125.00" x2="45.00" y2="126.20" stroke="#000" stroke-width="0.15"/>
+<line x1="75.00" y1="125.00" x2="75.00" y2="126.20" stroke="#000" stroke-width="0.15"/>
+<line x1="45.00" y1="125.00" x2="75.00" y2="125.00" stroke="#000" stroke-width="0.18"/>
+<polygon points="45.00,125.00 47.00,125.60 47.00,124.40" fill="#000" stroke="#000" stroke-width="0.1"/>
+<polygon points="75.00,125.00 73.00,125.60 73.00,124.40" fill="#000" stroke="#000" stroke-width="0.1"/>
+<text x="60.00" y="126.20" font-size="2.3" text-anchor="middle" transform="rotate(0.00 60.00 126.20)">300 (다이 입구 ~ 검사점)</text>
+<line x1="75.00" y1="76.26" x2="75.00" y2="125.50" stroke="#000" stroke-width="0.12" stroke-dasharray="1 1"/>
+<line x1="45.00" y1="85.00" x2="45.00" y2="125.50" stroke="#000" stroke-width="0.12" stroke-dasharray="1 1"/>
+<line x1="75.00" y1="76.26" x2="72.28" y2="76.91" stroke="#000" stroke-width="0.15"/>
+<line x1="69.21" y1="51.94" x2="66.49" y2="52.59" stroke="#000" stroke-width="0.15"/>
+<line x1="71.11" y1="77.18" x2="65.32" y2="52.86" stroke="#000" stroke-width="0.18"/>
+<polygon points="71.11,77.18 71.23,75.10 70.06,75.38" fill="#000" stroke="#000" stroke-width="0.1"/>
+<polygon points="65.32,52.86 66.37,54.67 65.20,54.95" fill="#000" stroke="#000" stroke-width="0.1"/>
+<text x="69.38" y="64.75" font-size="2.3" text-anchor="middle" transform="rotate(76.61 69.38 64.75)">WD 250</text>
+<line x1="170.50" y1="190.00" x2="175.70" y2="190.00" stroke="#000" stroke-width="0.15"/>
+<line x1="170.50" y1="85.00" x2="175.70" y2="85.00" stroke="#000" stroke-width="0.15"/>
+<line x1="174.50" y1="190.00" x2="174.50" y2="85.00" stroke="#000" stroke-width="0.18"/>
+<polygon points="174.50,190.00 175.10,188.00 173.90,188.00" fill="#000" stroke="#000" stroke-width="0.1"/>
+<polygon points="174.50,85.00 175.10,87.00 173.90,87.00" fill="#000" stroke="#000" stroke-width="0.1"/>
+<text x="175.70" y="137.50" font-size="2.3" text-anchor="middle" transform="rotate(-90.00 175.70 137.50)">1050</text>
+<line x1="22.00" y1="190.00" x2="19.20" y2="190.00" stroke="#000" stroke-width="0.15"/>
+<line x1="22.00" y1="24.56" x2="19.20" y2="24.56" stroke="#000" stroke-width="0.15"/>
+<line x1="18.00" y1="190.00" x2="18.00" y2="24.56" stroke="#000" stroke-width="0.18"/>
+<polygon points="18.00,190.00 18.60,188.00 17.40,188.00" fill="#000" stroke="#000" stroke-width="0.1"/>
+<polygon points="18.00,24.56 18.60,26.56 17.40,26.56" fill="#000" stroke="#000" stroke-width="0.1"/>
+<text x="19.20" y="107.28" font-size="2.3" text-anchor="middle" transform="rotate(-90.00 19.20 107.28)">1654</text>
+<line x1="45.00" y1="132.00" x2="45.00" y2="133.20" stroke="#000" stroke-width="0.15"/>
+<line x1="147.50" y1="132.00" x2="147.50" y2="133.20" stroke="#000" stroke-width="0.15"/>
+<line x1="45.00" y1="132.00" x2="147.50" y2="132.00" stroke="#000" stroke-width="0.18"/>
+<polygon points="45.00,132.00 47.00,132.60 47.00,131.40" fill="#000" stroke="#000" stroke-width="0.1"/>
+<polygon points="147.50,132.00 145.50,132.60 145.50,131.40" fill="#000" stroke="#000" stroke-width="0.1"/>
+<text x="96.25" y="133.20" font-size="2.3" text-anchor="middle" transform="rotate(0.00 96.25 133.20)">1025 (팬 길이)</text>
+<text x="77.00" y="80.76" font-size="2.2" text-anchor="start" font-weight="400" fill="#000">R87 @검사점</text>
+<text x="78.52" y="43.55" font-size="2.2" text-anchor="start" font-weight="400" fill="#000">틸트 13.4° (소선면 수직)</text>
+<text x="82.92" y="62.04" font-size="2.2" text-anchor="start" font-weight="400" fill="#000">스커트 하단~소선 50 이상</text>
+<line x1="67.78" y1="39.43" x2="48.83" y2="31.09" stroke="#000" stroke-width="0.18"/>
+<circle cx="48.83" cy="31.09" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="48.83" y="32.04" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">1</text>
+<line x1="68.80" y1="43.30" x2="49.76" y2="34.98" stroke="#000" stroke-width="0.18"/>
+<circle cx="49.76" cy="34.98" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="49.76" y="35.93" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">2</text>
+<line x1="73.87" y1="47.75" x2="84.73" y2="52.36" stroke="#000" stroke-width="0.18"/>
+<circle cx="84.73" cy="52.36" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="84.73" y="53.31" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">4</text>
+<line x1="56.01" y1="39.66" x2="50.91" y2="39.85" stroke="#000" stroke-width="0.18"/>
+<circle cx="50.91" cy="39.85" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="50.91" y="40.80" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">7</text>
+<line x1="61.10" y1="61.06" x2="55.27" y2="62.45" stroke="#000" stroke-width="0.18"/>
+<circle cx="55.27" cy="62.45" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="55.27" y="63.40" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">9</text>
+<line x1="64.81" y1="29.16" x2="82.81" y2="34.56" stroke="#000" stroke-width="0.18"/>
+<circle cx="82.81" cy="34.56" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="82.81" y="35.51" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">10</text>
+<line x1="69.21" y1="25.56" x2="83.21" y2="17.56" stroke="#000" stroke-width="0.18"/>
+<circle cx="83.21" cy="17.56" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="83.21" y="18.51" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">11</text>
+<line x1="37.00" y1="25.56" x2="49.00" y2="16.56" stroke="#000" stroke-width="0.18"/>
+<circle cx="49.00" cy="16.56" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="49.00" y="17.51" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">12</text>
+<line x1="37.00" y1="55.00" x2="23.00" y2="55.00" stroke="#000" stroke-width="0.18"/>
+<circle cx="23.00" cy="55.00" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="23.00" y="55.95" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">13</text>
+<line x1="163.00" y1="85.00" x2="169.00" y2="71.00" stroke="#000" stroke-width="0.18"/>
+<circle cx="169.00" cy="71.00" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="169.00" y="71.95" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">14</text>
+<line x1="39.00" y1="75.00" x2="23.00" y2="81.00" stroke="#000" stroke-width="0.18"/>
+<circle cx="23.00" cy="81.00" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="23.00" y="81.95" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">16</text>
+<text x="222.00" y="18.00" font-size="3.4" text-anchor="start" font-weight="700" fill="#000">단면 A-A (S=1:5)</text>
+<line x1="232.00" y1="136.00" x2="292.00" y2="136.00" stroke="#000" stroke-width="0.15" stroke-dasharray="6 1.5 1 1.5"/>
+<line x1="262.00" y1="158.00" x2="262.00" y2="28.12" stroke="#000" stroke-width="0.15" stroke-dasharray="6 1.5 1 1.5"/>
+<circle cx="262.00" cy="136.00" r="17.48" fill="none" stroke="#888" stroke-width="0.15"/>
+<rect x="261.48" y="118.22" width="1.04" height="0.6" fill="#d23a2a" transform="rotate(0.0 262.00 118.52)"/>
+<rect x="255.50" y="119.27" width="1.04" height="0.6" fill="#999" transform="rotate(-20.0 256.02 119.57)"/>
+<rect x="250.24" y="122.31" width="1.04" height="0.6" fill="#999" transform="rotate(-40.0 250.76 122.61)"/>
+<rect x="246.34" y="126.96" width="1.04" height="0.6" fill="#999" transform="rotate(-60.0 246.86 127.26)"/>
+<rect x="244.26" y="132.66" width="1.04" height="0.6" fill="#999" transform="rotate(-80.0 244.78 132.96)"/>
+<rect x="244.26" y="138.74" width="1.04" height="0.6" fill="#999" transform="rotate(-100.0 244.78 139.04)"/>
+<rect x="246.34" y="144.44" width="1.04" height="0.6" fill="#999" transform="rotate(-120.0 246.86 144.74)"/>
+<rect x="250.24" y="149.09" width="1.04" height="0.6" fill="#999" transform="rotate(-140.0 250.76 149.39)"/>
+<rect x="255.50" y="152.13" width="1.04" height="0.6" fill="#999" transform="rotate(-160.0 256.02 152.43)"/>
+<rect x="261.48" y="153.18" width="1.04" height="0.6" fill="#999" transform="rotate(-180.0 262.00 153.48)"/>
+<rect x="267.46" y="152.13" width="1.04" height="0.6" fill="#999" transform="rotate(-200.0 267.98 152.43)"/>
+<rect x="272.72" y="149.09" width="1.04" height="0.6" fill="#999" transform="rotate(-220.0 273.24 149.39)"/>
+<rect x="276.62" y="144.44" width="1.04" height="0.6" fill="#999" transform="rotate(-240.0 277.14 144.74)"/>
+<rect x="278.70" y="138.74" width="1.04" height="0.6" fill="#999" transform="rotate(-260.0 279.22 139.04)"/>
+<rect x="278.70" y="132.66" width="1.04" height="0.6" fill="#999" transform="rotate(-280.0 279.22 132.96)"/>
+<rect x="276.62" y="126.96" width="1.04" height="0.6" fill="#999" transform="rotate(-300.0 277.14 127.26)"/>
+<rect x="272.72" y="122.31" width="1.04" height="0.6" fill="#999" transform="rotate(-320.0 273.24 122.61)"/>
+<rect x="267.46" y="119.27" width="1.04" height="0.6" fill="#999" transform="rotate(-340.0 267.98 119.57)"/>
+<rect x="251.00" y="56.52" width="22.00" height="12.00" fill="#d5d9df" stroke="#000" stroke-width="0.3"/>
+<rect x="258.80" y="47.52" width="6.40" height="9.00" fill="#555" stroke="#000" stroke-width="0.3"/>
+<rect x="259.00" y="39.12" width="6.00" height="8.40" fill="#3d5bd9" stroke="#000" stroke-width="0.3"/>
+<polyline points="242.00,96.52 242.00,30.52 282.00,30.52 282.00,96.52" fill="none" stroke="#000" stroke-width="0.45"/>
+<rect x="242.00" y="68.52" width="40.00" height="28.00" fill="#22222255" stroke="#000" stroke-width="0.2"/>
+<line x1="262.00" y1="68.52" x2="262.00" y2="118.52" stroke="#1240e0" stroke-width="0.18" stroke-dasharray="3 1 1 1"/>
+<line x1="258.30" y1="118.52" x2="262.00" y2="68.52" stroke="#1240e0" stroke-width="0.12"/>
+<line x1="265.70" y1="118.52" x2="262.00" y2="68.52" stroke="#1240e0" stroke-width="0.12"/>
+<line x1="242.00" y1="30.52" x2="242.00" y2="27.72" stroke="#000" stroke-width="0.15"/>
+<line x1="282.00" y1="30.52" x2="282.00" y2="27.72" stroke="#000" stroke-width="0.15"/>
+<line x1="242.00" y1="26.52" x2="282.00" y2="26.52" stroke="#000" stroke-width="0.18"/>
+<polygon points="242.00,26.52 244.00,27.12 244.00,25.92" fill="#000" stroke="#000" stroke-width="0.1"/>
+<polygon points="282.00,26.52 280.00,27.12 280.00,25.92" fill="#000" stroke="#000" stroke-width="0.1"/>
+<text x="262.00" y="27.72" font-size="2.3" text-anchor="middle" transform="rotate(0.00 262.00 27.72)">200 (후드)</text>
+<line x1="284.00" y1="118.52" x2="289.20" y2="118.52" stroke="#000" stroke-width="0.15"/>
+<line x1="284.00" y1="68.52" x2="289.20" y2="68.52" stroke="#000" stroke-width="0.15"/>
+<line x1="288.00" y1="118.52" x2="288.00" y2="68.52" stroke="#000" stroke-width="0.18"/>
+<polygon points="288.00,118.52 288.60,116.52 287.40,116.52" fill="#000" stroke="#000" stroke-width="0.1"/>
+<polygon points="288.00,68.52 288.60,70.52 287.40,70.52" fill="#000" stroke="#000" stroke-width="0.1"/>
+<text x="289.20" y="93.52" font-size="2.3" text-anchor="middle" transform="rotate(-90.00 289.20 93.52)">250</text>
+<line x1="240.00" y1="136.00" x2="237.20" y2="136.00" stroke="#000" stroke-width="0.15"/>
+<line x1="240.00" y1="118.52" x2="237.20" y2="118.52" stroke="#000" stroke-width="0.15"/>
+<line x1="236.00" y1="136.00" x2="236.00" y2="118.52" stroke="#000" stroke-width="0.18"/>
+<polygon points="236.00,136.00 236.60,134.00 235.40,134.00" fill="#000" stroke="#000" stroke-width="0.1"/>
+<polygon points="236.00,118.52 236.60,120.52 235.40,120.52" fill="#000" stroke="#000" stroke-width="0.1"/>
+<text x="237.20" y="127.26" font-size="2.3" text-anchor="middle" transform="rotate(-90.00 237.20 127.26)">R87</text>
+<text x="262.00" y="125.02" font-size="2.2" text-anchor="middle" font-weight="400" fill="#d23a2a">12시 트리거 위치</text>
+<text x="242.00" y="157.00" font-size="2.2" text-anchor="start" font-weight="400" fill="#000">보빈 18개 — 1회전 18장 촬영, 프레임 번호 = 보빈 번호</text>
+<text x="332.00" y="18.00" font-size="3.4" text-anchor="start" font-weight="700" fill="#000">상세 B 광학부 (S=1:5)</text>
+<rect x="340.00" y="28.00" width="40.00" height="0.60" fill="#222" stroke="#000" stroke-width="0.4"/>
+<rect x="340.00" y="28.00" width="0.60" height="66.00" fill="#222" stroke="#000" stroke-width="0.3"/>
+<rect x="379.40" y="28.00" width="0.60" height="66.00" fill="#222" stroke="#000" stroke-width="0.3"/>
+<rect x="340.60" y="28.60" width="38.80" height="37.40" fill="url(#flock)" stroke="none"/>
+<rect x="357.00" y="28.20" width="6.00" height="8.40" fill="#3d5bd9" stroke="#000" stroke-width="0.35"/>
+<rect x="356.80" y="36.60" width="6.40" height="8.40" fill="#555" stroke="#000" stroke-width="0.35"/>
+<rect x="356.40" y="45.00" width="7.20" height="1.20" fill="#9aa7ff" stroke="#000" stroke-width="0.3"/>
+<rect x="349.00" y="54.00" width="22.00" height="12.00" fill="#d5d9df" stroke="#000" stroke-width="0.35"/>
+<line x1="354.00" y1="65.00" x2="366.00" y2="55.00" stroke="#1240e0" stroke-width="0.4"/>
+<rect x="345.00" y="57.00" width="4.00" height="6.00" fill="#ff6b5a" stroke="#000" stroke-width="0.3"/>
+<rect x="350.00" y="65.80" width="20.00" height="0.90" fill="#bfe3ff" stroke="#000" stroke-width="0.3"/>
+<line x1="374.00" y1="67.60" x2="371.00" y2="66.40" stroke="#000" stroke-width="0.4"/>
+<circle cx="374.40" cy="67.60" r="1.20" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<rect x="340.00" y="66.00" width="0.60" height="28.00" fill="#111" stroke="#000" stroke-width="0.3"/>
+<rect x="379.40" y="66.00" width="0.60" height="28.00" fill="#111" stroke="#000" stroke-width="0.3"/>
+<polygon points="357.92,104.00 362.08,104.00 361.44,106.40 358.56,106.40" fill="#c9ced6" stroke="#000" stroke-width="0.3"/>
+<text x="360.00" y="108.00" font-size="2.0" text-anchor="middle" font-weight="400" fill="#000">TW 단면 (×4 확대)</text>
+<line x1="363.00" y1="32.00" x2="383.60" y2="32.00" stroke="#000" stroke-width="0.18"/>
+<circle cx="383.60" cy="32.00" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="383.60" y="32.95" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">1</text>
+<text x="387.00" y="32.90" font-size="2.1" text-anchor="start" font-weight="400" fill="#000">카메라</text>
+<line x1="363.20" y1="41.00" x2="383.60" y2="41.00" stroke="#000" stroke-width="0.18"/>
+<circle cx="383.60" cy="41.00" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="383.60" y="41.95" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">2</text>
+<text x="387.00" y="41.90" font-size="2.1" text-anchor="start" font-weight="400" fill="#000">렌즈 25mm</text>
+<line x1="363.60" y1="44.40" x2="383.60" y2="44.40" stroke="#000" stroke-width="0.18"/>
+<circle cx="383.60" cy="44.40" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="383.60" y="45.35" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">3</text>
+<text x="387.00" y="45.30" font-size="2.1" text-anchor="start" font-weight="400" fill="#000">PL + BP625 필터</text>
+<line x1="371.00" y1="60.00" x2="383.60" y2="60.00" stroke="#000" stroke-width="0.18"/>
+<circle cx="383.60" cy="60.00" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="383.60" y="60.95" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">4</text>
+<text x="387.00" y="60.90" font-size="2.1" text-anchor="start" font-weight="400" fill="#000">동축 조명</text>
+<line x1="370.00" y1="66.00" x2="383.60" y2="66.00" stroke="#000" stroke-width="0.18"/>
+<circle cx="383.60" cy="66.00" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="383.60" y="66.95" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">5</text>
+<text x="387.00" y="66.90" font-size="2.1" text-anchor="start" font-weight="400" fill="#000">AR 보호창</text>
+<line x1="374.40" y1="72.00" x2="383.60" y2="72.00" stroke="#000" stroke-width="0.18"/>
+<circle cx="383.60" cy="72.00" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="383.60" y="72.95" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">6</text>
+<text x="387.00" y="72.90" font-size="2.1" text-anchor="start" font-weight="400" fill="#000">에어퍼지</text>
+<line x1="340.60" y1="38.00" x2="334.40" y2="38.00" stroke="#000" stroke-width="0.18"/>
+<circle cx="334.40" cy="38.00" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="334.40" y="38.95" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">8</text>
+<text x="331.00" y="38.90" font-size="2.1" text-anchor="end" font-weight="400" fill="#000">흑색 플로킹</text>
+<line x1="340.00" y1="74.00" x2="334.40" y2="74.00" stroke="#000" stroke-width="0.18"/>
+<circle cx="334.40" cy="74.00" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="334.40" y="74.95" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">9</text>
+<text x="331.00" y="74.90" font-size="2.1" text-anchor="end" font-weight="400" fill="#000">흑막 스커트</text>
+<text x="15.00" y="204.00" font-size="3.4" text-anchor="start" font-weight="700" fill="#000">평면도 브래킷 (S=1:10)</text>
+<rect x="33.00" y="204.00" width="6.00" height="36.00" fill="#eef3ee" stroke="#555" stroke-width="0.25"/>
+<rect x="35.00" y="220.00" width="4.00" height="4.00" fill="#e6e8ec" stroke="#000" stroke-width="0.35"/>
+<rect x="35.00" y="220.00" width="42.00" height="4.00" fill="#e6e8ec" stroke="#000" stroke-width="0.35"/>
+<rect x="63.00" y="216.00" width="12.00" height="12.00" fill="#f3f4f6" stroke="#000" stroke-width="0.35"/>
+<rect x="64.00" y="217.55" width="10.00" height="0.9" rx="0.45" fill="none" stroke="#000" stroke-width="0.2"/>
+<rect x="64.00" y="225.55" width="10.00" height="0.9" rx="0.45" fill="none" stroke="#000" stroke-width="0.2"/>
+<rect x="59.00" y="212.00" width="20.00" height="20.00" fill="none" stroke="#555" stroke-width="0.2"/>
+<line x1="45.00" y1="207.00" x2="45.00" y2="237.00" stroke="#000" stroke-width="0.12" stroke-dasharray="1 1"/>
+<line x1="20.00" y1="222.00" x2="93.00" y2="222.00" stroke="#000" stroke-width="0.15" stroke-dasharray="6 1.5 1 1.5"/>
+<text x="90.00" y="221.00" font-size="2.2" text-anchor="start" font-weight="400" fill="#000">CL</text>
+<line x1="64.00" y1="229.00" x2="64.00" y2="230.20" stroke="#000" stroke-width="0.15"/>
+<line x1="74.00" y1="229.00" x2="74.00" y2="230.20" stroke="#000" stroke-width="0.15"/>
+<line x1="64.00" y1="229.00" x2="74.00" y2="229.00" stroke="#000" stroke-width="0.18"/>
+<polygon points="64.00,229.00 66.00,229.60 66.00,228.40" fill="#000" stroke="#000" stroke-width="0.1"/>
+<polygon points="74.00,229.00 72.00,229.60 72.00,228.40" fill="#000" stroke="#000" stroke-width="0.1"/>
+<text x="69.00" y="230.20" font-size="2.0" text-anchor="middle" transform="rotate(0.00 69.00 230.20)">X 슬라이드 ±50 (장공 100)</text>
+<text x="15.00" y="247.00" font-size="2.0" text-anchor="start" font-weight="400" fill="#000">가는 선: 후드 외곽 200×200 · 틸트 0~20° · 높이 ±50 (포스트 장공)</text>
+<line x1="69.00" y1="222.00" x2="79.00" y2="211.00" stroke="#000" stroke-width="0.18"/>
+<circle cx="79.00" cy="211.00" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="79.00" y="211.95" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">11</text>
+<line x1="50.00" y1="222.00" x2="50.00" y2="211.00" stroke="#000" stroke-width="0.18"/>
+<circle cx="50.00" cy="211.00" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="50.00" y="211.95" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">12</text>
+<line x1="37.00" y1="223.00" x2="27.00" y2="231.00" stroke="#000" stroke-width="0.18"/>
+<circle cx="27.00" cy="231.00" r="2.60" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="27.00" y="231.95" font-size="2.6" text-anchor="middle" font-weight="700" fill="#000">13</text>
+<text x="118.00" y="205.00" font-size="3.0" text-anchor="start" font-weight="700" fill="#000">주기</text>
+<text x="118.00" y="211.00" font-size="2.25" text-anchor="start" font-weight="400" fill="#000">1. 치수는 기존 보고서·현장 영상 기준 설계값. 설치 전 다이~Former 간격,</text>
+<text x="118.00" y="215.60" font-size="2.25" text-anchor="start" font-weight="400" fill="#000">   팬 외곽, 가드 위치 실측 후 확정할 것.</text>
+<text x="118.00" y="220.20" font-size="2.25" text-anchor="start" font-weight="400" fill="#000">2. 후드·스커트 하단은 회전 소선 외곽(최대 반경)에서 50mm 이상 이격.</text>
+<text x="118.00" y="224.80" font-size="2.25" text-anchor="start" font-weight="400" fill="#000">3. 브래킷은 고정부(다이 스탠드)에만 체결. 회전부·가드에 체결 금지.</text>
+<text x="118.00" y="229.40" font-size="2.25" text-anchor="start" font-weight="400" fill="#000">4. 흑막은 흑색 불투명·무광·난연 제품. 투명 착색·광택 제품 사용 금지.</text>
+<text x="118.00" y="234.00" font-size="2.25" text-anchor="start" font-weight="400" fill="#000">5. 조명은 엔코더 분주 트리거로 소선 12시 통과 시 10~20µs 발광.</text>
+<text x="118.00" y="238.60" font-size="2.25" text-anchor="start" font-weight="400" fill="#000">6. 렌즈 광축은 소선 윗면에 수직(틸트 13.4°, 케이지별 조정).</text>
+<text x="118.00" y="243.20" font-size="2.25" text-anchor="start" font-weight="400" fill="#000">7. 케이지 회전 중 모듈 조정 금지. 조정은 정지·잠금 후 실시.</text>
+<text x="222.00" y="164.00" font-size="3.0" text-anchor="start" font-weight="700" fill="#000">부품표 (1세트)</text>
+<rect x="222.00" y="166.00" width="188.00" height="73.80" fill="none" stroke="#000" stroke-width="0.35"/>
+<text x="223.50" y="169.60" font-size="2.4" text-anchor="start" font-weight="700" fill="#000">번호</text>
+<text x="232.50" y="169.60" font-size="2.4" text-anchor="start" font-weight="700" fill="#000">품명</text>
+<text x="265.50" y="169.60" font-size="2.4" text-anchor="start" font-weight="700" fill="#000">규격 / 재질</text>
+<text x="358.50" y="169.60" font-size="2.4" text-anchor="start" font-weight="700" fill="#000">수량</text>
+<text x="369.50" y="169.60" font-size="2.4" text-anchor="start" font-weight="700" fill="#000">비고</text>
+<line x1="222.00" y1="171.00" x2="410.00" y2="171.00" stroke="#000" stroke-width="0.3"/>
+<text x="227.50" y="174.10" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">1</text>
+<text x="232.50" y="174.10" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">카메라</text>
+<text x="265.50" y="174.10" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">GigE PoE 1.6MP 1440×1080 글로벌셔터, HW 트리거</text>
+<text x="362.50" y="174.10" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">1</text>
+<text x="369.50" y="174.10" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">구매</text>
+<line x1="222.00" y1="175.30" x2="410.00" y2="175.30" stroke="#000" stroke-width="0.1"/>
+<text x="227.50" y="178.40" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">2</text>
+<text x="232.50" y="178.40" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">렌즈</text>
+<text x="265.50" y="178.40" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">25mm C-마운트 F4~5.6, 잠금나사</text>
+<text x="362.50" y="178.40" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">1</text>
+<text x="369.50" y="178.40" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">구매</text>
+<line x1="222.00" y1="179.60" x2="410.00" y2="179.60" stroke="#000" stroke-width="0.1"/>
+<text x="227.50" y="182.70" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">3</text>
+<text x="232.50" y="182.70" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">필터</text>
+<text x="265.50" y="182.70" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">PL 필터 + 625nm 대역통과</text>
+<text x="362.50" y="182.70" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">1</text>
+<text x="369.50" y="182.70" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">구매</text>
+<line x1="222.00" y1="183.90" x2="410.00" y2="183.90" stroke="#000" stroke-width="0.1"/>
+<text x="227.50" y="187.00" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">4</text>
+<text x="232.50" y="187.00" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">동축 조명</text>
+<text x="265.50" y="187.00" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">발광면 100×100, 적색 625nm, 스트로브</text>
+<text x="362.50" y="187.00" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">1</text>
+<text x="369.50" y="187.00" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">구매</text>
+<line x1="222.00" y1="188.20" x2="410.00" y2="188.20" stroke="#000" stroke-width="0.1"/>
+<text x="227.50" y="191.30" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">5</text>
+<text x="232.50" y="191.30" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">보호창</text>
+<text x="265.50" y="191.30" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">AR 코팅 유리 t3, 110×110</text>
+<text x="362.50" y="191.30" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">1</text>
+<text x="369.50" y="191.30" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">구매</text>
+<line x1="222.00" y1="192.50" x2="410.00" y2="192.50" stroke="#000" stroke-width="0.1"/>
+<text x="227.50" y="195.60" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">6</text>
+<text x="232.50" y="195.60" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">에어퍼지 노즐</text>
+<text x="265.50" y="195.60" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">Φ6 원터치, 레귤레이터 포함</text>
+<text x="362.50" y="195.60" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">1</text>
+<text x="369.50" y="195.60" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">구매</text>
+<line x1="222.00" y1="196.80" x2="410.00" y2="196.80" stroke="#000" stroke-width="0.1"/>
+<text x="227.50" y="199.90" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">7</text>
+<text x="232.50" y="199.90" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">차광 후드</text>
+<text x="265.50" y="199.90" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">AL t3 200×200×190, 흑색 무광 아노다이징</text>
+<text x="362.50" y="199.90" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">1</text>
+<text x="369.50" y="199.90" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">가공</text>
+<line x1="222.00" y1="201.10" x2="410.00" y2="201.10" stroke="#000" stroke-width="0.1"/>
+<text x="227.50" y="204.20" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">8</text>
+<text x="232.50" y="204.20" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">흑색 플로킹 시트</text>
+<text x="265.50" y="204.20" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">후드 내면 전체, 반사율 약 1%</text>
+<text x="362.50" y="204.20" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">1</text>
+<text x="369.50" y="204.20" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">구매</text>
+<line x1="222.00" y1="205.40" x2="410.00" y2="205.40" stroke="#000" stroke-width="0.1"/>
+<text x="227.50" y="208.50" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">9</text>
+<text x="232.50" y="208.50" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">흑막 스커트</text>
+<text x="265.50" y="208.50" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">흑색 불투명 용접 차광막(난연 PVC, 무광) 4면</text>
+<text x="362.50" y="208.50" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">1</text>
+<text x="369.50" y="208.50" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">구매</text>
+<line x1="222.00" y1="209.70" x2="410.00" y2="209.70" stroke="#000" stroke-width="0.1"/>
+<text x="227.50" y="212.80" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">10</text>
+<text x="232.50" y="212.80" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">틸트 플레이트</text>
+<text x="265.50" y="212.80" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">AL t10, 0~20° 각도 눈금, M6 고정</text>
+<text x="362.50" y="212.80" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">1</text>
+<text x="369.50" y="212.80" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">가공</text>
+<line x1="222.00" y1="214.00" x2="410.00" y2="214.00" stroke="#000" stroke-width="0.1"/>
+<text x="227.50" y="217.10" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">11</text>
+<text x="232.50" y="217.10" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">X 슬라이드 플레이트</text>
+<text x="265.50" y="217.10" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">AL t10 120×120, 장공 100</text>
+<text x="362.50" y="217.10" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">1</text>
+<text x="369.50" y="217.10" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">가공</text>
+<line x1="222.00" y1="218.30" x2="410.00" y2="218.30" stroke="#000" stroke-width="0.1"/>
+<text x="227.50" y="221.40" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">12</text>
+<text x="232.50" y="221.40" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">수평 암</text>
+<text x="265.50" y="221.40" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">AL 프로파일 40×40 L≈420</text>
+<text x="362.50" y="221.40" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">1</text>
+<text x="369.50" y="221.40" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">구매</text>
+<line x1="222.00" y1="222.60" x2="410.00" y2="222.60" stroke="#000" stroke-width="0.1"/>
+<text x="227.50" y="225.70" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">13</text>
+<text x="232.50" y="225.70" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">수직 포스트</text>
+<text x="265.50" y="225.70" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">AL 프로파일 40×40 L≈600, 장공 ±50</text>
+<text x="362.50" y="225.70" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">1</text>
+<text x="369.50" y="225.70" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">구매</text>
+<line x1="222.00" y1="226.90" x2="410.00" y2="226.90" stroke="#000" stroke-width="0.1"/>
+<text x="227.50" y="230.00" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">14</text>
+<text x="232.50" y="230.00" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">엔코더</text>
+<text x="265.50" y="230.00" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">1024 P/R + Z, 커플링·브래킷</text>
+<text x="362.50" y="230.00" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">1</text>
+<text x="369.50" y="230.00" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">구매</text>
+<line x1="222.00" y1="231.20" x2="410.00" y2="231.20" stroke="#000" stroke-width="0.1"/>
+<text x="227.50" y="234.30" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">15</text>
+<text x="232.50" y="234.30" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">스트로브 컨트롤러·박스</text>
+<text x="265.50" y="234.30" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">펄스 10~20µs, 트리거 분주</text>
+<text x="362.50" y="234.30" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">1</text>
+<text x="369.50" y="234.30" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">구매</text>
+<line x1="222.00" y1="235.50" x2="410.00" y2="235.50" stroke="#000" stroke-width="0.1"/>
+<text x="227.50" y="238.60" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">16</text>
+<text x="232.50" y="238.60" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">다이 스탠드</text>
+<text x="265.50" y="238.60" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">기존 설비 (고정 볼트 M10 신규 탭)</text>
+<text x="362.50" y="238.60" font-size="2.15" text-anchor="middle" font-weight="400" fill="#000">1</text>
+<text x="369.50" y="238.60" font-size="2.15" text-anchor="start" font-weight="400" fill="#000">기존</text>
+<line x1="222.00" y1="239.80" x2="410.00" y2="239.80" stroke="#000" stroke-width="0.1"/>
+<line x1="231.00" y1="166.00" x2="231.00" y2="239.80" stroke="#000" stroke-width="0.15"/>
+<line x1="264.00" y1="166.00" x2="264.00" y2="239.80" stroke="#000" stroke-width="0.15"/>
+<line x1="357.00" y1="166.00" x2="357.00" y2="239.80" stroke="#000" stroke-width="0.15"/>
+<line x1="368.00" y1="166.00" x2="368.00" y2="239.80" stroke="#000" stroke-width="0.15"/>
+<rect x="222.00" y="252.00" width="188.00" height="35.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<line x1="222.00" y1="264.00" x2="410.00" y2="264.00" stroke="#000" stroke-width="0.3"/>
+<line x1="222.00" y1="276.00" x2="410.00" y2="276.00" stroke="#000" stroke-width="0.2"/>
+<line x1="282.00" y1="264.00" x2="282.00" y2="287.00" stroke="#000" stroke-width="0.2"/>
+<line x1="322.00" y1="264.00" x2="322.00" y2="287.00" stroke="#000" stroke-width="0.2"/>
+<line x1="362.00" y1="264.00" x2="362.00" y2="287.00" stroke="#000" stroke-width="0.2"/>
+<text x="226.00" y="257.50" font-size="3.6" text-anchor="start" font-weight="700" fill="#000">90B 연선기 TW 뒤집힘 비전검사 모듈 — 조립도</text>
+<text x="226.00" y="262.00" font-size="2.3" text-anchor="start" font-weight="400" fill="#000">설치 위치: 다이 입구 상류 300mm, 팬 12시 상부 (18·24·30 케이지 각 1세트)</text>
+<text x="224.00" y="268.00" font-size="2.0" text-anchor="start" font-weight="400" fill="#555">도번</text>
+<text x="224.00" y="273.50" font-size="2.8" text-anchor="start" font-weight="700" fill="#000">TWV-ASM-001</text>
+<text x="284.00" y="268.00" font-size="2.0" text-anchor="start" font-weight="400" fill="#555">개정</text>
+<text x="284.00" y="273.50" font-size="2.8" text-anchor="start" font-weight="700" fill="#000">A</text>
+<text x="324.00" y="268.00" font-size="2.0" text-anchor="start" font-weight="400" fill="#555">척도</text>
+<text x="324.00" y="273.50" font-size="2.8" text-anchor="start" font-weight="700" fill="#000">NTS (표기 척도)</text>
+<text x="364.00" y="268.00" font-size="2.0" text-anchor="start" font-weight="400" fill="#555">단위</text>
+<text x="364.00" y="273.50" font-size="2.8" text-anchor="start" font-weight="700" fill="#000">mm</text>
+<text x="224.00" y="280.00" font-size="2.0" text-anchor="start" font-weight="400" fill="#555">작성일</text>
+<text x="224.00" y="285.00" font-size="2.6" text-anchor="start" font-weight="400" fill="#000">2026-12-07</text>
+<text x="284.00" y="280.00" font-size="2.0" text-anchor="start" font-weight="400" fill="#555">작성</text>
+<text x="284.00" y="285.00" font-size="2.6" text-anchor="start" font-weight="400" fill="#000"></text>
+<text x="324.00" y="280.00" font-size="2.0" text-anchor="start" font-weight="400" fill="#555">검토</text>
+<text x="324.00" y="285.00" font-size="2.6" text-anchor="start" font-weight="400" fill="#000"></text>
+<text x="364.00" y="280.00" font-size="2.0" text-anchor="start" font-weight="400" fill="#555">승인</text>
+<text x="364.00" y="285.00" font-size="2.6" text-anchor="start" font-weight="400" fill="#000"></text>
+<line x1="218.00" y1="12.00" x2="218.00" y2="285.00" stroke="#999" stroke-width="0.2"/>
+<line x1="12.00" y1="198.00" x2="218.00" y2="198.00" stroke="#999" stroke-width="0.2"/></svg>

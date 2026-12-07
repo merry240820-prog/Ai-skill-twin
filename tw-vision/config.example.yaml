@@ -5,14 +5,8 @@ line:
 cameras:
 - id: CAM1
   source: '0'
-  angle_deg: 0
-- id: CAM2
-  source: '1'
-  angle_deg: 120
-- id: CAM3
-  source: '2'
-  angle_deg: 240
-mode: post_die
+  slot_offset: 0
+mode: fan_slot
 product:
   conductor_dia_mm: 30.0
   strands_outer: 18
@@ -22,6 +16,13 @@ geometry:
   roi: null
   px_per_mm: null
   flip_x: false
+fan_slot:
+  slots: 18
+  px_per_mm: null
+  width_nom_mm: 5.2
+  narrow_nom_mm: 3.6
+  roi: null
+  wire_vertical: false
 fan_line:
   p1: null
   p2: null
@@ -30,9 +31,11 @@ thresholds:
   edge_bump_mm: 0.3
   strand_width_dev: 0.08
   strand_contrast_z: 2.0
+  core_ratio_dev: 0.12
+  width_dev: 0.15
 decision:
-  window: 5
-  min_ng: 3
+  window: 3
+  min_ng: 2
 output:
   plc:
     enabled: false

@@ -12,12 +12,11 @@ DEFAULTS: dict = {
         "speed_mpm": 17.0,          # 작업 선속 (m/min)
     },
     "cameras": [
-        # 다이 출구 뒤 링 프레임에 120° 간격으로 3대 (station = 18/24/30 케이지 각 1세트)
-        {"id": "CAM1", "source": "0", "angle_deg": 0},
-        {"id": "CAM2", "source": "1", "angle_deg": 120},
-        {"id": "CAM3", "source": "2", "angle_deg": 240},
+        # 기본: 케이지(18/24/30)마다 1대, 다이–Former 사이 12시 위치 소선을 위에서 촬영
+        {"id": "CAM1", "source": "0", "slot_offset": 0},
     ],
-    "mode": "post_die",             # post_die: 다이 출구(고정 카메라) / fan_line: 다이 입구 팬(엔코더 동기)
+    "mode": "fan_slot",             # fan_slot: 다이–Former 사이 소선별(엔코더 트리거, 기본)
+                                    # post_die: 다이 출구 연선 / fan_line: 팬 측면 측정선(참고용)
     "product": {
         "conductor_dia_mm": 30.0,   # 검사 위치에서의 연선 외경
         "strands_outer": 18,        # 검사 층 소선 수
@@ -29,6 +28,14 @@ DEFAULTS: dict = {
         "px_per_mm": None,          # 셋업에서 자동 산출
         "flip_x": False,            # 영상 진행 방향 반대일 때
     },
+    "fan_slot": {
+        "slots": 18,                # 케이지 보빈(소선) 수 = 1회전당 트리거 수
+        "px_per_mm": None,          # 셋업에서 공칭 폭으로 산출
+        "width_nom_mm": 5.2,        # TW 바깥 넓은 면 폭 a
+        "narrow_nom_mm": 3.6,       # TW 안쪽 좁은 면 폭 b
+        "roi": None,
+        "wire_vertical": False,     # 영상에서 소선이 세로로 지나가면 True
+    },
     "fan_line": {
         "p1": None,                 # 다이 입구 팬을 가로지르는 측정선 [x, y]
         "p2": None,
@@ -38,10 +45,12 @@ DEFAULTS: dict = {
         "edge_bump_mm": 0.3,        # 외곽선 돌출
         "strand_width_dev": 0.08,   # 소선 폭 편차 (기준 폭 대비 비율)
         "strand_contrast_z": 2.0,   # 소선 밝기 이상 (z)
+        "core_ratio_dev": 0.12,     # fan_slot: 밝은 평면 폭/전체 폭 비율 편차 (뒤집힘)
+        "width_dev": 0.15,          # fan_slot: 전체 폭 편차 비율 (90° 꼬임)
     },
     "decision": {
-        "window": 5,                # 최근 N 프레임 중
-        "min_ng": 3,                # M 프레임 이상 NG면 알람
+        "window": 3,                # 최근 N 프레임(fan_slot: 같은 보빈 N회전) 중
+        "min_ng": 2,                # M 이상 NG면 알람
     },
     "output": {
         "plc": {"enabled": False, "host": "192.168.0.10", "port": 502, "unit": 1,

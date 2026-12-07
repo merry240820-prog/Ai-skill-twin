@@ -7,11 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 설비기술팀 검토 자료 — 정확하고 차분하게, 결론 먼저.
-   IDEA: 장비 데이터시트 한 장. 맨 위 코발트 타이틀 띠, 그 아래 실제 라인 위에 놓인 3D 프레임.
-   PICTURE: 다이 → 비전 링 프레임(카메라 3대, 확산 조명 터널) → 직진하는 연선, 뒤에서 도는 Former.
-   COLOUR and TYPE: 흰 바탕·검정 글자·코발트 #1240e0 띠, 옅은 #eef2ff 구역; 밤 #0a0d18. IBM Plex Sans KR + Noto Sans KR.
-   LAYOUT: 타이틀 띠 → 3D(좌) + 결론/계산값(우) → 단면 원리 → 치수·BOM·셋업 표. 600px 이하 한 줄로 쌓기. */
+/* VOICE: 설비기술 검토 자료 — 결론 먼저, 숫자는 정확하게.
+   IDEA: 장비 데이터시트. 코발트 타이틀 띠 아래, 실제 라인 위에 놓인 3D 검사 모듈.
+   PICTURE: 다이 ← 팬(회전 소선) ← Former. 팬 12시 위에 흑색 차광 후드 + 동축 조명 + 카메라, 빨간 소선(뒤집힘)이 지나가면 NG.
+   COLOUR and TYPE: 흰 바탕, 잉크 #0d1020, 코발트 #1240e0, 옅은 #eef2ff 구역, 밤 #0a0d18. IBM Plex Sans KR + Noto Sans KR.
+   LAYOUT: 띠 → 3D + 결론/계산 → 난반사 대책 그림 → 사양 제안 → 비용 비교 → 셋업·검증. 600px 이하 한 줄. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0d1020,#e7ebff);--mut:light-dark(#4a5068,#9aa3c7);--zone:light-dark(#eef2ff,#121a33);--line:light-dark(#d5dcf5,#24305a);--co:#1240e0;--co2:light-dark(#1240e0,#7d9bff);--ng:#d23a2a;--ok:#118a4e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -19,136 +19,127 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR"
 h1,h2,h3{font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
 .strip{background:var(--co);color:#fff;padding:14px max(5vw,16px);display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline}
 .strip h1{font-size:clamp(22px,3.2vw,34px)}.strip span{opacity:.85;font-size:14px}
-.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}.alt{background:var(--zone)}
 .wrap{max-width:1240px;margin:0 auto}
 .hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:stretch}
-.fig{position:relative;overflow:hidden;min-height:520px;background:var(--zone);border:1px solid var(--line)}
+.fig{position:relative;overflow:hidden;min-height:540px;background:var(--zone);border:1px solid var(--line)}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .lbl{position:absolute;left:0;top:0;font-size:12px;line-height:1.2;padding:3px 7px;background:light-dark(rgba(255,255,255,.92),rgba(10,13,24,.88));border:1px solid var(--line);white-space:nowrap;pointer-events:none;transform:translate(-50%,-140%)}
 .lbl.k{border-color:var(--co);color:var(--co2);font-weight:700}
+.stat{position:absolute;left:10px;top:10px;font:700 14px "Noto Sans KR";padding:6px 10px;color:#fff;background:var(--ok);transition:background .15s}
+.stat.ng{background:var(--ng)}
 .tools{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px}
-button,.seg label{font:500 14px "Noto Sans KR",sans-serif;min-height:40px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button{font:500 14px "Noto Sans KR",sans-serif;min-height:40px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:var(--co);color:#fff;border-color:var(--co)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--co2);outline-offset:2px}
 .side{display:flex;flex-direction:column;gap:14px}
-.verdict{border-left:0;background:var(--zone);padding:16px 18px}
-.verdict h2{font-size:24px;margin-bottom:8px}.verdict p{margin:6px 0}
-.ctrl{display:grid;grid-template-columns:auto minmax(0,1fr) 64px;gap:8px 10px;align-items:center;font-size:14px}
+.verdict{background:var(--zone);padding:16px 18px}.verdict h2{font-size:24px;margin-bottom:8px}.verdict p{margin:6px 0}
+.ctrl{display:grid;grid-template-columns:auto minmax(0,1fr) 70px;gap:8px 10px;align-items:center;font-size:14px}
 .ctrl input[type=range]{width:100%;accent-color:var(--co);height:32px}
 .ctrl output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.seg{grid-column:span 2;display:flex;gap:6px;flex-wrap:wrap}
 .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--line);font-size:14px}
 .kv div{padding:7px 0;border-bottom:1px solid var(--line)}.kv div:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
-h2.sec{font-size:clamp(22px,2.6vw,30px);margin-bottom:6px}.lead{color:var(--mut);margin:0 0 16px;max-width:70ch}
+h2.sec{font-size:clamp(22px,2.6vw,30px);margin-bottom:6px}.lead{color:var(--mut);margin:0 0 16px;max-width:75ch}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
-.panel{border-top:3px solid var(--co);padding-top:10px}
-.panel h3{font-size:18px;margin-bottom:6px}
-.sx{width:100%;height:auto;max-height:360px;display:block}
+.panel{border-top:3px solid var(--co);padding-top:10px}.panel h3{font-size:18px;margin-bottom:6px}
+.sx{width:100%;height:auto;display:block}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:var(--zone);font-weight:600}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-pre{background:var(--zone);padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.5;margin:0}
+th{background:var(--zone);font-weight:600}.alt th{background:var(--bg)}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+pre{background:var(--zone);padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.5;margin:0}.alt pre{background:var(--bg)}
 .copy{float:right;min-height:32px;font-size:13px}
 ol li,ul li{margin:4px 0}.note{font-size:13px;color:var(--mut)}
 .tag{display:inline-block;font-size:12px;padding:1px 8px;border:1px solid currentColor;margin-right:6px}
-.ok{color:var(--ok)}.ng{color:var(--ng)}
-.scroll{overflow-x:auto}
-@media(max-width:900px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.fig{min-height:420px}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}.fig{min-height:380px}.lbl{font-size:11px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.ok{color:var(--ok)}.ng{color:var(--ng)}.scroll{overflow-x:auto}
+@media(max-width:900px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.fig{min-height:430px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}.fig{min-height:400px}.lbl{font-size:11px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="strip"><h1>90B 연선기 TW 뒤집힘 비전검사 — 프레임 3D</h1><span>다이 출구 고정 카메라 방식 · 분할형 링 프레임</span></header>
+<header class="strip"><h1>90B 연선기 TW 뒤집힘 비전검사 — 다이·Former 사이 설치안</h1><span>연선 전 검출 · 소선(보빈)별 판정 · 흑색 차광 후드</span></header>
 
 <section class="band"><div class="wrap hero">
-  <div class="fig" id="fig" aria-label="비전 프레임 3D 모델 (드래그로 회전, 두 손가락으로 확대)">
-    <canvas id="cv"></canvas>
-    <div id="labels"></div>
+  <div class="fig" id="fig" aria-label="검사 모듈 3D 모델 (드래그로 회전, 두 손가락으로 확대)">
+    <canvas id="cv"></canvas><div id="labels"></div>
+    <div class="stat" id="stat" aria-live="off">검사 중 · 정상</div>
     <div class="tools" role="toolbar" aria-label="보기">
       <button data-view="iso" aria-pressed="true">전체</button>
       <button data-view="axial" aria-pressed="false">축 방향</button>
       <button data-view="side" aria-pressed="false">측면</button>
       <button id="bSpin" aria-pressed="true">회전 동작</button>
-      <button id="bOpen" aria-pressed="false">링 분할(설치)</button>
-      <button id="bCover" aria-pressed="false">커버</button>
+      <button id="bCurt" aria-pressed="true">흑막</button>
     </div>
   </div>
   <div class="side">
     <div class="verdict">
-      <h2>회전 설비라도 뒤집힘 검출 가능합니다</h2>
-      <p><b>카메라를 돌리지 않습니다.</b> 케이지·Former는 돌지만 다이를 나온 연선은 회전하지 않고 직진만 합니다. 다이 바로 뒤에 고정 카메라를 두면 나선 무늬가 흘러가는 정지 영상이 됩니다.</p>
-      <p>뒤집힌 TW는 ① 외곽선이 솟고 ② 소선 간격이 틀어지고 ③ 보이는 면 폭·반사가 달라집니다. 나선을 따라 뒤집힌 소선이 반 피치마다 외곽선을 지나가므로 <b>카메라 1대로도 반 피치 안에</b> 검출되고, 3대(120°)면 매 프레임 360° 전체를 봅니다.</p>
+      <h2>연선되기 전, 다이 앞에서 소선마다 검사합니다</h2>
+      <p>카메라는 고정하고 케이지 엔코더로 <b>소선이 12시에 올 때마다 1장</b>씩 찍습니다. 1회전에 모든 보빈을 한 번씩 보고, <b>몇 번 보빈이 뒤집혔는지</b>까지 알려줍니다.</p>
+      <p>정상 TW는 넓은 바깥 면이 통째로 밝고, 뒤집힌 TW는 좁은 면만 밝고 양쪽 경사면이 어둡습니다. 동축 조명과 <b>흑색 무광 차광 후드</b>로 알루미늄 난반사를 막아 이 차이를 크게 만듭니다.</p>
     </div>
     <div class="ctrl">
-      <label for="dia">연선 외경</label><input id="dia" type="range" min="15" max="45" step="1" value="30"><output id="oDia">30 mm</output>
-      <label for="wd">작동 거리</label><input id="wd" type="range" min="150" max="300" step="10" value="200"><output id="oWd">200 mm</output>
-      <label for="lay">꼬임 피치</label><input id="lay" type="range" min="250" max="450" step="10" value="330"><output id="oLay">330 mm</output>
+      <span>케이지</span><div class="seg" role="group" aria-label="케이지">
+        <button data-c="18" aria-pressed="true">18 (75RPM)</button><button data-c="24" aria-pressed="false">24 (67RPM)</button><button data-c="30" aria-pressed="false">30 (57RPM)</button></div>
+      <label for="di">다이 앞 거리</label><input id="di" type="range" min="200" max="600" step="10" value="300"><output id="oDi">300 mm</output>
+      <label for="wd">작동 거리</label><input id="wd" type="range" min="200" max="350" step="10" value="250"><output id="oWd">250 mm</output>
       <label for="spd">선속</label><input id="spd" type="range" min="10" max="25" step="1" value="17"><output id="oSpd">17 mpm</output>
-      <span>카메라 수</span><div style="grid-column:span 2;display:flex;gap:6px" role="group" aria-label="카메라 수">
-        <button data-n="1" aria-pressed="false">1대</button><button data-n="2" aria-pressed="false">2대</button><button data-n="3" aria-pressed="true">3대</button></div>
     </div>
     <div class="kv" id="calc"></div>
   </div>
 </div></section>
 
-<section class="band" style="background:var(--zone)"><div class="wrap grid2">
+<section class="band alt"><div class="wrap grid2">
   <div>
-    <h2 class="sec">검사 원리 — 단면에서 본 시야</h2>
-    <p class="lead">카메라마다 정면 ±60°는 소선 면(폭·반사)을, 양쪽 가장자리(±90°)는 외곽선 돌출을 봅니다. 뒤집힌 소선은 나선을 따라 둘레를 돌기 때문에 결국 어느 카메라의 영역에든 들어옵니다.</p>
-    <svg class="sx" id="sx" viewBox="-200 -200 400 400" role="img" aria-label="단면 시야 다이어그램"></svg>
+    <h2 class="sec">난반사 대책 — 알루미늄은 거울처럼 주변을 비춘다</h2>
+    <p class="lead">동축 조명은 카메라와 같은 축으로 빛을 내려 보냅니다. 카메라를 정면으로 보는 평면만 빛을 되돌려 밝고, 기울어진 경사면은 주변을 비춥니다. 주변을 흑색 무광으로 감싸면 경사면은 검게 찍힙니다. 공장 조명·노란 가드·옆 소선의 반짝임도 같이 막힙니다.</p>
+    <svg class="sx" id="opt" viewBox="0 0 560 300" role="img" aria-label="정상과 뒤집힘 소선의 동축 조명 반사 비교"></svg>
   </div>
   <div>
-    <h2 class="sec">왜 다이 입구(팬)가 아니라 출구인가</h2>
-    <table class="stack"><thead><tr><th>항목</th><th>다이 출구 (권장)</th><th>다이 입구 팬 구간</th></tr></thead><tbody>
-      <tr><td>대상 움직임</td><td>직진만 (17mpm = 0.28 m/s)</td><td>회전 + 직진 (75RPM, 반경 150mm에서 1.2 m/s)</td></tr>
-      <tr><td>카메라 트리거</td><td>프리런, 노출 100µs</td><td>케이지 엔코더 동기 + 스트로브, 노출 50µs 이하</td></tr>
-      <tr><td>소선 겹침</td><td>없음 (외층 표면)</td><td>앞뒤 소선이 겹쳐 보임</td></tr>
-      <tr><td>보유 영상 시험</td><td>실제 영상 없음 (합성 영상 검증)</td><td>소선 18본 중 3~8본만 분리됨</td></tr>
-      <tr><td>설치</td><td>분할 링이라 라인 정지 1회로 장착</td><td>회전체 가드 안쪽, 공간 협소</td></tr>
+    <h2 class="sec">차광 재질 제안</h2>
+    <table class="stack"><thead><tr><th>위치</th><th>재질</th><th>이유</th></tr></thead><tbody>
+      <tr><td>후드 내부·렌즈 주변</td><td>흑색 플로킹(벨벳) 시트, 반사율 1% 내외</td><td>렌즈 바로 앞 반사광 제거. 접착식, 교체 쉬움</td></tr>
+      <tr><td>후드·브래킷 본체</td><td>AL 흑색 무광 아노다이징 (또는 흑색 무광 분체도장)</td><td>금속 광택 제거, 유분 세척 가능</td></tr>
+      <tr><td>후드 하부 스커트</td><td>흑색 불투명 용접 차광막 (난연 PVC, 엠보 무광)</td><td>공장 조명·주변 반사 차단. 유연해서 소선 접촉 시 손상 없음</td></tr>
+      <tr><td>렌즈 앞</td><td>AR 코팅 보호창 + 625nm 대역통과 필터 + PL 필터(미세 조정)</td><td>분진·유분 보호, 주변 백색광 차단, 잔여 반사 조정</td></tr>
     </tbody></table>
-    <p class="note">회전하는 카메라(케이지에 장착)는 슬립링·무선 전송·밸런싱·원심력 대책이 필요하고 얻는 이점이 없어 제외했습니다.</p>
+    <p class="note">용접 차광막은 투명 적색·녹색 제품이 많습니다. 반드시 <b>흑색 불투명·무광</b> 제품으로 지정하십시오. 광택 PVC는 그 자체가 반사원이 됩니다. 스커트 하단은 회전 소선 외곽에서 50mm 이상 띄웁니다.</p>
   </div>
 </div></section>
 
 <section class="band"><div class="wrap">
-  <h2 class="sec">프레임 사양과 부품</h2>
-  <p class="lead">위치(18·24·30 케이지 출구)마다 1세트입니다. 요청 수량대로 위치당 카메라 1대(총 3대)로 시작해도 같은 링에 2·3번 카메라를 나중에 추가할 수 있습니다.</p>
-  <div class="grid2">
-    <div class="panel"><h3>주요 치수 (기본값)</h3>
-      <table class="stack"><thead><tr><th>부위</th><th>사양</th></tr></thead><tbody id="dims"></tbody></table>
-    </div>
-    <div class="panel"><h3>부품 목록 (1세트, 카메라 3대 기준)</h3>
-      <div class="scroll"><table><thead><tr><th>부품</th><th>사양</th><th class="n">수량</th></tr></thead><tbody id="bom"></tbody></table></div>
-      <p class="note">카메라·렌즈는 GigE Vision 지원 범용 제품이면 됩니다. 특정 제조사 전용 소프트웨어가 필요 없습니다.</p>
-    </div>
-  </div>
+  <h2 class="sec">장비 사양 제안 (케이지 1개당)</h2>
+  <p class="lead">18·24·30 케이지에 1세트씩, 검사 PC 1대가 3세트를 처리합니다. 90° 꼬임까지 확실히 보려면 3시 방향 카메라를 추가할 수 있습니다(옵션).</p>
+  <div class="scroll"><table><thead><tr><th>구성</th><th>권장 사양</th><th>대안 / 비고</th><th class="n">수량</th></tr></thead><tbody id="spec"></tbody></table></div>
 </div></section>
 
-<section class="band" style="background:var(--zone)"><div class="wrap grid2">
+<section class="band alt"><div class="wrap grid2">
   <div>
-    <h2 class="sec">프로그램 셋업</h2>
-    <p class="lead">저장소 <code>tw-vision/</code> 폴더. 검사 PC에서 아래 순서로 실행합니다.</p>
-    <button class="copy" data-copy="cmd">복사</button>
-<pre id="cmd">cd tw-vision
-./setup.sh            # Windows: setup.bat
-#  1) 패키지 설치
-#  2) 자체 시험: 합성 영상으로 양품 무알람 / 뒤집힘 검출 확인
-#  3) 셋업 마법사 (양품 생산 중 실행)
-#     외경·소선 수·피치 입력 → 카메라별 기울기·배율 자동 보정
-#     → 꼬임 방향/피치 추정 → 양품 학습으로 임계값 자동 설정
-python -m twvision run -c config.yaml --show   # 검사 시작</pre>
+    <h2 class="sec">기존 검토 업체안과 비교</h2>
+    <table class="stack"><thead><tr><th>안</th><th>3대 비용</th><th>결과</th></tr></thead><tbody>
+      <tr><td>코그넥스 IS2802M</td><td class="n">4,080만원</td><td>인라인 검출 실패</td></tr>
+      <tr><td>키엔스 VS-L (AI)</td><td class="n">3억원</td><td>검출 가능성 확인, 과도한 비용</td></tr>
+      <tr><td>프로센 RF627</td><td class="n">1억 4,400만원</td><td>회전 조건 성능 불확실</td></tr>
+      <tr><td><b>본 제안 (범용 카메라 + 자체 프로그램)</b></td><td class="n">약 2,500~4,000만원</td><td>합성 영상 검증, 현장 검증 필요</td></tr>
+    </tbody></table>
+    <p class="note">업체안 금액은 기존 보고서(90B 비전검출기 테스트 진행사항) 기준. 본 제안 금액은 부품 시장가 기준 개략 추정이며 견적 전입니다.</p>
   </div>
   <div>
-    <h2 class="sec">판정과 출력</h2>
+    <h2 class="sec">프로그램과 판정</h2>
+    <button class="copy" data-copy="cmd">복사</button>
+<pre id="cmd">cd tw-vision
+./setup.sh          # Windows: setup.bat
+#  1) 설치  2) 자체 시험(합성 영상)  3) 셋업 마법사
+#  셋업: 보빈 수·TW 폭(a, b) 입력 → 5회전 촬영
+#        → px/mm·ROI 자동 → 보빈별 기준값 학습
+python -m twvision run -c config.yaml --show</pre>
     <ol>
-      <li>프레임마다 외곽 돌출(mm), 소선 간격 편차, 소선 면 이상(z) 3가지를 계산</li>
-      <li>최근 5프레임 중 3프레임 이상 NG면 알람 (얼룩·진동 오검출 방지)</li>
-      <li>알람 시 PLC Modbus TCP 코일 ON → 설비 정지·경광등 (확인 전까지 유지)</li>
-      <li>모든 프레임 수치는 CSV, NG 프레임은 표시 이미지로 저장</li>
+      <li>트리거 1장마다 소선 전체 폭과 밝은 평면 폭을 잼</li>
+      <li>평면 비율이 기준보다 떨어지면 뒤집힘, 폭이 줄면 90° 꼬임</li>
+      <li>같은 보빈이 3회전 중 2회 NG → 알람 + 보빈 번호 → PLC 정지</li>
     </ol>
-    <p><span class="tag ok">합성 영상 검증</span>양품 180프레임 무알람, 뒤집힘 영상은 발생 후 2프레임(약 0.07초) 만에 알람.</p>
-    <p class="note">실제 불량 영상으로는 아직 검증하지 않았습니다. 셋업 후 실제 뒤집힘 샘플(또는 의도적으로 뒤집은 짧은 구간)로 검출을 반드시 확인하십시오.</p>
+    <p><span class="tag ok">합성 영상 검증</span>양품 144장 무알람. 7번 보빈 뒤집힘, 12번 보빈 꼬임 모두 2회전째에 보빈 번호까지 맞춰 알람.</p>
+    <p class="note">실제 영상 검증 전입니다. 엔코더 트리거 영상을 5회전 이상 찍어 셋업하고, 일부러 뒤집은 소선 1가닥으로 검출을 확인한 뒤 PLC 정지를 연결하십시오.</p>
   </div>
 </div></section>
 
@@ -156,176 +147,157 @@ python -m twvision run -c config.yaml --show   # 검사 시작</pre>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 {
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const P={dia:30,wd:200,lay:330,spd:17,n:3,H:1050,X:-380,spin:true,open:false,cover:false};
-const ANG={1:[90],2:[90,270],3:[90,210,330]};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RPM={18:75,24:67,30:57};
+const P={N:18,di:300,wd:250,spd:17,H:1050,spin:true,curt:true};
+const XD=-60,XF=965,R0=260,RD=16,LEN=XF-XD,BAD=6;     // 다이 입구 x, Former 면 x, 반경
+const rAt=d=>RD+(R0-RD)*d/LEN, ALPHA=Math.atan((R0-RD)/LEN);
+const SPEC=[["카메라","GigE PoE, 1.6MP 1440×1080 글로벌셔터(IMX273급), 200fps 이상, 하드웨어 트리거","2.3MP급도 가능",1],
+ ["렌즈","25mm C-마운트, F4~5.6, 작동거리 250mm에서 시야 약 50×37mm","고정 초점, 잠금나사",1],
+ ["조명","대형 동축 조명(발광면 100×100), 적색 625nm, 스트로브","준동축: 확산 바 조명 2개를 카메라 축 양옆 근접",1],
+ ["스트로브 컨트롤러","오버드라이브, 펄스 10~20µs, 트리거 입력·카메라 출력 동기","",1],
+ ["엔코더","케이지 축 1024~2048 P/R + Z 원점 펄스, 분주 카운터(보빈 수만큼)","간이안: 소선 통과 레이저 센서 + 원점 근접센서",1],
+ ["필터·보호창","625nm 대역통과 + PL 필터, AR 코팅 보호창, 에어퍼지","",1],
+ ["차광 후드","AL 흑색 아노다이징 박스 + 내부 흑색 플로킹 + 흑색 용접 차광막 스커트","",1],
+ ["브래킷","다이 스탠드 고정 40×40 프로파일 캔틸레버, X 슬라이드 ±100, 높이 ±50, 틸트 0~20°","회전 가드 바깥, 소선 외곽 이격 50mm 이상",1],
+ ["검사 PC","산업용 PC, PoE 4포트, 3세트 공용 (프로그램 tw-vision)","",0],
+ ["PLC 연동","Modbus TCP 코일 1점(정지) + 보빈 번호 레지스터","기존 PLC 사용",0]];
+$('#spec').innerHTML=SPEC.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]?'1':'3세트 공용'}</td></tr>`).join('');
 
-/* ---------- 계산값 ---------- */
 function calc(){
-  const fovAx=11.3*P.wd/16;                       // 1/1.2" 센서 11.3mm, 16mm 렌즈
-  const mmpx=fovAx/1920, v=P.spd/60*1000;          // mm/s
-  const blur=v*100e-6/mmpx;
-  const halfLay=P.lay/2, lat1=halfLay/v, fps=v/(fovAx*0.5);
-  const rows=[["축방향 시야 (16mm 렌즈)",fovAx.toFixed(0)+" mm"],["분해능",(mmpx*1000).toFixed(0)+" µm/px"],
-   ["노출 100µs 때 흔들림",blur.toFixed(2)+" px"],["필요 최소 촬영 속도",Math.max(5,Math.ceil(fps))+" fps"],
-   ["카메라 "+P.n+"대 둘레 커버",P.n===1?"면 120° + 외곽선":P.n===2?"면 240° + 외곽선":"360° 매 프레임"],
-   ["최대 검출 지연",P.n===3?"약 0.1초":(lat1).toFixed(1)+"초 ("+halfLay+" mm)"]];
+  const rpm=RPM[P.N],ri=rAt(P.di),vt=2*Math.PI*ri/1000*rpm/60;      // m/s
+  const fov=4.97*P.wd/25,umpx=fov/1440*1000;
+  const exp=0.5*umpx/1e6/vt*1e6;                                       // µs (0.5px 흔들림)
+  const pitch=2*Math.PI*ri/P.N,trig=P.N*rpm/60,vline=P.spd/60;         // m/s
+  const toDie=P.di/1000/vline,al=2*60/rpm;
+  const rows=[["검사 위치 소선 반경",ri.toFixed(0)+" mm"],["소선 간격 (중심)",pitch.toFixed(0)+" mm"],["소선 통과 속도",vt.toFixed(2)+" m/s"],
+   ["필요 노출 (흔들림 0.5px)","≤ "+Math.max(5,Math.floor(exp))+" µs"],["트리거 주기",trig.toFixed(1)+" 장/초"],["시야 / 분해능",fov.toFixed(0)+" mm / "+umpx.toFixed(0)+" µm/px"],
+   ["뒤집힘 평면 폭 차이",((5.2-3.6)*1000/umpx).toFixed(0)+" px"],["알람 (같은 보빈 2회 NG)",al.toFixed(1)+" 초, 연선 "+(al*vline).toFixed(2)+" m"],
+   ["검사 위치 → 다이",toDie.toFixed(1)+" 초"]];
   $('#calc').innerHTML=rows.map(r=>`<div>${r[0]}</div><div>${r[1]}</div>`).join('');
-  const D=[["링 플레이트","AL6061 10t, 외경 Ø620, 내경 Ø180, 상·하 2분할 + 힌지"],["설치 위치","다이 출구에서 "+(-P.X)+" mm 하류, 라인 높이 "+P.H+" mm"],
-   ["스탠드","알루미늄 프로파일 40×40, 폭 700 × 깊이 500 × 높이 1,400, 레벨링 풋 4개"],
-   ["카메라 브래킷","반경 방향 장공 ±30 mm, 틸트 ±5°, 위치 "+ANG[P.n].join("° / ")+"°"],
-   ["작동 거리","렌즈 앞면 ~ 연선 표면 "+P.wd+" mm"],["확산 조명 터널","Ø240 × 길이 120, 카메라 창 3개, 백색 LED 스트로브"],
-   ["에어 와이퍼","다이 쪽 150 mm, 링형 노즐 (유분·분진 제거)"],["보호 커버","PC 5t, 앞뒤 연선 통과 슬롯, 회전체 가드와 간섭 없음"]];
-  $('#dims').innerHTML=D.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
-  sx();
-}
-const BOM=[["산업용 카메라","GigE Vision, 2.3MP 1920×1200 글로벌셔터, 하드웨어 트리거 입력",3],["렌즈","16 mm C-마운트, 저왜곡",3],
- ["확산 조명 터널","백색 LED, 스트로브 컨트롤러 포함",1],["검사 PC","산업용, PoE 4포트 NIC, Win/Linux",1],["PLC 연동","Modbus TCP (기존 PLC) 또는 원격 I/O 1점",1],
- ["링 프레임·스탠드","AL 가공품 + 40×40 프로파일",1],["에어 와이퍼","링 노즐 + 레귤레이터",1],["엔코더 (팬 구간 옵션)","케이지 축 1024 P/R",0]];
-$('#bom').innerHTML=BOM.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]||"옵션"}</td></tr>`).join('');
-
-/* ---------- 단면 다이어그램 ---------- */
-function sx(){
-  const R=60, cam=150, s=[];
-  s.push(`<circle r="${R}" fill="#c9ced8" stroke="#6b7280"/>`);
-  for(let k=0;k<18;k++){const a=k/18*2*Math.PI;s.push(`<line x1="${(R-14)*Math.cos(a)}" y1="${(R-14)*Math.sin(a)}" x2="${R*Math.cos(a)}" y2="${R*Math.sin(a)}" stroke="#6b7280"/>`)}
-  const cols=["#1240e0","#0e9f6e","#d97706"];
-  ANG[P.n].forEach((d,i)=>{const a=-d*Math.PI/180,c=cols[i];
-    const arc=(r,a0,a1)=>{const x0=r*Math.cos(a0),y0=r*Math.sin(a0),x1=r*Math.cos(a1),y1=r*Math.sin(a1);return `M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}`};
-    s.push(`<path d="${arc(R+8+i*5,a-Math.PI/3,a+Math.PI/3)}" fill="none" stroke="${c}" stroke-width="5"/>`);
-    [Math.PI/2,-Math.PI/2].forEach(e=>{s.push(`<circle cx="${(R+3)*Math.cos(a+e)}" cy="${(R+3)*Math.sin(a+e)}" r="5" fill="none" stroke="${c}" stroke-width="2"/>`)});
-    const cx=cam*Math.cos(a),cy=cam*Math.sin(a);
-    s.push(`<line x1="${cx}" y1="${cy}" x2="${(R+40)*Math.cos(a-0.45)}" y2="${(R+40)*Math.sin(a-0.45)}" stroke="${c}" stroke-dasharray="4 4"/><line x1="${cx}" y1="${cy}" x2="${(R+40)*Math.cos(a+0.45)}" y2="${(R+40)*Math.sin(a+0.45)}" stroke="${c}" stroke-dasharray="4 4"/>`);
-    s.push(`<g transform="translate(${cx} ${cy}) rotate(${-d+90})"><rect x="-13" y="-16" width="26" height="32" fill="${c}"/></g>`);
-    const tx=(cam+30)*Math.cos(a),ty=(cam+30)*Math.sin(a);
-    s.push(`<text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="13" fill="currentColor">CAM${i+1}</text>`);
-  });
-  s.push(`<text x="0" y="5" text-anchor="middle" font-size="12" fill="#1f2937">연선 단면</text>`);
-  s.push(`<text x="-195" y="190" font-size="11" fill="currentColor">굵은 호: 소선 면 검사 ±60° · 원: 외곽선 돌출 검사</text>`);
-  $('#sx').innerHTML=s.join('');
 }
 
-/* ---------- 3D ---------- */
-const fig=$('#fig'), cv=$('#cv'), lblBox=$('#labels');
-if(!window.THREE){lblBox.innerHTML='<div class="lbl" style="left:50%;top:50%">3D 라이브러리를 불러오지 못했습니다</div>';calc()}
+/* 동축 조명 반사 그림 */
+(function opt(){
+  const s=[],ink='currentColor';
+  const panel=(ox,title,flip)=>{
+    s.push(`<rect x="${ox}" y="0" width="270" height="300" fill="#111" rx="4"/>`);
+    s.push(`<text x="${ox+135}" y="22" fill="#fff" font-size="14" text-anchor="middle">${title}</text>`);
+    s.push(`<rect x="${ox+110}" y="34" width="50" height="34" fill="#1240e0"/><text x="${ox+135}" y="56" fill="#fff" font-size="11" text-anchor="middle">카메라</text>`);
+    s.push(`<rect x="${ox+80}" y="76" width="110" height="20" fill="#9aa"/><line x1="${ox+80}" y1="96" x2="${ox+190}" y2="76" stroke="#fff"/><text x="${ox+200}" y="90" fill="#ccc" font-size="10">동축 조명</text>`);
+    const a=104,b=72,t=60,cx=ox+135,y0=220;
+    const top=flip?b:a,bot=flip?a:b;
+    s.push(`<polygon points="${cx-top/2},${y0} ${cx+top/2},${y0} ${cx+bot/2},${y0+t} ${cx-bot/2},${y0+t}" fill="#c9ced6" stroke="#fff"/>`);
+    // 평면 반사 (되돌아옴)
+    for(const dx of [-top/2+10,0,top/2-10]){s.push(`<line x1="${cx+dx}" y1="96" x2="${cx+dx}" y2="${y0}" stroke="#ffd54a" stroke-width="2"/>`)}
+    s.push(`<rect x="${cx-top/2}" y="${y0-6}" width="${top}" height="6" fill="#ffd54a"/>`);
+    if(flip){[-1,1].forEach(sg=>{const x=cx+sg*(b/2+16),y=y0+t*0.4;s.push(`<line x1="${x}" y1="96" x2="${x}" y2="${y}" stroke="#ffd54a" stroke-width="2"/><line x1="${x}" y1="${y}" x2="${x+sg*80}" y2="${y-90}" stroke="#ffd54a" stroke-width="2" stroke-dasharray="5 4"/>`)});
+      s.push(`<text x="${ox+135}" y="${y0+t+26}" fill="#ff8f80" font-size="12" text-anchor="middle">경사면 빛 → 흑막으로 빠짐 (검게)</text>`)}
+    else s.push(`<text x="${ox+135}" y="${y0+t+26}" fill="#8fe3b0" font-size="12" text-anchor="middle">넓은 면 전체가 밝음</text>`);
+    s.push(`<rect x="${ox+8}" y="110" width="14" height="150" fill="#222" stroke="#555"/><rect x="${ox+248}" y="110" width="14" height="150" fill="#222" stroke="#555"/>`);
+    s.push(`<text x="${ox+15}" y="105" fill="#aaa" font-size="10" text-anchor="middle">흑막</text>`);
+  };
+  panel(0,"정상 (넓은 면 a 위)",false);panel(290,"뒤집힘 (좁은 면 b 위)",true);
+  $('#opt').innerHTML=s.join('');
+})();
+
+const fig=$('#fig'),cv=$('#cv'),lblBox=$('#labels'),stat=$('#stat');
+if(!window.THREE){lblBox.innerHTML='<div class="lbl" style="left:50%;top:50%">3D 라이브러리를 불러오지 못했습니다</div>'}
 else{
-const css=getComputedStyle(document.documentElement);
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));
-const S=new THREE.Scene();
-const C=new THREE.PerspectiveCamera(35,1,5,30000);
-const O=new THREE.OrbitControls(C,cv);O.enableDamping=true;O.target.set(-250,900,0);
-S.add(new THREE.HemisphereLight(0xffffff,0x8090a0,0.75));
-const dl=new THREE.DirectionalLight(0xffffff,0.8);dl.position.set(-1500,3000,2000);S.add(dl);
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(35,1,5,30000),O=new THREE.OrbitControls(C,cv);O.enableDamping=true;
+S.add(new THREE.HemisphereLight(0xffffff,0x8090a0,.75));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(-1500,3000,2000);S.add(dl);
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.25,roughness:.6},o));
-const mAl=M(0xb8c0cc,{metalness:.6,roughness:.35}),mGreen=M(0x7fa58a),mBlue=M(0x2251c9),mDark=M(0x2a2f3a),mCo=M(0x1240e0),mCopper=M(0xb87a4b,{metalness:.7,roughness:.35}),mYel=M(0xf2c200);
+const mAl=M(0xc4ccd8,{metalness:.6,roughness:.35}),mGreen=M(0x7fa58a),mBlue=M(0x2251c9),mDark=M(0x2a2f3a),mCopper=M(0xb87a4b,{metalness:.7,roughness:.35}),mYel=M(0xf2c200),mBlack=M(0x15171c,{metalness:.1,roughness:.95}),mPro=M(0xc7ccd4,{metalness:.5,roughness:.4}),mRed=M(0xe03a2a,{metalness:.3,roughness:.4});
 const box=(w,h,d,m,x,y,z,p=S)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o};
 const cylX=(r,len,m,x,y,z,p=S,seg=40)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg),m);o.rotation.z=Math.PI/2;o.position.set(x,y,z);p.add(o);return o};
 const H=P.H;
-// 바닥
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(6000,3000),M(0x9aa1ab,{roughness:.95}));floor.rotation.x=-Math.PI/2;floor.position.set(0,0,0);S.add(floor);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(6000,3000),M(0x9aa1ab,{roughness:.95}));floor.rotation.x=-Math.PI/2;S.add(floor);
 const grid=new THREE.GridHelper(6000,30,0x7a828e,0x8a929e);grid.position.y=1;S.add(grid);
-// 다이 스탠드
-box(260,60,520,mGreen,0,30,0);box(160,H-80,200,mGreen,40,(H-80)/2+60,0);box(40,360,360,mGreen,-40,H,0);
-cylX(75,40,mBlue,-80,H,0);
-// 케이지 Former (회전) + 팬 소선
+// 다이 스탠드 + 다이
+box(260,60,520,mGreen,-120,30,0);box(160,H-80,200,mGreen,-100,(H-80)/2+60,0);box(40,360,360,mGreen,-120,H,0);cylX(70,40,mBlue,-80,H,0);
+// 연선 (다이 하류)
+cylX(16,1400,M(0x9aa3ad,{metalness:.7,roughness:.3}),-800,H,0);
+// Former + 팬 (회전)
 const rot=new THREE.Group();rot.position.set(1000,H,0);S.add(rot);
 cylX(340,70,mCopper,0,0,0,rot,64);cylX(90,90,mDark,0,0,0,rot);
-for(let k=0;k<30;k++){const a=k/30*Math.PI*2;cylX(14,80,mDark,0,Math.sin(a)*280,Math.cos(a)*280,rot,12)}
+for(let k=0;k<30;k++){const a=k/30*Math.PI*2;cylX(14,80,mDark,0,Math.sin(a)*290,Math.cos(a)*290,rot,12)}
 const fan=new THREE.Group();rot.add(fan);
-// 가드 (노란 아치)
+function buildFan(){while(fan.children.length)fan.remove(fan.children[0]);
+  for(let k=0;k<P.N;k++){const a=k/P.N*Math.PI*2+Math.PI/2;
+    const p0=new THREE.Vector3(XF-1000,Math.sin(a)*R0,Math.cos(a)*R0),p1=new THREE.Vector3(XD-1000,Math.sin(a)*RD,Math.cos(a)*RD);
+    const d=p1.clone().sub(p0),L=d.length(),w=new THREE.Mesh(new THREE.BoxGeometry(5.2,L,3.2),k===BAD?mRed:mAl);
+    w.position.copy(p0.clone().add(p1).multiplyScalar(.5));w.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
+    w.rotateY(Math.PI/2-a);fan.add(w)}}
 for(let k=0;k<3;k++){const t=new THREE.Mesh(new THREE.TorusGeometry(430+k*30,12,8,40,Math.PI),mYel);t.rotation.y=Math.PI/2;t.position.set(1000+k*90,H,0);S.add(t)}
 box(120,H-430,520,mGreen,1100,(H-430)/2,0);
-// 연선 (나선 텍스처)
-const tc=document.createElement('canvas');tc.width=512;tc.height=512;
-const tex=new THREE.CanvasTexture(tc);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
-const mCond=new THREE.MeshStandardMaterial({map:tex,metalness:.75,roughness:.3});
-function drawTex(){const g=tc.getContext('2d');g.fillStyle='#dfe4ea';g.fillRect(0,0,512,512);g.strokeStyle='#5b6573';g.lineWidth=5;
-  for(let k=-18;k<36;k++){const x=k/18*512;g.beginPath();g.moveTo(x,0);g.lineTo(x+512,512);g.stroke()}tex.needsUpdate=true}
-drawTex();
-let cond;
-function buildCond(){if(cond)S.remove(cond);cond=cylX(P.dia/2,1500,mCond,-830,H,0,S,48);tex.repeat.set(1,1500/P.lay)}
-function buildFan(){while(fan.children.length)fan.remove(fan.children[0]);
-  for(let k=0;k<18;k++){const a=k/18*Math.PI*2;const p0=new THREE.Vector3(-35,Math.sin(a)*260,Math.cos(a)*260);
-    const p1=new THREE.Vector3(-1000+60,Math.sin(a)*P.dia*.45,Math.cos(a)*P.dia*.45);
-    const d=p1.clone().sub(p0),L=d.length();const w=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,L,6),mAl);
-    w.position.copy(p0.clone().add(p1).multiplyScalar(.5));w.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());fan.add(w)}}
-// 비전 스테이션
-const st=new THREE.Group();st.position.set(P.X,0,0);S.add(st);
-const up=new THREE.Group(),dn=new THREE.Group();st.add(up,dn);
-const mPlate=M(0x6f86b8,{metalness:.35,roughness:.5});
-function halfRing(g,sgn){const sh=new THREE.Shape();const ro=310,ri=90;sh.absarc(0,0,ro,0,Math.PI,false);sh.lineTo(-ri,0);sh.absarc(0,0,ri,Math.PI,0,true);sh.lineTo(ro,0);
-  const geo=new THREE.ExtrudeGeometry(sh,{depth:10,bevelEnabled:false});const m=new THREE.Mesh(geo,mPlate);m.rotation.y=Math.PI/2;if(sgn<0)m.rotation.x=Math.PI;m.position.set(-5,H,0);g.add(m)}
-halfRing(up,1);halfRing(dn,-1);
-// 스탠드 (프로파일)
-const mPro=M(0xc7ccd4,{metalness:.5,roughness:.4});
-[-350,350].forEach(z=>{box(40,1400,40,mPro,0,700,z,st);box(500,40,40,mPro,0,20,z,st);box(40,40,330-40,mPro,0,H,z>0?z-165+20:z+165-20,st);
-  [-230,230].forEach(x=>{const f=new THREE.Mesh(new THREE.CylinderGeometry(25,25,14,16),mDark);f.position.set(x,7,z);st.add(f)})});
-box(40,40,740,mPro,0,1400,0,st);box(40,40,740,mPro,-230,20,0,st);box(40,40,740,mPro,230,20,0,st);
-// 확산 조명 터널
-const tun=new THREE.Mesh(new THREE.CylinderGeometry(120,120,120,48,1,true),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xbfd3ff,emissiveIntensity:.55,transparent:true,opacity:.45,side:THREE.DoubleSide}));
-tun.rotation.z=Math.PI/2;tun.position.set(-70,H,0);st.add(tun);
-// 에어 와이퍼
-const aw=new THREE.Mesh(new THREE.TorusGeometry(55,9,10,32),mAl);aw.rotation.y=Math.PI/2;aw.position.set(200,H,0);st.add(aw);
-// 커버
-const cov=box(360,720,720,new THREE.MeshStandardMaterial({color:0x9fc0ff,transparent:true,opacity:.18,depthWrite:false}),-60,H,0,st);
-// 제어반
-box(400,1100,300,M(0xe8eaef),-150,550,-760,st);box(300,8,10,mCo,-150,900,-608,st);
-// 엔코더 (옵션)
-const enc=cylX(40,60,M(0x444a55),1000,H-420,320);
-let cams=[],fovs=[];
-const mCam=M(0x1240e0,{metalness:.3,roughness:.45}),mLens=M(0x111318,{metalness:.6,roughness:.3});
-const mFov=new THREE.MeshBasicMaterial({color:0x1240e0,transparent:true,opacity:.12,depthWrite:false,side:THREE.DoubleSide});
-function buildCams(){[...cams,...fovs].forEach(o=>o.parent.remove(o));cams=[];fovs=[];
-  ANG[P.n].forEach(d=>{const a=d*Math.PI/180,g=Math.sin(a)>=0?up:dn;const dir=new THREE.Vector3(0,Math.sin(a),Math.cos(a));
-    const cam=new THREE.Group();const r0=P.dia/2+P.wd;
-    box(29,42,29,mCam,0,61,0,cam);                       // 카메라 바디
-    const lens=new THREE.Mesh(new THREE.CylinderGeometry(15,15,40,24),mLens);lens.position.set(0,20,0);cam.add(lens);
-    cam.position.set(-70,H,0).add(dir.clone().multiplyScalar(r0));
-    cam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
-    box(60,10,60,mAl,0,90,0,cam);                       // 장공 브래킷
-    g.add(cam);cams.push(cam);
-    const fx=11.3*P.wd/16/2,fz=P.dia*.6;
-    const geo=new THREE.BufferGeometry();const tip=new THREE.Vector3(0,0,0);
-    const ctr=dir.clone().multiplyScalar(-P.wd);const side=new THREE.Vector3(0,dir.z,-dir.y).multiplyScalar(fz);
-    const v=[tip,ctr.clone().add(new THREE.Vector3(fx,0,0)).add(side),ctr.clone().add(new THREE.Vector3(-fx,0,0)).add(side),ctr.clone().add(new THREE.Vector3(-fx,0,0)).sub(side),ctr.clone().add(new THREE.Vector3(fx,0,0)).sub(side)];
-    const idx=[0,1,2,0,2,3,0,3,4,0,4,1];geo.setAttribute('position',new THREE.Float32BufferAttribute(v.flatMap(p=>[p.x,p.y,p.z]),3));geo.setIndex(idx);
-    const f=new THREE.Mesh(geo,mFov);f.position.copy(cam.position);g.add(f);fovs.push(f)});
-  setLabels()}
-// 라벨
+// 엔코더
+const enc=cylX(45,70,M(0x444a55),1110,H,0);box(60,60,60,M(0x444a55),1170,H,0);
+// 검사 모듈
+const mod=new THREE.Group();S.add(mod);
+const curtM=new THREE.MeshStandardMaterial({color:0x0c0d10,roughness:1,metalness:0,transparent:true,opacity:.82,side:THREE.DoubleSide});
+let curt=[];
+function buildMod(){while(mod.children.length)mod.remove(mod.children[0]);curt=[];
+  const xi=XD+P.di,ri=rAt(P.di);
+  const n=new THREE.Vector3(-Math.sin(ALPHA),Math.cos(ALPHA),0);   // 소선 윗면 법선
+  const pw=new THREE.Vector3(xi,H+ri,0);
+  const head=new THREE.Group();head.position.copy(pw.clone().add(n.clone().multiplyScalar(P.wd)));head.rotation.z=ALPHA;mod.add(head);
+  // 광학 스택 (head 로컬: +y = 소선에서 멀어지는 방향)
+  box(110,60,110,M(0xb9c0c9),0,30,0,head);                         // 동축 조명
+  box(100,3,100,M(0x9fd0ff,{transparent:true,opacity:.6}),0,0,0,head); // 보호창
+  const lens=new THREE.Mesh(new THREE.CylinderGeometry(16,16,45,24),M(0x111318,{metalness:.6}));lens.position.y=82;head.add(lens);
+  box(29,42,29,M(0x1240e0),0,126,0,head);                          // 카메라
+  // 흑색 후드 (상판 + 4면)
+  box(200,6,200,mBlack,0,190,0,head);
+  [[0,100,98,200,190,6],[0,100,-98,200,190,6],[98,100,0,6,190,200],[-98,100,0,6,190,200]].forEach(b=>box(b[3],b[4],b[5],mBlack,b[0],b[1],b[2],head));
+  // 흑막 스커트 (후드 아래로, 소선 외곽 50mm 위까지)
+  const sk=Math.max(40,P.wd-60-50);
+  [[0,-sk/2+5,100,200,sk,2],[0,-sk/2+5,-100,200,sk,2],[100,-sk/2+5,0,2,sk,200],[-100,-sk/2+5,0,2,sk,200]].forEach(b=>{const m=box(b[3],b[4],b[5],curtM,b[0],b[1],b[2],head);curt.push(m)});
+  // 시야
+  const fx=4.97*P.wd/25/2,fz=fx*0.75;const geo=new THREE.BufferGeometry();
+  const v=[[0,0,0],[fx,-P.wd,fz],[-fx,-P.wd,fz],[-fx,-P.wd,-fz],[fx,-P.wd,-fz]];geo.setAttribute('position',new THREE.Float32BufferAttribute(v.flat(),3));geo.setIndex([0,1,2,0,2,3,0,3,4,0,4,1]);
+  head.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x1240e0,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide})));
+  // 브래킷: 다이 스탠드 → 수직 기둥 → 수평 암 → 틸트 플레이트
+  const topY=head.position.y+230;
+  box(40,topY-(H+180),40,mPro,-120,(topY+H+180)/2,0,mod);
+  box(xi+120+40,40,40,mPro,(xi-120)/2,topY,0,mod);
+  box(120,12,120,mAl,head.position.x,topY-26,0,mod);
+  box(30,topY-26-(head.position.y+190),30,mAl,head.position.x,(topY-26+head.position.y+190)/2,0,mod);
+  setLabels(xi,ri,head.position.clone());
+}
 let L=[];
-function setLabels(){L=[["비전 링 프레임",new THREE.Vector3(P.X,H+230,330),1],["Former (회전)",new THREE.Vector3(1000,H+380,0)],["다이",new THREE.Vector3(-80,H+110,0)],["확산 조명 터널",new THREE.Vector3(P.X-70,H-140,120)],["에어 와이퍼",new THREE.Vector3(P.X+200,H+80,0)],
-  ["제어반 (PC·PLC I/O)",new THREE.Vector3(P.X-150,1130,-760)],["← 연선 진행",new THREE.Vector3(-1300,H+60,0)],["엔코더 (옵션)",new THREE.Vector3(1000,H-470,320)]];
-  ANG[P.n].forEach((d,i)=>{const a=d*Math.PI/180;L.unshift(["CAM"+(i+1),new THREE.Vector3(P.X-70,H+Math.sin(a)*(P.dia/2+P.wd+90),Math.cos(a)*(P.dia/2+P.wd+90)),1])});
-  lblBox.innerHTML=L.map((l,i)=>`<div class="lbl${l[2]?' k':''}" id="l${i}"></div>`).join('');
-  L.forEach((l,i)=>{document.getElementById('l'+i).textContent=l[0]})}
-const views={iso:[[-2500,2100,2700],[150,850,0]],axial:[[-2300,H+260,0],[P.X,H,0]],side:[[200,H+250,3200],[200,H-100,0]]};
+function setLabels(xi,ri,hp){L=[["검사 모듈 (흑색 차광 후드)",new THREE.Vector3(hp.x,hp.y+230,0),1],["뒤집힌 소선 (예: 7번 보빈)",null,1],["다이",new THREE.Vector3(-80,H+120,0)],["Former (회전)",new THREE.Vector3(1000,H+390,0)],["엔코더 (케이지 축)",new THREE.Vector3(1170,H+60,0)],["흑막 스커트",new THREE.Vector3(hp.x,hp.y-60,110)],["브래킷 (다이 스탠드 고정)",new THREE.Vector3(-120,hp.y+120,0)]];
+  lblBox.innerHTML=L.map((l,i)=>`<div class="lbl${l[2]?' k':''}" id="l${i}"></div>`).join('');L.forEach((l,i)=>{document.getElementById('l'+i).textContent=l[0]})}
+const views={iso:[[-1500,2300,2600],[350,1000,0]],axial:[[-1700,H+900,0],[350,H+120,0]],side:[[300,H+300,2700],[350,H+100,0]]};
 function view(k){const v=views[k];C.position.set(...v[0]);O.target.set(...v[1]);O.update();$$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===k))}
 function size(){const w=fig.clientWidth,h=fig.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
 const ro=new ResizeObserver(size);ro.observe(fig);
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce)P.spin=false;$('#bSpin').setAttribute('aria-pressed',P.spin);
-let last=performance.now(),openT=0;
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){P.spin=false;$('#bSpin').setAttribute('aria-pressed','false')}
+let last=performance.now(),ngShown=false;
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
-  if(P.spin){rot.rotation.x+=dt*75/60*2*Math.PI*.25;tex.offset.y-=dt*P.spd/60*1000/P.lay*.25*2600/2600}
-  openT+=((P.open?1:0)-openT)*Math.min(1,dt*6);up.position.y=openT*170;dn.position.y=-openT*170;
-  cov.visible=P.cover;O.update();R.render(S,C);
+  if(P.spin)rot.rotation.x+=dt*RPM[P.N]/60*2*Math.PI*.2;
+  O.update();R.render(S,C);
+  // 빨간 소선이 12시를 지날 때 NG 표시
+  const ab=((BAD/P.N*2*Math.PI+Math.PI/2-rot.rotation.x)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+  const top=Math.abs(ab-Math.PI/2)<0.18;
+  if(top!==ngShown){ngShown=top;stat.classList.toggle('ng',top);stat.textContent=top?`NG · ${BAD+1}번 보빈 뒤집힘`:'검사 중 · 정상'}
   const w=fig.clientWidth,h=fig.clientHeight,placed=[];
-  L.forEach((l,i)=>{const p=l[1].clone();if(l[2]&&l[0].startsWith('CAM')){p.y+=(p.y>H?1:-1)*openT*170}else if(l[0]==='비전 링 프레임'){p.y+=openT*170}
-    p.project(C);const e=document.getElementById('l'+i);if(!e)return;const vis=p.z<1&&Math.abs(p.x)<1.05&&Math.abs(p.y)<1.05;
-    let x=(p.x+1)/2*w,y=(1-p.y)/2*h,ok=vis&&x>40&&x<w-40&&y>30&&y<h-60;
-    if(ok){const bw=e.offsetWidth||80,r=[x-bw/2,y-30,x+bw/2,y];for(const q of placed){if(r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]){ok=false;break}}if(ok)placed.push(r)}
+  const ri=rAt(P.di)*0.6;L[1][1]=new THREE.Vector3(XD+P.di*0.6,0,0).add(new THREE.Vector3(0,H+Math.sin(ab)*ri,Math.cos(ab)*ri));
+  L.forEach((l,i)=>{const e=document.getElementById('l'+i);if(!e)return;const p=l[1].clone().project(C);
+    let x=(p.x+1)/2*w,y=(1-p.y)/2*h,ok=p.z<1&&x>40&&x<w-40&&y>60&&y<h-60;
+    if(ok){const bw=e.offsetWidth||90,r=[x-bw/2,y-30,x+bw/2,y];for(const q of placed){if(r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]){ok=false;break}}if(ok)placed.push(r)}
     e.style.display=ok?'block':'none';if(ok){e.style.left=x+'px';e.style.top=y+'px'}});
   requestAnimationFrame(loop)}
-function rebuild(){buildCond();buildFan();buildCams();calc()}
-rebuild();view(innerWidth<600?'iso':'iso');size();requestAnimationFrame(loop);
+function rebuild(){buildFan();buildMod();curt.forEach(c=>c.visible=P.curt);calc()}
+rebuild();view('iso');size();requestAnimationFrame(loop);
 $$('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
 $('#bSpin').onclick=e=>{P.spin=!P.spin;e.currentTarget.setAttribute('aria-pressed',P.spin)};
-$('#bOpen').onclick=e=>{P.open=!P.open;e.currentTarget.setAttribute('aria-pressed',P.open)};
-$('#bCover').onclick=e=>{P.cover=!P.cover;e.currentTarget.setAttribute('aria-pressed',P.cover)};
-$$('[data-n]').forEach(b=>b.onclick=()=>{P.n=+b.dataset.n;$$('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));buildCams();calc()});
+$('#bCurt').onclick=e=>{P.curt=!P.curt;e.currentTarget.setAttribute('aria-pressed',P.curt);curt.forEach(c=>c.visible=P.curt)};
+window.__rebuild=rebuild;
 }
-[['dia','oDia',' mm'],['wd','oWd',' mm'],['lay','oLay',' mm'],['spd','oSpd',' mpm']].forEach(([i,o,u])=>{$('#'+i).addEventListener('input',e=>{P[i]=+e.target.value;$('#'+o).textContent=P[i]+u;
-  if(window.THREE&&(i==='dia'||i==='wd'||i==='lay')){try{rebuild()}catch(err){}}else calc()})});
+$$('[data-c]').forEach(b=>b.onclick=()=>{P.N=+b.dataset.c;$$('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));window.__rebuild?window.__rebuild():calc()});
+[['di','oDi',' mm'],['wd','oWd',' mm'],['spd','oSpd',' mpm']].forEach(([i,o,u])=>$('#'+i).addEventListener('input',e=>{P[i]=+e.target.value;$('#'+o).textContent=P[i]+u;
+  if(i!=='spd'&&window.__rebuild){try{window.__rebuild()}catch(err){}}else calc()}));
 $$('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText($('#'+b.dataset.copy).textContent);b.textContent='복사됨'}catch(e){b.textContent='복사 실패'}});
 calc();
 }

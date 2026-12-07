@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -q -r requirements.txt
-echo "== 1) 자체 시험: 합성 영상으로 양품 무알람 / 불량 검출 확인 =="
+echo "== 1) 자체 시험: 합성 트리거 영상으로 양품 무알람 / 뒤집힘·꼬임 보빈 검출 확인 =="
 python -m twvision demo --out demo
 echo "== 2) 현장 셋업: 양품 생산 중에 실행 =="
 [ -f config.yaml ] || cp config.example.yaml config.yaml
