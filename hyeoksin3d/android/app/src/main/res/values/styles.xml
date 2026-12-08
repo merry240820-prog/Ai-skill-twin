@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navy">#13254A</color>
+    <color name="navy_dark">#0A1430</color>
+    <color name="accent">#1F4FD1</color>
+    <color name="icon_bg">#13254A</color>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/navy</item>
+        <item name="android:colorPrimaryDark">@color/navy_dark</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:statusBarColor">@color/navy</item>
+        <item name="android:navigationBarColor">@color/navy_dark</item>
+        <item name="android:windowBackground">@color/navy</item>
+    </style>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 같은 Wi-Fi의 PC(사설 IP, http)에 접속하므로 평문 HTTP를 허용한다. PC 쪽은 PIN 로그인으로 막는다. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

@@ -155,6 +155,10 @@ def run_server(port: int, open_path: str | None, parent: int | None = None):
             server.doc.open_step(open_path, os.path.basename(open_path))
         except Exception:
             traceback.print_exc()
+    try:
+        server.phone_autostart()  # 설정에서 '폰 연결'을 켜 둔 경우에만 LAN 쪽 포트를 연다
+    except Exception:
+        traceback.print_exc()
     uvicorn.run(server.app, host="127.0.0.1", port=port, log_level="warning", log_config=None, access_log=False)
 
 

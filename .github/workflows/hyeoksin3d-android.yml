@@ -1,0 +1,48 @@
+name: Hyeoksin3D Android build
+
+on:
+  push:
+    paths: ["hyeoksin3d/android/**", ".github/workflows/hyeoksin3d-android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # 서명 키를 저장소에 두지 않고 CI 캐시에 보관한다 — 같은 키로 서명해야 앱을 지우지 않고 업데이트할 수 있다
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: hyeoksin3d-android-signing-v1
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build APK
+        working-directory: hyeoksin3d/android
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Name APK
+        run: |
+          mkdir -p out
+          cp hyeoksin3d/android/app/build/outputs/apk/release/app-release.apk out/Hyeoksin3D-0.8.1.apk
+          ls -la out
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/apksigner verify --print-certs out/Hyeoksin3D-0.8.1.apk | head -3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hyeoksin3D-Android-APK
+          path: out/*.apk
+          retention-days: 30

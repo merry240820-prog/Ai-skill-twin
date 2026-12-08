@@ -1156,7 +1156,16 @@ function bodyTool(op, title, ic, fields, params, after) {
   };
 }
 
+const mobile = matchMedia('(max-width: 860px), (max-height: 520px) and (pointer: coarse)');
+function drawer(which, on) {
+  const cl = document.body.classList;
+  if (!which) { cl.remove('show-tree', 'show-props'); return; }
+  const want = on ?? !cl.contains(`show-${which}`);
+  if (want) cl.remove('show-tree', 'show-props');
+  cl.toggle(`show-${which}`, want);
+}
 function setTool(name) {
+  if (mobile.matches) drawer('props', !!name);
   activeTool?.leave?.();
   activeTool = TOOLS[name || 'select'];
   $$('[data-cmd]').forEach((b) => b.classList.toggle('on', b.dataset.cmd === name));
@@ -1797,6 +1806,12 @@ $('#btn-search span').outerHTML = icon('search', 16);
 $('#btn-save span').outerHTML = icon('save', 16);
 $('#panel-close').innerHTML = icon('close', 16);
 $('#btn-units').textContent = units;
+$('#btn-tree').innerHTML = icon('body', 18);
+$('#btn-props').innerHTML = icon('info', 18);
+$('#btn-tree').onclick = () => drawer('tree');
+$('#btn-props').onclick = () => drawer('props');
+mobile.addEventListener('change', () => { drawer(null); resize(); });
+if (window.pywebview === undefined && /Hyeoksin3DAndroid/.test(navigator.userAgent)) document.body.classList.add('android');
 $('#btn-undo').onclick = ACT.undo;
 $('#btn-redo').onclick = ACT.redo;
 $('#btn-search').onclick = openPalette;
@@ -1831,7 +1846,7 @@ resize();
 setTool(null);
 frame(new THREE.Vector3(...VIEWS.iso.dir), new THREE.Vector3(0, 0, 1), false);
 requestAnimationFrame(loop);
-safe(async () => applyState(await api('/api/state'), { fit: true }));
+safe(async () => { await applyState(await api('/api/state'), { fit: true }); if (mobile.matches && !state.bodies.length) drawer('tree', true); });
 
 // 자동 테스트용 훅
 window.__datum = {

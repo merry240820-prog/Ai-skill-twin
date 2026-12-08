@@ -407,3 +407,68 @@ body.drawing-mode #timeline-bar { opacity: .5; pointer-events: none; }
 .verdict [data-v=improve].on { background: var(--accent); color: var(--accent-ink); }
 .fbtag { display: inline-block; font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 999px; background: rgba(255,255,255,.22); margin-right: 4px; }
 .msg code { font: 12px var(--mono); }
+
+/* ---------- 폰 연결 */
+.phone-row { display: flex; align-items: center; gap: 10px; margin: 4px 0 8px; }
+.phone-info { border: 1px solid var(--accent-line); background: var(--accent-soft); border-radius: 10px; padding: 8px 12px; display: grid; gap: 6px; margin-bottom: 8px; }
+.kvp { display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 8px; font-size: 12.5px; }
+.kvp > span:first-child { color: var(--ink-2); }
+.kvp .pin { font: 700 22px var(--mono); letter-spacing: .2em; color: var(--navy); }
+:root[data-theme="dark"] .kvp .pin { color: var(--ink); }
+.kvp button { border: 1px solid var(--line); padding: 4px 10px; font-size: 12px; font-weight: 600; }
+.kvp .okc { color: var(--ok); } .kvp .warn { color: var(--warn); }
+
+/* ---------- 폰·작은 화면 (안드로이드 앱) */
+.mob { display: none !important; }
+@media (max-width: 860px), (max-height: 520px) and (pointer: coarse) {
+  .mob { display: inline-grid !important; }
+  body { grid-template-rows: 44px auto 1fr auto; font-size: 13.5px; }
+  #top { gap: 2px; padding: 0 6px; padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+  .brand { padding-right: 6px; margin-right: 2px; border: 0; font-size: 15px; }
+  .docname { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; flex: 1; }
+  .docname #docname { overflow: hidden; text-overflow: ellipsis; }
+  #top .spacer { display: none; }
+  .search { min-width: 0; padding: 0 9px; margin: 0; }
+  .search, #btn-save { font-size: 0; gap: 0; }
+  .search kbd { display: none; }
+  #btn-save { padding: 7px 9px; }
+  .chatbtn { padding: 0 9px; font-size: 12px; }
+  #tabs { overflow-x: auto; scrollbar-width: none; }
+  #tabs button { padding: 7px 10px 6px; white-space: nowrap; }
+  #groups { min-height: 0; padding: 4px; }
+  .rgroup { padding: 0 4px; }
+  .rgroup .gname { display: none; }
+  .cmd { min-width: 54px; padding: 5px 4px 3px; font-size: 11px; }
+  .cmd .ic { width: 20px; height: 20px; }
+  html, body { overflow: hidden; max-width: 100vw; }
+  main, body.chat-open main { grid-template-columns: minmax(0, 1fr); position: relative; overflow: hidden; }
+  body > * { min-width: 0; }
+  #browser, #panel { position: absolute; top: 0; bottom: 0; z-index: 8; width: min(320px, 86vw); box-shadow: var(--shadow); transition: transform .2s ease; }
+  #browser { left: 0; transform: translateX(-105%); display: flex; }
+  #panel { max-height: none; border-top: 0; }
+  main { grid-template-rows: minmax(0, 1fr); }
+  #panel { right: 0; transform: translateX(105%); }
+  body.show-tree #browser, body.show-props #panel { transform: none; }
+  #chat { position: fixed; inset: 0; z-index: 25; border: 0; padding-bottom: env(safe-area-inset-bottom); }
+  #viewcube { width: 84px; height: 84px; }
+  #hud { top: 8px; left: 8px; transform: none; max-width: calc(100% - 104px); overflow-x: auto; }
+  #filter { bottom: 8px; left: 8px; }
+  #timeline-bar { max-height: 40px; }
+  #drawing, #sketch { grid-template-columns: 1fr; grid-template-rows: 1fr minmax(0, 42%); }
+  #drawing .d-panel, #sketch .d-panel { border-left: 0; border-top: 1px solid var(--line); overflow-y: auto; }
+  .d-toolbar { overflow-x: auto; max-width: calc(100% - 16px); }
+  .msg { max-width: 96%; }
+  .thumbs { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-height: 520px) and (pointer: coarse) {
+  #drawing, #sketch { grid-template-columns: 1fr minmax(0, 42%); grid-template-rows: 1fr; }
+  #drawing .d-panel, #sketch .d-panel { border-top: 0; border-left: 1px solid var(--line); }
+}
+
+@media (max-width: 560px) {
+  .brand b, .docname, #btn-theme, #btn-redo { display: none; }
+  .chatbtn { font-size: 0; gap: 0; padding: 0 9px; }
+  #top { justify-content: space-between; }
+  #viewcube { width: 70px; height: 70px; }
+  #hud { max-width: calc(100% - 86px); }
+}

@@ -143,3 +143,92 @@ def test_vibe_loop_with_fake_claude(st, tmp_path, monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY")
     with pytest.raises(g.GeometryError):
         server.vibe_start(server.VibeStartReq(text="판"))
+
+
+def test_phone_access_gate(tmp_path, monkeypatch):
+    """폰 연결: 꺼져 있으면 LAN 요청 거부, 켜면 PIN 로그인한 기기만, 키 설정은 PC에서만."""
+    import asyncio
+    import json as _json
+    monkeypatch.setattr(server, "SETTINGS_PATH", str(tmp_path / "s.json"))
+    monkeypatch.setattr(server.phone_server, "start", lambda port: None)
+    monkeypatch.setattr(server.phone_server, "stop", lambda: None)
+    monkeypatch.setattr(server, "phone_guard", server.phone.Guard())
+
+    def call(method, path, client="192.168.0.23", body=None, cookie=None):
+        sent = {}
+        headers = [(b"content-type", b"application/json")]
+        if cookie:
+            headers.append((b"cookie", f"{server.PHONE_COOKIE}={cookie}".encode()))
+        raw = _json.dumps(body or {}).encode()
+        scope = {"type": "http", "method": method, "path": path, "raw_path": path.encode(), "query_string": b"",
+                 "headers": headers, "client": (client, 5000), "server": ("127.0.0.1", 8770), "scheme": "http",
+                 "http_version": "1.1", "root_path": ""}
+
+        async def receive():
+            return {"type": "http.request", "body": raw, "more_body": False}
+
+        async def send(msg):
+            if msg["type"] == "http.response.start":
+                sent["status"] = msg["status"]
+                sent["headers"] = {k.decode(): v.decode() for k, v in msg["headers"]}
+            elif msg["type"] == "http.response.body":
+                sent["body"] = sent.get("body", b"") + msg.get("body", b"")
+
+        asyncio.run(server.app(scope, receive, send))
+        return sent
+
+    assert call("GET", "/api/state")["status"] == 403                       # 꺼져 있음
+    assert call("GET", "/api/state", client="127.0.0.1")["status"] == 200   # PC는 항상
+    info = server.set_phone(server.PhoneReq(enabled=True))
+    assert info["enabled"] and len(info["pin"]) == 6
+    assert call("GET", "/api/state")["status"] == 401
+    assert call("GET", "/")["status"] == 303
+    assert call("GET", "/phone/login")["status"] == 200
+    bad = call("POST", "/api/phone/login", body={"pin": "x"})
+    assert bad["status"] == 401
+    ok = call("POST", "/api/phone/login", body={"pin": info["pin"]})
+    assert ok["status"] == 200 and server.PHONE_COOKIE in ok["headers"]["set-cookie"]
+    tok = server._load_settings()["phone_token"]
+    assert call("GET", "/api/state", cookie=tok)["status"] == 200
+    assert call("POST", "/api/settings", cookie=tok, body={"anthropic_api_key": "sk-evil"})["status"] == 403
+    assert call("GET", "/api/phone", cookie=tok)["status"] == 403
+    assert _json.loads(call("GET", "/api/settings", cookie=tok)["body"])["remote"] is True
+    # PIN을 바꾸면 기존 폰 토큰은 끊긴다
+    server.set_phone(server.PhoneReq(new_pin=True))
+    assert call("GET", "/api/state", cookie=tok)["status"] == 401
+    # 5번 틀리면 잠금
+    for _ in range(5):
+        call("POST", "/api/phone/login", client="192.168.0.99", body={"pin": "000000x"})
+    assert call("POST", "/api/phone/login", client="192.168.0.99", body={"pin": server._load_settings()["phone_pin"]})["status"] == 429
+
+
+def test_phone_server_real_socket(tmp_path):
+    """실제로 LAN 포트를 열고 UDP 발견에 응답하는지."""
+    import json as _json
+    import socket
+    import urllib.request
+    from fastapi import FastAPI
+    mini = FastAPI()
+
+    @mini.get("/ping")
+    def ping():
+        return {"ok": 1}
+
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    ps = server.phone.PhoneServer(mini, "테스트")
+    ps.start(port)
+    try:
+        assert ps.running, ps.error
+        assert _json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/ping", timeout=5).read()) == {"ok": 1}
+        if ps.udp:
+            u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            u.settimeout(3)
+            u.sendto(b"HYEOKSIN3D?", ("127.0.0.1", port + 1))
+            data, _ = u.recvfrom(512)
+            assert _json.loads(data)["port"] == port
+    finally:
+        ps.stop()
+    assert not ps.running

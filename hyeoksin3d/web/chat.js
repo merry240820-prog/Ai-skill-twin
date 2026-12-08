@@ -373,12 +373,20 @@ export function createChat(ctx) {
       <div class="sect">바이브 설계</div>
       <div class="row"><label for="s-rev">자체 검토</label><select id="s-rev">${[0, 1, 2, 3].map((n) => `<option value="${n}" ${n === reviews ? 'selected' : ''}>${n === 0 ? '안 함' : `최대 ${n}번`}</option>`).join('')}</select></div>
       <p class="hint">그린 뒤 Claude가 결과 화면(등각·정면·윗면·우측면)과 측정값을 보고 스스로 고치는 횟수입니다. 많을수록 정확하지만 시간과 토큰을 더 씁니다.</p>
+      <div id="s-pc">
       <div class="sect">Claude API 키</div>
       <p class="hint" id="s-status"></p>
       <div class="row"><label for="s-key">새 키</label><input id="s-key" type="password" autocomplete="off" placeholder="sk-ant-…"></div>
       <p class="hint">키는 이 PC의 사용자 폴더(%LOCALAPPDATA%\\Hyeoksin3D\\settings.json)에만 저장되고 Anthropic API로만 전송됩니다.
       키 대신 명령 프롬프트에서 <code>ant auth login</code>으로 로그인하거나 환경 변수 <code>ANTHROPIC_API_KEY</code>를 설정해도 됩니다.</p>
-      <div class="btns"><button class="ok" id="s-save">${icon('check', 16)}저장</button><button id="s-del">키 지우기</button></div>`);
+      <div class="btns"><button class="ok" id="s-save">${icon('check', 16)}저장</button><button id="s-del">키 지우기</button></div>
+      <div class="sect">폰 연결 (안드로이드 앱)</div>
+      <div class="phone-row"><label class="switch"><input type="checkbox" id="p-on"><i></i></label><span>같은 Wi-Fi의 폰에서 이 PC의 혁신3D를 쓸 수 있게 합니다</span></div>
+      <div id="p-info" class="phone-info" hidden></div>
+      <p class="hint">계산은 이 PC가 하고 폰은 화면만 씁니다. 처음 켤 때 Windows 방화벽 창이 뜨면 <b>개인 네트워크 허용</b>을 누르세요.
+      PIN을 아는 기기만 접속할 수 있고, <b>새 PIN</b>을 만들면 연결된 폰이 모두 끊깁니다. API 키·폰 연결 설정은 폰에서 바꿀 수 없습니다.</p>
+      </div>
+      <p class="hint" id="s-remote" hidden>폰에서 접속 중입니다. API 키와 폰 연결 설정은 PC 화면에서만 바꿀 수 있습니다.</p>`);
     m.el.querySelector('#s-rev').onchange = (e) => { reviews = Number(e.target.value); lsSet('vibeReviews', reviews); };
     const status = () => { m.el.querySelector('#s-status').textContent = settings.has_key ? `저장된 키: ${settings.key_hint}` : '저장된 키가 없습니다.'; };
     status();
@@ -390,6 +398,28 @@ export function createChat(ctx) {
     m.el.querySelector('#s-del').onclick = async () => {
       try { settings = await post('/api/settings', { anthropic_api_key: '' }); setEngine(engine); status(); toast('API 키를 지웠습니다'); } catch (e) { toast(e.message, true); }
     };
+    if (settings.remote) {
+      m.el.querySelector('#s-pc').hidden = true;
+      m.el.querySelector('#s-remote').hidden = false;
+      return;
+    }
+    const pinfo = (d) => {
+      m.el.querySelector('#p-on').checked = d.enabled;
+      const box = m.el.querySelector('#p-info');
+      box.hidden = !d.enabled;
+      box.innerHTML = d.enabled ? `
+        <div class="kvp"><span>PIN</span><b class="pin">${esc(d.pin)}</b><button class="ghost" id="p-new">새 PIN</button></div>
+        <div class="kvp"><span>앱에 넣을 주소</span><div>${d.urls.length ? d.urls.map((u) => `<code>${esc(u.replace('http://', ''))}</code>`).join(' ') : '<span class="warn">Wi-Fi 주소를 찾지 못했습니다</span>'}</div></div>
+        <div class="kvp"><span>상태</span><span class="${d.running ? 'okc' : 'warn'}">${d.running ? '연결 대기 중 · 앱의 「PC 찾기」로 자동 연결됩니다' : esc(d.error || '시작하지 못했습니다')}</span></div>` : '';
+      box.querySelector('#p-new')?.addEventListener('click', async () => {
+        if (!confirm('새 PIN을 만들면 연결된 폰이 모두 끊깁니다. 계속할까요?')) return;
+        try { pinfo(await post('/api/phone', { new_pin: true })); } catch (e) { toast(e.message, true); }
+      });
+    };
+    m.el.querySelector('#p-on').onchange = async (e) => {
+      try { pinfo(await post('/api/phone', { enabled: e.target.checked })); } catch (er) { toast(er.message, true); e.target.checked = !e.target.checked; }
+    };
+    api('/api/phone').then(pinfo).catch(() => {});
     m.el.querySelector('#s-key').focus();
   }
 

@@ -1,7 +1,7 @@
 """혁신3D 로컬 서버.
 
 `python server.py` 를 실행하면 브라우저(가능하면 앱 창 모드)로 http://127.0.0.1:8765 가 열린다.
-서버는 127.0.0.1 에만 열리므로 같은 PC 밖에서는 접속할 수 없다.
+서버는 127.0.0.1 에만 열린다. 설정에서 '폰 연결'을 켰을 때만 같은 Wi-Fi의 폰 앱이 PIN으로 로그인해 접속할 수 있다.
 """
 from __future__ import annotations
 
@@ -15,21 +15,21 @@ import webbrowser
 from collections import OrderedDict
 from urllib.parse import quote
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from core import geometry as g  # noqa: E402
 from core import stepio  # noqa: E402
-from core import ai, assembly, design, drawing, fea, import2d, nlp_ko, sketch  # noqa: E402
+from core import ai, assembly, design, drawing, fea, import2d, nlp_ko, phone, sketch  # noqa: E402
 from core.document import PALETTE, Body  # noqa: E402
 from core.geometry import make_compound  # noqa: E402
 from core.document import Document  # noqa: E402
 
 APP_NAME = "혁신3D"
-VERSION = "0.8.0"
+VERSION = "0.8.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("HYEOKSIN3D_DATA") or os.path.join(
     os.environ.get("LOCALAPPDATA") or os.path.expanduser("~/.local/share"), "Hyeoksin3D")
@@ -41,6 +41,40 @@ doc = Document()
 doc.new()
 lock = threading.Lock()  # OCCT 작업은 한 번에 하나씩
 mesh_cache: OrderedDict = OrderedDict()  # (body id, rev, quality) -> 메시
+
+
+# ---------------------------------------------------------------- 폰 연결: PC 밖에서 온 요청은 PIN 로그인한 기기만
+phone_guard = phone.Guard()
+PHONE_COOKIE = "h3d_phone"
+PC_ONLY = ("/api/phone", "/api/settings")  # API 키·폰 연결 설정은 PC 화면에서만 바꾼다
+
+
+@app.middleware("http")
+async def _phone_gate(request: Request, call_next):
+    host = request.client.host if request.client else None
+    if phone.is_local(host):
+        return await call_next(request)
+    s = _load_settings()
+    if not s.get("phone_enabled"):
+        return JSONResponse({"error": "PC에서 폰 연결이 꺼져 있습니다"}, status_code=403)
+    path = request.url.path
+    if path in ("/phone/login", "/api/phone/login"):
+        return await call_next(request)
+    tok = request.cookies.get(PHONE_COOKIE) or request.headers.get("x-hyeoksin3d-token")
+    if not tok or not s.get("phone_token") or not secrets_equal(tok, s["phone_token"]):
+        if path == "/" or path.endswith(".html"):
+            return RedirectResponse("/phone/login", status_code=303)
+        return JSONResponse({"error": "PIN으로 다시 로그인해 주세요"}, status_code=401)
+    if request.method != "GET" and any(path.startswith(p) for p in PC_ONLY):
+        return JSONResponse({"error": "이 설정은 PC 화면에서만 바꿀 수 있습니다"}, status_code=403)
+    if path == "/api/phone":
+        return JSONResponse({"error": "PC 화면에서만 볼 수 있습니다"}, status_code=403)
+    return await call_next(request)
+
+
+def secrets_equal(a: str, b: str) -> bool:
+    import hmac
+    return hmac.compare_digest(a.encode(), b.encode())
 
 
 @app.exception_handler(g.GeometryError)
@@ -414,11 +448,86 @@ def _save_settings(s: dict):
         json.dump(s, f, ensure_ascii=False, indent=2)
 
 
+phone_server = phone.PhoneServer(app, APP_NAME)
+
+
+def _phone_info() -> dict:
+    s = _load_settings()
+    port = int(s.get("phone_port", 8770))
+    return {"enabled": bool(s.get("phone_enabled")), "port": port, "pin": s.get("phone_pin", ""),
+            "running": phone_server.running, "error": phone_server.error,
+            "urls": [f"http://{ip}:{port}" for ip in phone.lan_ips()]}
+
+
+def phone_autostart():
+    """앱이 켜질 때 폰 연결이 켜져 있으면 바로 연다."""
+    s = _load_settings()
+    if s.get("phone_enabled"):
+        phone_server.start(int(s.get("phone_port", 8770)))
+
+
+@app.get("/api/phone")
+def get_phone():
+    return _phone_info()
+
+
+class PhoneReq(BaseModel):
+    enabled: bool | None = None
+    new_pin: bool = False
+    port: int | None = None
+
+
+@app.post("/api/phone")
+def set_phone(req: PhoneReq):
+    s = _load_settings()
+    if req.port is not None:
+        if not 1024 <= req.port <= 65000:
+            raise g.GeometryError("포트는 1024~65000 사이로 정하세요")
+        s["phone_port"] = req.port
+    if req.new_pin or not s.get("phone_pin"):
+        # PIN을 바꾸면 이미 로그인한 폰도 모두 끊긴다
+        s["phone_pin"], s["phone_token"] = phone.new_pin(), phone.new_token()
+    if req.enabled is not None:
+        s["phone_enabled"] = req.enabled
+    _save_settings(s)
+    if s.get("phone_enabled"):
+        phone_server.start(int(s.get("phone_port", 8770)))
+    else:
+        phone_server.stop()
+    return _phone_info()
+
+
+class PhoneLoginReq(BaseModel):
+    pin: str
+
+
+@app.get("/phone/login")
+def phone_login_page():
+    return HTMLResponse(phone.LOGIN_HTML, headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/phone/login")
+def phone_login(req: PhoneLoginReq, request: Request):
+    ip = request.client.host if request.client else "?"
+    wait = phone_guard.locked(ip)
+    if wait:
+        return JSONResponse({"error": f"여러 번 틀려서 잠겼습니다 — {wait}초 뒤에 다시 하세요"}, status_code=429)
+    s = _load_settings()
+    if not s.get("phone_pin") or not secrets_equal((req.pin or "").strip(), s["phone_pin"]):
+        phone_guard.fail(ip)
+        return JSONResponse({"error": "PIN이 맞지 않습니다"}, status_code=401)
+    phone_guard.ok(ip)
+    r = JSONResponse({"ok": True})
+    r.set_cookie(PHONE_COOKIE, s["phone_token"], max_age=60 * 60 * 24 * 30, httponly=True, samesite="strict")
+    return r
+
+
 @app.get("/api/settings")
-def get_settings():
+def get_settings(request: Request = None):
     s = _load_settings()
     key = s.get("anthropic_api_key") or ""
-    return {"engine": s.get("engine", "auto"), "has_key": bool(key or os.environ.get("ANTHROPIC_API_KEY")),
+    remote = bool(request and request.client and not phone.is_local(request.client.host))
+    return {"engine": s.get("engine", "auto"), "has_key": bool(key or os.environ.get("ANTHROPIC_API_KEY")), "remote": remote,
             "key_hint": (key[:7] + "…" + key[-4:]) if len(key) > 12 else ""}
 
 
@@ -902,6 +1011,7 @@ def main():
     print(f"{APP_NAME} {VERSION} — {url}  (종료: Ctrl+C)")
     if "--no-browser" not in sys.argv:
         threading.Timer(1.2, lambda: _open_window(url)).start()
+    phone_autostart()
     uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
 
 
